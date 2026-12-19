@@ -18,7 +18,7 @@ on:
         required: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   desktop:
@@ -103,7 +103,7 @@ jobs:
           workspaces: ./src-tauri -> target
       - run: npm ci
       - name: Fetch sing-box sidecar binaries
-        run: 'bash -c "git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . '':!yunlan-muse-v0.10.14.patch'' && git apply yunlan-muse-v0.10.14.patch && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && node scripts/fetch-sing-box.mjs --targets ${{ matrix.targets }}"'
+        run: 'bash -c "git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . '':!yunlan-muse-v0.10.14.patch'' && git apply yunlan-muse-v0.10.14.patch && perl -i -pe ''s/^\s*\Klatest_version,$/latest_version:latest_version.clone(),/'' src-tauri/src/updater.rs && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && node scripts/fetch-sing-box.mjs --targets ${{ matrix.targets }}"'
       - name: Build social-bridge sidecar binaries
         if: steps.pro_overlay.outputs.enabled == 'true'
         run: node .pro-overlay/scripts/build-social-bridge.mjs --targets ${{ matrix.targets }} --out-dir src-tauri/binaries
@@ -123,12 +123,12 @@ jobs:
             exit 1
           fi
           app_name=$(basename "$app_path")
-          COPYFILE_DISABLE=1 tar -czhf "$macos_dir/account-manager-macos-universal.app.tar.gz" -C "$macos_dir" "$app_name"
+          ls -la "$macos_dir"; du -sh "$app_path"; find "$app_path" -maxdepth 3 -print; COPYFILE_DISABLE=1 tar -czLf "$macos_dir/account-manager-macos-universal.app.tar.gz" -C "$macos_dir" "$app_name"; ls -lh "$macos_dir/account-manager-macos-universal.app.tar.gz"; test "$(stat -f%z "$macos_dir/account-manager-macos-universal.app.tar.gz")" -gt 1000000
 
           dmg_stage="$RUNNER_TEMP/dmg-stage"
           rm -rf "$dmg_stage" "$dmg_dir"
           mkdir -p "$dmg_stage" "$dmg_dir"
-          cp -RL "$app_path" "$dmg_stage/$app_name"
+          ditto "$app_path" "$dmg_stage/$app_name"; du -sh "$dmg_stage/$app_name"
           ln -s /Applications "$dmg_stage/Applications"
           touch "$dmg_stage/.metadata_never_index"
 
@@ -231,7 +231,7 @@ jobs:
         with:
           workspaces: ./src-tauri -> target
       - run: npm ci
-      - run: 'git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . '':!yunlan-muse-v0.10.14.patch'' && git apply yunlan-muse-v0.10.14.patch && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && npm ci && npm run tauri -- android init --ci --skip-targets-install'
+      - run: 'git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . '':!yunlan-muse-v0.10.14.patch'' && git apply yunlan-muse-v0.10.14.patch && perl -i -pe ''s/^\s*\Klatest_version,$/latest_version:latest_version.clone(),/'' src-tauri/src/updater.rs && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && npm ci && npm run tauri -- android init --ci --skip-targets-install'
       - name: Set localized Android launcher name
         run: |
           python3 - <<'PY'
@@ -435,7 +435,7 @@ jobs:
         run: git apply yunlan-muse-v0.10.14.patch
       - name: Scrub author sponsor info
         run: |
-          # keep community.json and community-qq.jpg from the patch
+          perl -i -pe 's/^\s*\Klatest_version,$/latest_version:latest_version.clone(),/' src-tauri/src/updater.rs # keep community.json and community-qq.jpg from the patch
           # keep thanks.json, sponsor-wechat.jpg and sponsor-alipay.jpg from the patch
           rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png
           
