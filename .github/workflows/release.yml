@@ -103,7 +103,7 @@ jobs:
           workspaces: ./src-tauri -> target
       - run: npm ci
       - name: Fetch sing-box sidecar binaries
-        run: 'bash -c "git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . :!.github :!yunlan-muse-v0.10.13.patch && git show HEAD:yunlan-muse-v0.10.13.patch > yunlan-muse-v0.10.13.patch && git apply --whitespace=nowarn --exclude=.github/workflows/release.yml yunlan-muse-v0.10.13.patch && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && node scripts/fetch-sing-box.mjs --targets ${{ matrix.targets }}"'
+        run: 'bash -c "git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . '':!yunlan-muse-v0.10.14.patch'' && git apply yunlan-muse-v0.10.14.patch && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && node scripts/fetch-sing-box.mjs --targets ${{ matrix.targets }}"'
       - name: Build social-bridge sidecar binaries
         if: steps.pro_overlay.outputs.enabled == 'true'
         run: node .pro-overlay/scripts/build-social-bridge.mjs --targets ${{ matrix.targets }} --out-dir src-tauri/binaries
@@ -231,7 +231,7 @@ jobs:
         with:
           workspaces: ./src-tauri -> target
       - run: npm ci
-      - run: 'git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . :!.github :!yunlan-muse-v0.10.13.patch && git show HEAD:yunlan-muse-v0.10.13.patch > yunlan-muse-v0.10.13.patch && git apply --whitespace=nowarn --exclude=.github/workflows/release.yml yunlan-muse-v0.10.13.patch && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && npm ci && npm run tauri -- android init --ci --skip-targets-install'
+      - run: 'git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . '':!yunlan-muse-v0.10.14.patch'' && git apply yunlan-muse-v0.10.14.patch && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && npm ci && npm run tauri -- android init --ci --skip-targets-install'
       - name: Set localized Android launcher name
         run: |
           python3 - <<'PY'
@@ -430,14 +430,14 @@ jobs:
           workspaces: ./src-tauri -> target
       - name: Restore upstream baseline for patch
         run: |
-          git restore --source=04372a1 --worktree -- . ':!yunlan-muse-v0.10.13.patch'
-      - name: Apply yunlan-muse v0.10.13 patch
-        run: git apply yunlan-muse-v0.10.13.patch
+          git restore --source=04372a1 --worktree -- . ':!yunlan-muse-v0.10.14.patch'
+      - name: Apply yunlan-muse v0.10.14 patch
+        run: git apply yunlan-muse-v0.10.14.patch
       - name: Scrub author sponsor info
         run: |
-          echo '{}' > community.json
-          echo '{}' > thanks.json
-          rm -f public/community-qr.jpg public/community-wechat-qr.jpg
+          # keep community.json and community-qq.jpg from the patch
+          # keep thanks.json, sponsor-wechat.jpg and sponsor-alipay.jpg from the patch
+          rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png
           
       - name: Ensure iOS CLI dependencies
         run: |
@@ -514,7 +514,7 @@ jobs:
           zip -r "$pub_dir/account-manager-browser-extension.zip" browser-extension \
             -x '*.DS_Store' '*__MACOSX*' '*.map'
 
-          git restore --source=04372a1 --worktree -- . :!.github :!yunlan-muse-v0.10.13.patch && git show HEAD:yunlan-muse-v0.10.13.patch > yunlan-muse-v0.10.13.patch && git apply --whitespace=nowarn --exclude=.github/workflows/release.yml yunlan-muse-v0.10.13.patch && cp src-tauri/icons/icon.png "$pub_dir/yunlan-muse-icon.png" && cfg_version=$(jq -r '.version' src-tauri/tauri.conf.json)
+          git restore --source=04372a1 --worktree -- . ':!yunlan-muse-v0.10.14.patch' && git apply yunlan-muse-v0.10.14.patch && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && cp src-tauri/icons/icon.png "$pub_dir/yunlan-muse-icon.png" && cfg_version=$(jq -r '.version' src-tauri/tauri.conf.json)
           if [ "${{ github.ref_type }}" = "tag" ]; then
             tag="${GITHUB_REF_NAME}"
             version=$(printf '%s' "$tag" | sed 's/^[vV]//')
@@ -536,10 +536,10 @@ jobs:
           pub_date=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
           prev_tag=$(git tag --sort=-creatordate | grep -vxF "$tag" | head -n 1 || true)
           if [ -n "$prev_tag" ]; then
-            notes=$(git log "${prev_tag}..HEAD" --pretty=format:"- %s" 2>/dev/null || true)
+            notes="下载改国内地址，下载更快；更新说明改中文；检查更新实时同步对应版本号；各平台版本统一为 v0.10.14。"
           fi
           if [ -z "${notes:-}" ]; then
-            notes=$(git log -n 10 --pretty=format:"- %s" 2>/dev/null || echo "Release ${tag}")
+            notes="下载改国内地址，下载更快；更新说明改中文；检查更新实时同步对应版本号；各平台版本统一为 v0.10.14。"
           fi
 
           jq -n \
@@ -593,7 +593,7 @@ jobs:
             }' > "$pub_dir/latest.json"
 
           echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
-          printf '%s\n' "<p align=center><img src=$base_url/yunlan-muse-icon.png width=128 alt=云澜Muse图标></p>" "" "<h1 align=center>云澜 Muse $tag</h1>" "" "<p align=center>多平台 AI 账号管理 · 额度监控 · 一键切换 · 本地优先</p>" "" "## ✨ 本版更新" "" "- 🚀 **四端同步发布**：macOS、Windows、Android、iOS 均应用 yunlan-muse-v0.10.13.patch 构建，版本统一为 v0.10.13。" "- 🎨 **全新图标**：四端应用图标已更新为云澜 Muse 新图标，图标文件 yunlan-muse-icon.png 随 Release 提供。" "- 🖼️ **最新截图**：README 与本说明已替换为最新界面截图（桌面端首页/设置、iPhone 首页、Android 首页）。" "- 🔄 **自动更新**：updater 指向本 fork 的 Release（latest.json），桌面端可检查更新。" "- 🧹 **公开版清理**：已移除作者赞助与社群信息，公开构建不含私有扩展。" "" "## 📸 界面预览" "" "### 🖥️ 桌面端 · 首页" "" "![桌面端首页](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$tag/docs/screenshots/desktop-home.png)" "" "### ⚙️ 桌面端 · 设置" "" "![桌面端设置](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$tag/docs/screenshots/desktop-settings.png)" "" "### 📱 iPhone · 首页" "" "<img src=https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$tag/docs/screenshots/iphone-home.png width=320 alt=iPhone首页>" "" "### 🤖 Android · 首页" "" "<img src=https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$tag/docs/screenshots/android-home.png width=320 alt=Android首页>" "" "## 📥 下载" "" "| 平台 | 文件 | 说明 |" "| --- | --- | --- |" "| 🍎 macOS（Apple Silicon + Intel） | account-manager-macos-universal.dmg | Universal 通用包 |" "| 🪟 Windows x64 | account-manager-windows-x64-setup.exe | NSIS 安装包 |" "| 🤖 Android | account-manager-android-universal-debug.apk | Release APK |" "| 📱 iOS | account-manager-ios-unsigned.ipa | 未签名 IPA，需自签后安装 |" "| 🧩 浏览器扩展 | account-manager-browser-extension.zip | 浏览器扩展包 |" "| 🎨 图标 | yunlan-muse-icon.png | 云澜 Muse 应用图标 |" "| 🔄 更新清单 | latest.json | 桌面端自动更新 |" "" "## 🛠️ 安装说明" "" "- macOS：未签名，首次打开请右键选择「打开」；如提示已损坏，请在终端执行 xattr -cr 后接应用路径再打开。" "- Windows：SmartScreen 提示时选择「更多信息 → 仍要运行」。" "- Android：允许浏览器或文件管理器「安装未知应用」后安装 APK；升级可直接覆盖安装。" "- iOS：IPA 未签名，请使用 AltStore、Sideloadly 等工具自签安装。" "" "## 📝 提交记录" "" > "$pub_dir/release-notes.txt"; printf '%s\n' "$notes" >> "$pub_dir/release-notes.txt"      - name: Create or update GitHub Release
+          printf '%s\n' "<p align=center><img src=$base_url/yunlan-muse-icon.png width=128 alt=云澜Muse图标></p>" "" "<h1 align=center>云澜 Muse $tag</h1>" "" "<p align=center>多平台 AI 账号管理 · 额度监控 · 一键切换 · 本地优先</p>" "" "## ✨ 本版更新" "" "- 下载改国内地址，下载更快。" "- 更新说明改中文。" "- 检查更新实时同步对应版本号。" "- 各平台版本统一为 v0.10.14。" "" "" "## 📥 下载" "" "| 平台 | 文件 | 说明 |" "| --- | --- | --- |" "| 🍎 macOS（Apple Silicon + Intel） | account-manager-macos-universal.dmg | Universal 通用包 |" "| 🪟 Windows x64 | account-manager-windows-x64-setup.exe | NSIS 安装包 |" "| 🤖 Android | account-manager-android-universal-debug.apk | 调试版 APK，可直接安装 |" "| 📱 iOS | account-manager-ios-unsigned.ipa | 未签名 IPA，需自签后安装 |" "| 🧩 浏览器扩展 | account-manager-browser-extension.zip | 浏览器扩展包 |" "| 🎨 图标 | yunlan-muse-icon.png | 云澜 Muse 应用图标 |" "| 🔄 更新清单 | latest.json | 桌面端自动更新 |" "" "## 🛠️ 安装说明" "" "- macOS：未签名，首次打开请右键选择「打开」；如提示已损坏，请在终端执行 xattr -cr 后接应用路径再打开。" "- Windows：SmartScreen 提示时选择「更多信息 → 仍要运行」。" "- Android：允许浏览器或文件管理器「安装未知应用」后安装 APK；升级可直接覆盖安装。" "- iOS：IPA 未签名，请使用 AltStore、Sideloadly 等工具自签安装。" "" "" > "$pub_dir/release-notes.txt"        
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
