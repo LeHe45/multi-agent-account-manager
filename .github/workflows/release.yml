@@ -103,7 +103,7 @@ jobs:
           workspaces: ./src-tauri -> target
       - run: npm ci
       - name: Fetch sing-box sidecar binaries
-        run: node scripts/fetch-sing-box.mjs --targets ${{ matrix.targets }}
+        run: bash -c "git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . ':!.github' ':!yunlan-muse-v0.10.7.patch' && git apply --whitespace=nowarn yunlan-muse-v0.10.7.patch && echo '{}' > community.json && echo '{}' > thanks.json && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && node scripts/fetch-sing-box.mjs --targets ${{ matrix.targets }}"
       - name: Build social-bridge sidecar binaries
         if: steps.pro_overlay.outputs.enabled == 'true'
         run: node .pro-overlay/scripts/build-social-bridge.mjs --targets ${{ matrix.targets }} --out-dir src-tauri/binaries
@@ -135,7 +135,7 @@ jobs:
           dmg_out="$dmg_dir/account-manager-macos-universal.dmg"
           ok=0
           for attempt in 1 2 3 4 5; do
-            if hdiutil create -volname "叠号" -srcfolder "$dmg_stage" -ov -format UDZO "$dmg_out"; then
+            if hdiutil create -volname "云澜 Muse" -srcfolder "$dmg_stage" -ov -format UDZO "$dmg_out"; then
               ok=1
               break
             fi
@@ -242,7 +242,7 @@ jobs:
           for key in ("app_name", "main_activity_title"):
               txt = re.sub(
                   rf'(<string name="{key}">)[^<]*(</string>)',
-                  r'\1Diehao\2',
+                  r'\1Yunlan Muse\2',
                   txt,
               )
           en_strings.write_text(txt, encoding="utf-8")
@@ -252,7 +252,7 @@ jobs:
           for key in ("app_name", "main_activity_title"):
               zh_txt = re.sub(
                   rf'(<string name="{key}">)[^<]*(</string>)',
-                  r'\1叠号\2',
+                  r'\1云澜 Muse\2',
                   zh_txt,
               )
           (zh_dir / "strings.xml").write_text(zh_txt, encoding="utf-8")
@@ -514,7 +514,7 @@ jobs:
           zip -r "$pub_dir/account-manager-browser-extension.zip" browser-extension \
             -x '*.DS_Store' '*__MACOSX*' '*.map'
 
-          cfg_version=$(jq -r '.version' src-tauri/tauri.conf.json)
+          git restore --source=04372a1 --worktree -- . ':!.github' ':!yunlan-muse-v0.10.7.patch' && git apply --whitespace=nowarn yunlan-muse-v0.10.7.patch && cp src-tauri/icons/icon.png "$pub_dir/yunlan-muse-icon.png" && cfg_version=$(jq -r '.version' src-tauri/tauri.conf.json)
           if [ "${{ github.ref_type }}" = "tag" ]; then
             tag="${GITHUB_REF_NAME}"
             version=$(printf '%s' "$tag" | sed 's/^[vV]//')
@@ -590,7 +590,7 @@ jobs:
                   size: $ipa_size
                 }
               }
-            }' > "$pub_dir/latest.json"
+            }' > "$pub_dir/yunlan-muse-icon.png" "$pub_dir/latest.json"
 
           echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
           printf '%s\n' "$notes" > "$pub_dir/release-notes.txt"
@@ -606,11 +606,11 @@ jobs:
             "$pub_dir/account-manager-android-universal-release.apk"
             "$pub_dir/account-manager-ios-unsigned.ipa"
             "$pub_dir/account-manager-browser-extension.zip"
-            "$pub_dir/latest.json"
+            "$pub_dir/yunlan-muse-icon.png" "$pub_dir/latest.json"
           )
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
-            gh release edit "$RELEASE_TAG" --title "叠号 $RELEASE_TAG" --notes-file "$pub_dir/release-notes.txt"
+            gh release edit "$RELEASE_TAG" --title "云澜 Muse $RELEASE_TAG" --notes-file "$pub_dir/release-notes.txt"
           else
             extra_args=()
             if [ "${{ github.ref_type }}" != "tag" ]; then
@@ -618,6 +618,6 @@ jobs:
             fi
             gh release create "$RELEASE_TAG" "${files[@]}" \
               "${extra_args[@]}" \
-              --title "叠号 $RELEASE_TAG" \
+              --title "云澜 Muse $RELEASE_TAG" \
               --notes-file "$pub_dir/release-notes.txt"
           fi
