@@ -1,5 +1,5 @@
 (() => {
-  const REPO = "ldjx7/multi-agent-account-manager";
+  const REPO = "LeHe45/multi-agent-account-manager";
   const RELEASE_BASE = `https://github.com/${REPO}/releases/latest/download/`;
 
   const OS_DOWNLOADS = {
@@ -127,7 +127,7 @@
   const I18N = {
     zh: {
       skip: "跳到主要内容",
-      brand: "叠号",
+      brand: "云澜 Muse",
       nav_showcase: "实景",
       nav_capabilities: "能力",
       nav_guide: "教程",
@@ -139,7 +139,7 @@
       hero_title_2: "一窗掌控。",
       hero_desc:
         "系统级容器隔离每个 AI 账号，实时洞察额度并智能切号；把不同平台 AI 拉进同一群聊协作，更内置大脑、本地/远程电脑操控、双向 MCP 桥接与零知识多端实时同步。",
-      hero_cta_primary: "下载叠号",
+      hero_cta_primary: "下载云澜 Muse",
       hero_cta_guide: "图文教程",
       hero_cta_source: "查看源码 →",
       metric_platforms: "macOS · Win · 移动端",
@@ -211,7 +211,7 @@
       sec_4_d:
         "基于 Apache-2.0 协议全部开源，GitHub Actions 透明构建四端产物，应用内覆盖更新均通过 SHA-256 哈希校验。",
       dl_kicker: "立即体验",
-      dl_title: "下载叠号全平台安装包",
+      dl_title: "下载云澜 Muse全平台安装包",
       dl_sub: "覆盖升级完整保留已有账号与登录态，自动匹配当前设备推荐包。",
       dl_releases: "全部发布记录 →",
       dl_rec: "推荐",
@@ -228,7 +228,7 @@
       dl_ext_btn: "下载扩展 ZIP",
       dl_cf_btn: "一键部署 CF 同步服务",
       tip_mac_q: "macOS 提示「已损坏」或「无法验证开发者」怎么办？",
-      tip_mac_a: "请先将「叠号.app」拖入 /Applications 文件夹。因未购买 Apple 付费公证证书，移除隔离属性即可正常打开：",
+      tip_mac_a: "请先将「云澜 Muse.app」拖入 /Applications 文件夹。因未购买 Apple 付费公证证书，移除隔离属性即可正常打开：",
       tip_win_q: "Windows SmartScreen 拦截或 iOS 自签说明",
       tip_win_a:
         "Windows 首次安装弹出 SmartScreen 时点击「更多信息 → 仍要运行」（需 WebView2 运行时，Win11 自带）；iOS 可用 Sideloadly / SideStore / AltStore 自签并在「设置 → 通用 → VPN 与设备管理」信任证书。",
@@ -236,9 +236,9 @@
       copied: "已复制",
       faq_kicker: "常见问题与社群",
       faq_title: "常见问题与交流群",
-      faq_1_q: "叠号使用什么账号？收费吗？",
+      faq_1_q: "云澜 Muse使用什么账号？收费吗？",
       faq_1_a:
-        "叠号完全开源免费（Apache-2.0），你在叠号中登录自己的各平台 AI 服务账号或配置自有 API Key，订阅与额度由对应服务提供。",
+        "云澜 Muse完全开源免费（Apache-2.0），你在云澜 Muse中登录自己的各平台 AI 服务账号或配置自有 API Key，订阅与额度由对应服务提供。",
       faq_2_q: "不配置「内置大脑」也能用电脑操控吗？",
       faq_2_a:
         "可以。开启电脑控制后，Muse、Hark、Cue 等协议/网页 AI 助手同样可以直接调用桌面操控工具，不强制要求配置第三方大模型 API。",
@@ -247,7 +247,7 @@
         "支持。iOS 与 Android 均已内置原生 sing-box 引擎，可导入机场订阅、单账号绑定独立节点或配置 HTTP / HTTPS / SOCKS5 代理。",
       faq_4_q: "如何自建零知识跨端实时同步？",
       faq_4_a:
-        "支持 Docker 一键运行 ghcr.io/ldjx7/diehao-sync-server:latest，或点击上方按钮一键部署到 Cloudflare Workers；也支持局域网扫码直传与 WebDAV。",
+        "支持 Docker 一键运行 ghcr.io/LeHe45/云澜 Muse-sync-server:latest，或点击上方按钮一键部署到 Cloudflare Workers；也支持局域网扫码直传与 WebDAV。",
       faq_5_q: "遇到 Bug 或想许愿新平台怎么反馈？",
       faq_5_a: "欢迎加入右侧交流群反馈，或在 GitHub Issues 提交版本号、系统信息与复现步骤。",
       comm_title: "交流群",
@@ -267,7 +267,7 @@
     },
     en: {
       skip: "Skip to content",
-      brand: "Diehao",
+      brand: "云澜 Muse",
       nav_showcase: "Preview",
       nav_capabilities: "Features",
       nav_guide: "Guide",
@@ -279,7 +279,7 @@
       hero_title_2: "Orchestrated in One Window.",
       hero_desc:
         "OS-native container isolation for every AI account with live quota failover, multi-AI group chats, built-in brain, local & remote Computer Use, bidirectional MCP bridge, and zero-knowledge sync.",
-      hero_cta_primary: "Download Diehao",
+      hero_cta_primary: "Download 云澜 Muse",
       hero_cta_guide: "Visual Guide",
       hero_cta_source: "Source Code →",
       metric_platforms: "macOS · Win · Mobile",
@@ -351,7 +351,7 @@
       sec_4_d:
         "Apache-2.0 licensed with transparent GitHub Actions builds across all four platforms and SHA-256 verified in-app updates.",
       dl_kicker: "Get Started",
-      dl_title: "Download Diehao for every platform",
+      dl_title: "Download 云澜 Muse for every platform",
       dl_sub: "In-place upgrades preserve all accounts and sessions. Recommended build is highlighted automatically.",
       dl_releases: "All Releases →",
       dl_rec: "For You",
@@ -368,7 +368,7 @@
       dl_ext_btn: "Download Extension ZIP",
       dl_cf_btn: "Deploy CF Sync Worker",
       tip_mac_q: "macOS says the app is damaged or unverified?",
-      tip_mac_a: "Move Diehao.app into /Applications first, then clear the quarantine attribute since builds are not Apple-notarized:",
+      tip_mac_a: "Move 云澜 Muse.app into /Applications first, then clear the quarantine attribute since builds are not Apple-notarized:",
       tip_win_q: "Windows SmartScreen or iOS sideloading notes",
       tip_win_a:
         "On Windows SmartScreen click More info → Run anyway (WebView2 runtime required, built into Win11). On iOS sideload via Sideloadly / SideStore / AltStore and trust the profile in Settings.",
@@ -376,9 +376,9 @@
       copied: "Copied",
       faq_kicker: "FAQ & Community",
       faq_title: "Questions & Community",
-      faq_1_q: "What accounts does Diehao use? Is it free?",
+      faq_1_q: "What accounts does 云澜 Muse use? Is it free?",
       faq_1_a:
-        "Diehao is 100% free and open source (Apache-2.0). Sign in with your own AI service accounts or API keys; quotas come from your providers.",
+        "云澜 Muse is 100% free and open source (Apache-2.0). Sign in with your own AI service accounts or API keys; quotas come from your providers.",
       faq_2_q: "Can I use Computer Use without configuring Built-in Brain?",
       faq_2_a:
         "Yes. Once enabled, Muse, Hark, and Cue can invoke desktop automation tools directly without requiring an external LLM API key.",
@@ -387,7 +387,7 @@
         "Yes. Both iOS and Android embed native sing-box for Clash/Base64 subscriptions, per-account nodes, and HTTP / HTTPS / SOCKS5 proxies.",
       faq_4_q: "How do I self-host zero-knowledge realtime sync?",
       faq_4_a:
-        "Run ghcr.io/ldjx7/diehao-sync-server:latest via Docker or click Deploy CF Sync Worker above. LAN QR and WebDAV are also built in.",
+        "Run ghcr.io/LeHe45/云澜 Muse-sync-server:latest via Docker or click Deploy CF Sync Worker above. LAN QR and WebDAV are also built in.",
       faq_5_q: "Where can I report bugs or request new platforms?",
       faq_5_a: "Join the community groups on the right or open an issue on GitHub with your version, OS, and repro steps.",
       comm_title: "Community",
@@ -466,7 +466,7 @@
   function applyTheme(theme) {
     if (theme === "dark" || theme === "light") {
       document.documentElement.setAttribute("data-theme", theme);
-      safeStorageSet("diehao-theme", theme);
+      safeStorageSet("云澜 Muse-theme", theme);
     }
   }
 
@@ -574,12 +574,12 @@
 
   function applyLanguage(lang) {
     currentLang = lang === "en" ? "en" : "zh";
-    safeStorageSet("diehao-lang", currentLang);
+    safeStorageSet("云澜 Muse-lang", currentLang);
     document.documentElement.lang = currentLang === "en" ? "en" : "zh-CN";
     document.title =
       currentLang === "en"
-        ? "Diehao · Multi-Agent Account Manager"
-        : "叠号 · AI 多账号与智能体协作工作台";
+        ? "云澜 Muse · Multi-Agent Account Manager"
+        : "云澜 Muse · AI 多账号与智能体协作工作台";
 
     const dict = I18N[currentLang];
     document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -665,10 +665,10 @@
   }
 
   function init() {
-    const savedTheme = safeStorageGet("diehao-theme");
+    const savedTheme = safeStorageGet("云澜 Muse-theme");
     if (savedTheme) applyTheme(savedTheme);
 
-    const savedLang = safeStorageGet("diehao-lang");
+    const savedLang = safeStorageGet("云澜 Muse-lang");
     if (savedLang) {
       currentLang = savedLang === "en" ? "en" : "zh";
     } else if (navigator.language && !navigator.language.toLowerCase().startsWith("zh")) {

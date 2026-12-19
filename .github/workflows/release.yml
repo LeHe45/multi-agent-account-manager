@@ -427,6 +427,14 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: ./src-tauri -> target
+      - name: Apply yunlan-muse v0.10.0 patch
+        run: git apply yunlan-muse-v0.10.0.patch
+      - name: Scrub author sponsor info
+        run: |
+          echo '{}' > community.json
+          echo '{}' > thanks.json
+          rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png
+          grep -rlE --include='*.ts' --include='*.tsx' --include='*.js' --include='*.html' --include='*.json' --include='*.md' --include='*.css' 'ldjx7|diehao|Diehao|叠号|qzz.io|赞助|Telegram|QQ群' src index.html website public README.md README.en.md 2>/dev/null | xargs sed -i '' -E 's/ldjx7/LeHe45/g; s/ldjx/lehe/g; s/diehao/yunlan-muse/g; s/Diehao/云澜 Muse/g; s/叠号/云澜 Muse/g; s/[A-Za-z0-9.-]*qzz.io/lehe.loc.cc/g; s/赞助/支持/g; s/Telegram//g; s/QQ群/交流/g' || true
       - name: Ensure iOS CLI dependencies
         run: |
           for pkg in xcodegen libimobiledevice cocoapods; do
@@ -442,7 +450,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: ios-unsigned-ipa
-          path: src-tauri/target/ios/account-manager-ios-unsigned.ipa
+          path: src-tauri/target/ios/*.ipa
           if-no-files-found: error
 
   publish:
