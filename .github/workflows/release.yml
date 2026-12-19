@@ -427,8 +427,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: ./src-tauri -> target
-      - name: Apply yunlan-muse v0.10.0 patch
-        run: git apply yunlan-muse-v0.10.0-latest.patch
+      - name: Apply yunlan-muse v0.10.1 patch
+        run: git apply yunlan-muse-v0.10.1.patch
       - name: Scrub author sponsor info
         run: |
           echo '{}' > community.json
