@@ -1,0 +1,1893 @@
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index 5ac62fc..c034708 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -137,3 +137,3 @@ jobs:
+           for attempt in 1 2 3 4 5; do
+-            if hdiutil create -volname "叠号" -srcfolder "$dmg_stage" -ov -format UDZO "$dmg_out"; then
++            if hdiutil create -volname "云澜 Muse" -srcfolder "$dmg_stage" -ov -format UDZO "$dmg_out"; then
+               ok=1
+@@ -244,3 +244,3 @@ jobs:
+                   rf'(<string name="{key}">)[^<]*(</string>)',
+-                  r'\1Diehao\2',
++                  r'\1Yunlan Muse\2',
+                   txt,
+@@ -254,3 +254,3 @@ jobs:
+                   rf'(<string name="{key}">)[^<]*(</string>)',
+-                  r'\1叠号\2',
++                  r'\1云澜 Muse\2',
+                   zh_txt,
+@@ -600,3 +600,3 @@ jobs:
+             gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
+-            gh release edit "$RELEASE_TAG" --title "叠号 $RELEASE_TAG" --notes-file "$pub_dir/release-notes.txt"
++            gh release edit "$RELEASE_TAG" --title "云澜 Muse $RELEASE_TAG" --notes-file "$pub_dir/release-notes.txt"
+           else
+@@ -608,3 +608,3 @@ jobs:
+               "${extra_args[@]}" \
+-              --title "叠号 $RELEASE_TAG" \
++              --title "云澜 Muse $RELEASE_TAG" \
+               --notes-file "$pub_dir/release-notes.txt"
+diff --git a/browser-extension/_locales/en/messages.json b/browser-extension/_locales/en/messages.json
+index 9282bae..0f7f620 100644
+--- a/browser-extension/_locales/en/messages.json
++++ b/browser-extension/_locales/en/messages.json
+@@ -2,9 +2,9 @@
+   "extName": {
+-    "message": "Diehao Browser Companion"
++    "message": "Yunlan Muse Browser Companion"
+   },
+   "extDesc": {
+-    "message": "Connect to local Diehao Desktop so Muse, Hark, Cue, Dot, Xiaodou and custom models can safely read pages and automate Chrome."
++    "message": "Connect to local Yunlan Muse Desktop so Muse, Hark, Cue, Dot, Xiaodou and custom models can safely read pages and automate Chrome."
+   },
+   "actionTitle": {
+-    "message": "Open Diehao Side Panel"
++    "message": "Open Yunlan Muse Side Panel"
+   }
+diff --git a/browser-extension/_locales/zh_CN/messages.json b/browser-extension/_locales/zh_CN/messages.json
+index 9771e15..dd6ab7d 100644
+--- a/browser-extension/_locales/zh_CN/messages.json
++++ b/browser-extension/_locales/zh_CN/messages.json
+@@ -2,9 +2,9 @@
+   "extName": {
+-    "message": "叠号浏览器伴侣"
++    "message": "云澜 Muse浏览器伴侣"
+   },
+   "extDesc": {
+-    "message": "连接本地叠号桌面端，让 Muse / Hark / Cue / Dot / 小豆及自定义模型安全读取网页并自动操作 Chrome。"
++    "message": "连接本地云澜 Muse桌面端，让 Muse / Hark / Cue / Dot / 小豆及自定义模型安全读取网页并自动操作 Chrome。"
+   },
+   "actionTitle": {
+-    "message": "打开叠号侧边栏"
++    "message": "打开云澜 Muse侧边栏"
+   }
+diff --git a/browser-extension/background.js b/browser-extension/background.js
+index 2509a03..1c28721 100644
+--- a/browser-extension/background.js
++++ b/browser-extension/background.js
+@@ -65,3 +65,3 @@ function callNoteRpc(payload, timeoutMs = 12000) {
+     return Promise.reject(
+-      new Error(trBg("尚未连接到本地叠号桌面端", "Not connected to Diehao Desktop"))
++      new Error(trBg("尚未连接到本地云澜 Muse桌面端", "Not connected to Yunlan Muse Desktop"))
+     );
+@@ -72,3 +72,3 @@ function callNoteRpc(payload, timeoutMs = 12000) {
+       pendingNoteRpc.delete(requestId);
+-      reject(new Error(trBg("请求叠号笔记本超时", "Notebook request timed out")));
++      reject(new Error(trBg("请求云澜 Muse笔记本超时", "Notebook request timed out")));
+     }, timeoutMs);
+@@ -444,3 +444,3 @@ async function connectWs(force = false) {
+       entry.reject(
+-        new Error(trBg("与叠号桌面端的连接已断开", "Disconnected from Diehao Desktop"))
++        new Error(trBg("与云澜 Muse桌面端的连接已断开", "Disconnected from Yunlan Muse Desktop"))
+       );
+@@ -461,3 +461,3 @@ async function connectWs(force = false) {
+           ev?.reason ||
+-          trBg("与叠号桌面端的连接已断开", "Disconnected from Diehao Desktop"),
++          trBg("与云澜 Muse桌面端的连接已断开", "Disconnected from Yunlan Muse Desktop"),
+       };
+@@ -474,3 +474,3 @@ async function connectWs(force = false) {
+     if (connectionStatus === "connecting") {
+-      lastError = trBg("无法连接到本地叠号桌面端", "Unable to connect to Diehao Desktop");
++      lastError = trBg("无法连接到本地云澜 Muse桌面端", "Unable to connect to Yunlan Muse Desktop");
+     }
+@@ -605,4 +605,4 @@ function currentOverlayLabel(actionDetail) {
+   return actionDetail
+-    ? trBg(`叠号 (${engineTag}) · ${who}：${actionDetail}`, `Diehao (${engineTag}) · ${who}: ${actionDetail}`)
+-    : trBg(`叠号 (${engineTag}) · ${who} 正在操控页面…`, `Diehao (${engineTag}) · ${who} controlling page…`);
++    ? trBg(`云澜 Muse (${engineTag}) · ${who}：${actionDetail}`, `Yunlan Muse (${engineTag}) · ${who}: ${actionDetail}`)
++    : trBg(`云澜 Muse (${engineTag}) · ${who} 正在操控页面…`, `Yunlan Muse (${engineTag}) · ${who} controlling page…`);
+ }
+@@ -1279,3 +1279,3 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+         ok: false,
+-        error: trBg("尚未连接到本地叠号桌面端", "Not connected to Diehao Desktop"),
++        error: trBg("尚未连接到本地云澜 Muse桌面端", "Not connected to Yunlan Muse Desktop"),
+       });
+@@ -1598,3 +1598,3 @@ async function readGoogleCookiesForTab(tab) {
+   } else {
+-    throw new Error("扩展缺少 cookies 权限，请在 chrome://extensions 中重新加载「叠号浏览器伴侣」");
++    throw new Error("扩展缺少 cookies 权限，请在 chrome://extensions 中重新加载「云澜 Muse浏览器伴侣」");
+   }
+diff --git a/browser-extension/sidepanel.html b/browser-extension/sidepanel.html
+index ebc67d3..d6ff0c8 100644
+--- a/browser-extension/sidepanel.html
++++ b/browser-extension/sidepanel.html
+@@ -5,3 +5,3 @@
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-    <title>叠号浏览器伴侣</title>
++    <title>云澜 Muse浏览器伴侣</title>
+     <link rel="stylesheet" href="sidepanel.css" />
+@@ -32,3 +32,3 @@
+           <label for="cfg-token" id="lbl-token">配对密钥</label>
+-          <input id="cfg-token" type="password" placeholder="从叠号设置复制密钥" autocomplete="off" />
++          <input id="cfg-token" type="password" placeholder="从云澜 Muse设置复制密钥" autocomplete="off" />
+         </div>
+@@ -37,3 +37,3 @@
+         </div>
+-        <div id="cfg-hint" class="drawer-hint">在叠号桌面端「设置 → Chrome 浏览器伴侣」开启服务并复制配对密钥。</div>
++        <div id="cfg-hint" class="drawer-hint">在云澜 Muse桌面端「设置 → Chrome 浏览器伴侣」开启服务并复制配对密钥。</div>
+       </section>
+@@ -43,3 +43,3 @@
+           <select id="account-select" class="account-select">
+-            <option value="">请先连接叠号桌面端...</option>
++            <option value="">请先连接云澜 Muse桌面端...</option>
+           </select>
+@@ -86,3 +86,3 @@
+         <div class="empty-state" id="empty-state">
+-          <div class="empty-title" id="empty-title">使用叠号里的任意 AI 操控当前浏览器</div>
++          <div class="empty-title" id="empty-title">使用云澜 Muse里的任意 AI 操控当前浏览器</div>
+           <div class="empty-desc" id="empty-desc">支持 Muse、Hark、Cue、ChatGPT Dot、小豆及自定义 API/CLI，保留各账号独立登录态与代理。</div>
+diff --git a/browser-extension/sidepanel.js b/browser-extension/sidepanel.js
+index 2e31893..a470093 100644
+--- a/browser-extension/sidepanel.js
++++ b/browser-extension/sidepanel.js
+@@ -2,3 +2,3 @@ const I18N = {
+   zh: {
+-    brand: "叠号伴侣",
++    brand: "云澜 Muse伴侣",
+     connected: "已连接",
+@@ -10,7 +10,7 @@ const I18N = {
+     token: "配对密钥",
+-    tokenPlaceholder: "从叠号设置复制密钥",
++    tokenPlaceholder: "从云澜 Muse设置复制密钥",
+     saveReconnect: "保存并重连",
+-    cfgHint: "在叠号桌面端「设置 → Chrome 浏览器伴侣」开启服务并复制配对密钥。",
+-    noAccounts: "暂无可用已登录账号，请在叠号登录或配置 API/CLI",
+-    connectFirst: "请先在右上角⚙配置并连接叠号桌面端...",
++    cfgHint: "在云澜 Muse桌面端「设置 → Chrome 浏览器伴侣」开启服务并复制配对密钥。",
++    noAccounts: "暂无可用已登录账号，请在云澜 Muse登录或配置 API/CLI",
++    connectFirst: "请先在右上角⚙配置并连接云澜 Muse桌面端...",
+     modeChat: "页面问答",
+@@ -19,3 +19,3 @@ const I18N = {
+     includeShot: "带截图",
+-    emptyTitle: "使用叠号里的任意 AI 操控当前浏览器",
++    emptyTitle: "使用云澜 Muse里的任意 AI 操控当前浏览器",
+     emptyDesc: "支持 Muse、Hark、Cue、ChatGPT Dot、小豆及自定义 API/CLI，保留各账号独立登录态与代理。",
+@@ -77,3 +77,3 @@ const I18N = {
+   en: {
+-    brand: "Diehao Companion",
++    brand: "Yunlan Muse Companion",
+     connected: "Connected",
+@@ -85,7 +85,7 @@ const I18N = {
+     token: "Pair Token",
+-    tokenPlaceholder: "Paste token from Diehao settings",
++    tokenPlaceholder: "Paste token from Yunlan Muse settings",
+     saveReconnect: "Save & Reconnect",
+-    cfgHint: "Enable Chrome Companion in Diehao Desktop Settings and copy the pair token.",
+-    noAccounts: "No signed-in accounts available in Diehao",
+-    connectFirst: "Configure and connect to Diehao Desktop first...",
++    cfgHint: "Enable Chrome Companion in Yunlan Muse Desktop Settings and copy the pair token.",
++    noAccounts: "No signed-in accounts available in Yunlan Muse",
++    connectFirst: "Configure and connect to Yunlan Muse Desktop first...",
+     modeChat: "Page Chat",
+@@ -94,3 +94,3 @@ const I18N = {
+     includeShot: "Screenshot",
+-    emptyTitle: "Control Chrome with Any Account in Diehao",
++    emptyTitle: "Control Chrome with Any Account in Yunlan Muse",
+     emptyDesc: "Supports Muse, Hark, Cue, ChatGPT Dot, Xiaodou and Custom API/CLI with isolated sessions and proxies.",
+diff --git a/browser-extension/takeover_overlay.js b/browser-extension/takeover_overlay.js
+index a37e211..2323f19 100644
+--- a/browser-extension/takeover_overlay.js
++++ b/browser-extension/takeover_overlay.js
+@@ -112,3 +112,3 @@
+         <span class="dot"></span>
+-        <span class="label" id="dh-label">叠号 AI 正在运行…</span>
++        <span class="label" id="dh-label">云澜 Muse AI 正在运行…</span>
+         <button class="btn warn" id="dh-takeover-btn" type="button">人工接管</button>
+@@ -155,4 +155,4 @@
+         : isEn
+-        ? "Diehao AI controlling page…"
+-        : "叠号 AI 正在操控…");
++        ? "Yunlan Muse AI controlling page…"
++        : "云澜 Muse AI 正在操控…");
+     takeBtn.textContent = isEn ? "Take Over" : "人工接管";
+diff --git a/index.html b/index.html
+index 659cab4..4743af6 100644
+--- a/index.html
++++ b/index.html
+@@ -6,3 +6,3 @@
+     <link rel="icon" type="image/svg+xml" href="/logos/app-logo.svg" />
+-    <title>叠号</title>
++    <title>云澜 Muse</title>
+     <style>
+@@ -72,3 +72,3 @@
+         <div class="maam-boot-spinner" aria-hidden="true"></div>
+-        <div style="font-size:13px;opacity:0.75;">正在加载叠号… / Loading…</div>
++        <div style="font-size:13px;opacity:0.75;">正在加载云澜 Muse… / Loading…</div>
+       </div>
+diff --git a/package-lock.json b/package-lock.json
+index e5651ff..9301d8f 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,3 +1,3 @@
+ {
+-  "name": "multi-agent-account-manager",
++  "name": "yunlan-muse",
+   "version": "0.9.4",
+@@ -7,3 +7,3 @@
+     "": {
+-      "name": "multi-agent-account-manager",
++      "name": "yunlan-muse",
+       "version": "0.9.4",
+diff --git a/package.json b/package.json
+index 92f98a6..27e7406 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+-  "name": "multi-agent-account-manager",
++  "name": "yunlan-muse",
+   "private": true,
+-  "version": "0.9.4",
+-  "homepage": "https://diehao.ldjx7.qzz.io",
++  "version": "0.10.0",
++  "homepage": "https://lehe.loc.cc",
+   "type": "module",
+diff --git a/scripts/build-ios-ipa.sh b/scripts/build-ios-ipa.sh
+index 5e1d03b..9cd9f31 100755
+--- a/scripts/build-ios-ipa.sh
++++ b/scripts/build-ios-ipa.sh
+@@ -21,3 +21,3 @@ cargo build --manifest-path src-tauri/Cargo.toml --target aarch64-apple-ios --re
+ 
+-LIB_SRC="$ROOT_DIR/src-tauri/target/aarch64-apple-ios/release/libmulti_agent_account_manager_lib.a"
++LIB_SRC="$ROOT_DIR/src-tauri/target/aarch64-apple-ios/release/libyunlan_muse_lib.a"
+ LIB_DST_DIR="$ROOT_DIR/src-tauri/gen/apple/Externals/arm64/release"
+@@ -67,3 +67,3 @@ for sdk_dep in ("CoreFoundation.framework", "SystemConfiguration.framework", "li
+ 
+-text = text.replace("      PRODUCT_NAME: 叠号\n", "      PRODUCT_NAME: AccountManager\n")
++text = text.replace("      PRODUCT_NAME: 云澜 Muse\n", "      PRODUCT_NAME: YunlanMuse\n")
+ if "        CFBundleDisplayName:" not in text:
+@@ -71,3 +71,3 @@ if "        CFBundleDisplayName:" not in text:
+         "        LSRequiresIPhoneOS: true\n",
+-        "        CFBundleDisplayName: 叠号\n        LSRequiresIPhoneOS: true\n",
++        "        CFBundleDisplayName: 云澜 Muse\n        LSRequiresIPhoneOS: true\n",
+         1,
+@@ -150,4 +150,4 @@ mkdir -p "$BUILD_DIR" "$SYM_DIR" "$OBJ_DIR"
+ SKIP_TAURI_XCODE_SCRIPT=1 xcodebuild \
+-  -project "$ROOT_DIR/src-tauri/gen/apple/multi-agent-account-manager.xcodeproj" \
+-  -target "multi-agent-account-manager_iOS" \
++  -project "$ROOT_DIR/src-tauri/gen/apple/yunlan-muse.xcodeproj" \
++  -target "yunlan-muse_iOS" \
+   -configuration release \
+diff --git a/scripts/sync-android-resources.mjs b/scripts/sync-android-resources.mjs
+index 61984c7..8e2377a 100644
+--- a/scripts/sync-android-resources.mjs
++++ b/scripts/sync-android-resources.mjs
+@@ -6,4 +6,4 @@ const configPath = new URL("../src-tauri/tauri.conf.json", import.meta.url);
+ const { productName } = JSON.parse(readFileSync(configPath, "utf8"));
+-const zhAppLabel = (productName || "叠号").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+-const enAppLabel = "Diehao";
++const zhAppLabel = (productName || "云澜 Muse").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
++const enAppLabel = "Yunlan Muse";
+ 
+diff --git a/src-tauri/Cargo.lock b/src-tauri/Cargo.lock
+index 013c280..e7749eb 100644
+--- a/src-tauri/Cargo.lock
++++ b/src-tauri/Cargo.lock
+@@ -3142,3 +3142,3 @@ dependencies = [
+ [[package]]
+-name = "multi-agent-account-manager"
++name = "yunlan-muse"
+ version = "0.9.4"
+diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
+index b4dc2c0..40d2ada 100644
+--- a/src-tauri/Cargo.toml
++++ b/src-tauri/Cargo.toml
+@@ -1,10 +1,10 @@
+ [package]
+-name = "multi-agent-account-manager"
+-version = "0.9.4"
++name = "yunlan-muse"
++version = "0.10.0"
+ edition = "2021"
+ rust-version = "1.85"
+-homepage = "https://diehao.ldjx7.qzz.io"
++homepage = "https://lehe.loc.cc"
+ 
+ [lib]
+-name = "multi_agent_account_manager_lib"
++name = "yunlan_muse_lib"
+ crate-type = ["staticlib", "cdylib", "rlib"]
+diff --git a/src-tauri/src/browser_bridge.rs b/src-tauri/src/browser_bridge.rs
+index 19b0add..fcbd0fa 100644
+--- a/src-tauri/src/browser_bridge.rs
++++ b/src-tauri/src/browser_bridge.rs
+@@ -903,3 +903,3 @@ fn build_react_prompt(
+ 12. 键盘按键：{{"type":"press_key","key":"Escape"}}  (可选 modifiers: ["Control"] / ["Meta"] / ["Shift"])
+-13. 保存或追加到叠号笔记本：{{"type":"save_note","title":"笔记标题","content":"Markdown正文","tags":["网页"],"appendTo":"可选已有笔记ID或标题"}}
++13. 保存或追加到云澜 Muse笔记本：{{"type":"save_note","title":"笔记标题","content":"Markdown正文","tags":["网页"],"appendTo":"可选已有笔记ID或标题"}}
+ 14. 任务已完成：{{"type":"done","summary":"总结结果"}}
+@@ -1136,3 +1136,3 @@ impl ClientSession {
+         }
+-        Err("浏览器扩展未响应（请确认已更新并重新加载「叠号浏览器伴侣」扩展）".to_string())
++        Err("浏览器扩展未响应（请确认已更新并重新加载「云澜 Muse浏览器伴侣」扩展）".to_string())
+       }
+diff --git a/src-tauri/src/desktop_tools.rs b/src-tauri/src/desktop_tools.rs
+index 88ca6e1..ae81c64 100644
+--- a/src-tauri/src/desktop_tools.rs
++++ b/src-tauri/src/desktop_tools.rs
+@@ -238,11 +238,11 @@ pub fn build_desktop_control_prompt_with_hosts(
+ {host_section}\n\
+-重要：严禁只口头回复「我来看看/我来查一下」就结束！只要用户要求查看或操作电脑，必须在本次回复中直接输出 ```diehao-desktop 代码块，否则叠号不会执行任何工具。\n\
++重要：严禁只口头回复「我来看看/我来查一下」就结束！只要用户要求查看或操作电脑，必须在本次回复中直接输出 ```diehao-desktop 代码块，否则云澜 Muse不会执行任何工具。\n\
+ 查看目录或读写文件优先使用 desktop_file，仅在必要时使用与目标系统匹配的 desktop_shell。\n\
+-你已连接用户授权的「叠号桌面控制器」，仅当用户明确要求查看或操作电脑时使用。如需调用工具，请在回复中输出一个或多个 ```diehao-desktop 代码块（每块内为 JSON，支持对象或对象数组），系统会自动执行并把结果/截图回传给你继续完成任务；普通问答请勿输出该代码块。\n\
++你已连接用户授权的「云澜 Muse桌面控制器」，仅当用户明确要求查看或操作电脑时使用。如需调用工具，请在回复中输出一个或多个 ```diehao-desktop 代码块（每块内为 JSON，支持对象或对象数组），系统会自动执行并把结果/截图回传给你继续完成任务；普通问答请勿输出该代码块。\n\
+ 非侵入优先原则：\n\
+ - 能用后台工具（desktop_file、desktop_shell / CLI / AppleScript、desktop_clipboard、desktop_send_file）完成时，优先后台完成，尽量不抢占用户当前窗口焦点、鼠标和键盘。\n\
+-- 严禁通过截屏、鼠标或键盘去操作「叠号」自身聊天窗口！需要将电脑文件/图片发回当前对话（或手机端）时，直接调用 desktop_send_file(path=\"...\")。\n\
++- 严禁通过截屏、鼠标或键盘去操作「云澜 Muse」自身聊天窗口！需要将电脑文件/图片发回当前对话（或手机端）时，直接调用 desktop_send_file(path=\"...\")。\n\
+ - 仅在目标应用无后台/CLI 接口时才调用 desktop_open / desktop_mouse / desktop_keyboard，尽量用最少的快捷键步骤完成操作。\n\
+ 发送附件/图片说明：\n\
+-- 用户的当前消息即明确指令（无需因截图中出现叠号聊天窗口而二次索要确认）。若消息附带 [本地附件文件路径]，表示用户发送的图片/文件已保存在这些绝对路径。\n\
++- 用户的当前消息即明确指令（无需因截图中出现云澜 Muse聊天窗口而二次索要确认）。若消息附带 [本地附件文件路径]，表示用户发送的图片/文件已保存在这些绝对路径。\n\
+ - 向微信/聊天软件发送图片时：先调用 desktop_clipboard(action=\"write_image\", path=\"本地图片路径\") 将图片写入系统剪贴板，再用 desktop_open 打开应用并用快捷键（如 cmd+f 搜索联系人并回车）进入目标会话，最后粘贴（cmd+v / ctrl+v）并回车发送。\n\
+@@ -564,3 +564,3 @@ pub fn build_webview_desktop_bridge_js(
+         inFlightJson.delete(info.rawJson);
+-        card.textContent = '❌ 无法连接叠号原生控制桥';
++        card.textContent = '❌ 无法连接云澜 Muse原生控制桥';
+       }}
+@@ -808,3 +808,3 @@ pub fn build_webview_desktop_bridge_js(
+       tipRow.style.cssText = 'margin-top:6px;font-size:11px;color:#64748b;line-height:1.4;';
+-      tipRow.textContent = '网页 AI 输出 ```diehao-desktop 代码块后，叠号将自动截获执行并回传结果。';
++      tipRow.textContent = '网页 AI 输出 ```diehao-desktop 代码块后，云澜 Muse将自动截获执行并回传结果。';
+       pop.appendChild(tipRow);
+@@ -1208,3 +1208,3 @@ pub fn desktop_tool_schemas() -> Vec<Value> {
+         "name": "desktop_send_file",
+-        "description": "Send a local file or image from this computer directly back into the current Diehao chat (automatically synced encrypted to mobile during remote control). NEVER use screenshot/mouse/keyboard to operate Diehao's own window.",
++        "description": "Send a local file or image from this computer directly back into the current Yunlan Muse chat (automatically synced encrypted to mobile during remote control). NEVER use screenshot/mouse/keyboard to operate Yunlan Muse's own window.",
+         "parameters": {
+@@ -1840,3 +1840,3 @@ mod desktop_impl {
+           return Err(format!(
+-            "读取控件树失败（辅助功能未生效，错误码 {code}）：请在系统设置 → 隐私与安全性 → 辅助功能中，先用「-」移除旧的「叠号」条目再重新添加并重启应用"
++            "读取控件树失败（辅助功能未生效，错误码 {code}）：请在系统设置 → 隐私与安全性 → 辅助功能中，先用「-」移除旧的「云澜 Muse」条目再重新添加并重启应用"
+           ));
+@@ -1869,3 +1869,3 @@ mod desktop_impl {
+         return Err(
+-          "读取控件树失败（辅助功能未授权或系统授权缓存失效）：请在系统设置 → 隐私与安全性 → 辅助功能中，先用「-」移除旧的「叠号」条目再重新添加并重启应用"
++          "读取控件树失败（辅助功能未授权或系统授权缓存失效）：请在系统设置 → 隐私与安全性 → 辅助功能中，先用「-」移除旧的「云澜 Muse」条目再重新添加并重启应用"
+             .to_string(),
+diff --git a/src-tauri/src/group_transport.rs b/src-tauri/src/group_transport.rs
+index 9b8343c..df9536a 100644
+--- a/src-tauri/src/group_transport.rs
++++ b/src-tauri/src/group_transport.rs
+@@ -722,5 +722,5 @@ where
+     if include_desktop_tools {
+-      "你是运行在「叠号」中的桌面智能控制助手。"
++      "你是运行在「云澜 Muse」中的桌面智能控制助手。"
+     } else {
+-      "你是运行在「叠号」中的智能助手，可直接调用已挂载的外部 MCP 工具协助用户完成任务。"
++      "你是运行在「云澜 Muse」中的智能助手，可直接调用已挂载的外部 MCP 工具协助用户完成任务。"
+     }
+@@ -737,4 +737,4 @@ where
+       4. 查找网页文档、下载链接或搜索信息优先调用 desktop_browser（完全后台不弹窗）；目录浏览与文件读写优先使用 desktop_file，仅在必要时使用与 {os_label} 匹配的 desktop_shell 命令。\n\
+-      5. 严禁通过截屏、鼠标或键盘去操作「叠号」自身聊天窗口！当用户（包含手机端远程对话）要求把电脑上的本地文件、压缩包或图片发回给用户时，直接调用 desktop_send_file(path=\"...\") 原生工具即可，系统会自动把该文件/图片作为消息附件回传到当前对话（并自动加密同步至手机端）。\n\
+-      6. 用户在当前聊天消息中发出的指令和附带的 [本地附件文件路径] 均已获得明确授权；不要仅因截图中看到叠号自身窗口而向用户重复确认。仅当要把文件发送到**微信等第三方软件**时，才使用 desktop_clipboard / desktop_open / 快捷键粘贴发送。\n\
++      5. 严禁通过截屏、鼠标或键盘去操作「云澜 Muse」自身聊天窗口！当用户（包含手机端远程对话）要求把电脑上的本地文件、压缩包或图片发回给用户时，直接调用 desktop_send_file(path=\"...\") 原生工具即可，系统会自动把该文件/图片作为消息附件回传到当前对话（并自动加密同步至手机端）。\n\
++      6. 用户在当前聊天消息中发出的指令和附带的 [本地附件文件路径] 均已获得明确授权；不要仅因截图中看到云澜 Muse自身窗口而向用户重复确认。仅当要把文件发送到**微信等第三方软件**时，才使用 desktop_clipboard / desktop_open / 快捷键粘贴发送。\n\
+       7. 每次仅执行必要动作，完成后直接给出最终结果，不要复述工具调用轨迹。{mcp_summary_note}"
+diff --git a/src-tauri/src/im_channel.rs b/src-tauri/src/im_channel.rs
+index 9055abd..1cbd345 100644
+--- a/src-tauri/src/im_channel.rs
++++ b/src-tauri/src/im_channel.rs
+@@ -173,3 +173,3 @@ pub fn split_text_chunks(text: &str, max_chars: usize, max_chunks: usize) -> Vec
+     if chunks.len() + 1 == cap {
+-      let suffix = "\n…（回复过长已截断，请在叠号桌面端查看全文）";
++      let suffix = "\n…（回复过长已截断，请在云澜 Muse桌面端查看全文）";
+       let take_len = limit.saturating_sub(suffix.chars().count()).max(80);
+@@ -1188,3 +1188,3 @@ async fn handle_inbound_message(
+     let reject = format!(
+-      "未授权访问（你的发送者 ID：{}）。\n请先在叠号桌面端「设置 → 外部消息通道」把该 ID 加入白名单。",
++      "未授权访问（你的发送者 ID：{}）。\n请先在云澜 Muse桌面端「设置 → 外部消息通道」把该 ID 加入白名单。",
+       msg.sender_id
+@@ -1200,3 +1200,3 @@ async fn handle_inbound_message(
+   if let Some(cmd) = parse_im_command(&msg.text) {
+-    let help_text = "叠号控制指令：\n• /m：查看当前群成员与编号（配合 @1 或 @平台名 点名）\n• /mode [并行|评审|接力|指挥官]：查看或切换群聊模式\n• /commander 编号或名称：指定群指挥官\n• /group [群名]：查看全部群聊 / 切换目标群\n• /accounts：查看全部账号，/chat 账号名：切单聊\n• /status：查看当前绑定目标与模式\n• @1 @3 问题 或 @muse 问题：指定 1 个或多个成员回复";
++    let help_text = "云澜 Muse控制指令：\n• /m：查看当前群成员与编号（配合 @1 或 @平台名 点名）\n• /mode [并行|评审|接力|指挥官]：查看或切换群聊模式\n• /commander 编号或名称：指定群指挥官\n• /group [群名]：查看全部群聊 / 切换目标群\n• /accounts：查看全部账号，/chat 账号名：切单聊\n• /status：查看当前绑定目标与模式\n• @1 @3 问题 或 @muse 问题：指定 1 个或多个成员回复";
+     let needs_admin = matches!(
+@@ -1218,3 +1218,3 @@ async fn handle_inbound_message(
+       ImCommand::Unknown(raw_cmd) => {
+-        format!("未知指令：{raw_cmd}\n（以 `/` 开头为叠号控制命令，不会发给 AI）\n\n{help_text}")
++        format!("未知指令：{raw_cmd}\n（以 `/` 开头为云澜 Muse控制命令，不会发给 AI）\n\n{help_text}")
+       }
+@@ -1296,3 +1296,3 @@ async fn handle_inbound_message(
+         if groups.is_empty() {
+-          "当前叠号中暂无群聊，请先在桌面端创建一个群聊。".to_string()
++          "当前云澜 Muse中暂无群聊，请先在桌面端创建一个群聊。".to_string()
+         } else {
+@@ -1318,3 +1318,3 @@ async fn handle_inbound_message(
+         if accounts.is_empty() {
+-          "当前叠号中暂无账号，请先在桌面端添加或登录账号。".to_string()
++          "当前云澜 Muse中暂无账号，请先在桌面端添加或登录账号。".to_string()
+         } else {
+@@ -1451,3 +1451,3 @@ async fn handle_inbound_message(
+           let _ = sink
+-            .send_text("当前通道尚未绑定目标群聊，请在叠号设置或发送 `/group 群名` 进行绑定。")
++            .send_text("当前通道尚未绑定目标群聊，请在云澜 Muse设置或发送 `/group 群名` 进行绑定。")
+             .await;
+@@ -1484,3 +1484,3 @@ async fn handle_inbound_message(
+           let _ = sink
+-            .send_text("当前通道尚未绑定单聊账号，请在叠号「设置 → 外部消息通道」选择目标账号。")
++            .send_text("当前通道尚未绑定单聊账号，请在云澜 Muse「设置 → 外部消息通道」选择目标账号。")
+             .await;
+diff --git a/src-tauri/src/lib.rs b/src-tauri/src/lib.rs
+index ba535a4..aba283d 100644
+--- a/src-tauri/src/lib.rs
++++ b/src-tauri/src/lib.rs
+@@ -38,3 +38,4 @@ use site_adapters::SiteAdaptersSnapshot;
+ use storage::{
+-  AccountKey, BrowserBridgeStatus, ComputerUseSettings, ExternalAgentKind,
++  AccountKey, BatchAccountCookieItem, BatchImportAccountsResult, BrowserBridgeStatus,
++  ComputerUseSettings, ExternalAgentKind,
+   GroupMemberRole, GroupSharedSkill, GroupWorkflowMode, ImChannelConfig, ImChannelRuntimeStatus,
+@@ -108,2 +109,29 @@ async fn add_account(
+ 
++#[tauri::command]
++#[allow(clippy::too_many_arguments)]
++async fn batch_import_accounts(
++  app: AppHandle,
++  mgr: State<'_, Arc<SessionManager>>,
++  provider_id: String,
++  items: Vec<BatchAccountCookieItem>,
++  proxy_url: Option<String>,
++  timezone: Option<String>,
++  proxy_pool_id: Option<String>,
++  proxy_pool_node_id: Option<String>,
++  proxy_via_relay: Option<bool>,
++) -> Result<BatchImportAccountsResult, String> {
++  mgr
++    .batch_import_accounts(
++      &app,
++      &provider_id,
++      items,
++      proxy_url.as_deref(),
++      timezone.as_deref(),
++      proxy_pool_id.as_deref(),
++      proxy_pool_node_id.as_deref(),
++      proxy_via_relay,
++    )
++    .await
++}
++
+ #[tauri::command]
+@@ -1050,5 +1078,5 @@ async fn set_app_language(
+     let (toggle, quit, tooltip) = if english {
+-      ("Show / Hide Window", "Quit 叠号", "叠号 · AI Account Manager")
++      ("Show / Hide Window", "Quit 云澜 Muse", "云澜 Muse · AI Account Manager")
+     } else {
+-      ("显示 / 隐藏窗口", "退出叠号", "叠号 · AI 助手账号切换器")
++      ("显示 / 隐藏窗口", "退出云澜 Muse", "云澜 Muse · AI 助手账号切换器")
+     };
+@@ -2391,3 +2419,3 @@ async fn account_auth(
+   if webview.label() != "manager" {
+-    return Err("仅账号管理页可以登录叠号账号".to_string());
++    return Err("仅账号管理页可以登录云澜 Muse账号".to_string());
+   }
+@@ -2442,3 +2470,3 @@ async fn account_logout(
+   if webview.label() != "manager" {
+-    return Err("仅账号管理页可以退出叠号账号".to_string());
++    return Err("仅账号管理页可以退出云澜 Muse账号".to_string());
+   }
+@@ -2574,2 +2602,4 @@ async fn update_group_chat(
+   members: Vec<AccountKey>,
++  avatar_data_url: Option<String>,
++  muted: bool,
+ ) -> Result<ManagerSnapshot, String> {
+@@ -2578,3 +2608,5 @@ async fn update_group_chat(
+   }
+-  mgr.update_group_chat(&app, group_id, name, members).await
++  mgr
++    .update_group_chat(&app, group_id, name, members, avatar_data_url, muted)
++    .await
+ }
+@@ -3223,3 +3255,3 @@ pub fn run() {
+         let sep_item = PredefinedMenuItem::separator(app)?;
+-        let quit_item = MenuItem::with_id(app, "tray_quit", "退出叠号", true, None::<&str>)?;
++        let quit_item = MenuItem::with_id(app, "tray_quit", "退出云澜 Muse", true, None::<&str>)?;
+         let tray_menu = Menu::with_items(app, &[&toggle_item, &sep_item, &quit_item])?;
+@@ -3232,3 +3264,3 @@ pub fn run() {
+           .menu(&tray_menu)
+-          .tooltip("叠号 · AI 助手账号切换器")
++          .tooltip("云澜 Muse · AI 助手账号切换器")
+           .show_menu_on_left_click(false)
+@@ -3422,2 +3454,3 @@ pub fn run() {
+       add_account,
++      batch_import_accounts,
+       rename_account,
+diff --git a/src-tauri/src/main.rs b/src-tauri/src/main.rs
+index f685e2e..805f222 100644
+--- a/src-tauri/src/main.rs
++++ b/src-tauri/src/main.rs
+@@ -3,3 +3,3 @@
+ fn main() {
+-  multi_agent_account_manager_lib::run();
++  yunlan_muse_lib::run();
+ }
+diff --git a/src-tauri/src/mcp_bridge.rs b/src-tauri/src/mcp_bridge.rs
+index a59b9c7..83d177c 100644
+--- a/src-tauri/src/mcp_bridge.rs
++++ b/src-tauri/src/mcp_bridge.rs
+@@ -1110,3 +1110,3 @@ async fn handle_local_mcp_http(
+           "result": {
+-            "content": [{ "type": "text", "text": "叠号中尚未开启「允许 AI 助手控制当前电脑」开关。" }],
++            "content": [{ "type": "text", "text": "云澜 Muse中尚未开启「允许 AI 助手控制当前电脑」开关。" }],
+             "isError": true
+@@ -1116,3 +1116,3 @@ async fn handle_local_mcp_http(
+         (DesktopToolRisk::ReadOnly, _) => None,
+-        (_, ComputerUseApprovalMode::AlwaysAsk) => Some("本地 MCP 通道处于「每次询问」安全模式，仅允许只读工具，请在叠号设置中调整权限策略后再调用。"),
++        (_, ComputerUseApprovalMode::AlwaysAsk) => Some("本地 MCP 通道处于「每次询问」安全模式，仅允许只读工具，请在云澜 Muse设置中调整权限策略后再调用。"),
+         (DesktopToolRisk::HighRisk, ComputerUseApprovalMode::AutoGuiAskShell) => Some("本地 MCP 通道当前仅允许只读与常规桌面操作，高危操作（Shell/写文件）需要开启「完全自动」模式。"),
+diff --git a/src-tauri/src/platform.rs b/src-tauri/src/platform.rs
+index 129aaa5..bbf3ba4 100644
+--- a/src-tauri/src/platform.rs
++++ b/src-tauri/src/platform.rs
+@@ -4489,3 +4489,3 @@ fn ensure_cue_callback_scheme_registered(app_data_dir: &Path) -> Result<(), Stri
+   let _ = std::fs::create_dir_all(&relay_dir);
+-  let relay_app = relay_dir.join("叠号.app");
++  let relay_app = relay_dir.join("云澜 Muse.app");
+   let plist_path = relay_app.join("Contents/Info.plist");
+@@ -4533,4 +4533,4 @@ fn ensure_cue_callback_scheme_registered(app_data_dir: &Path) -> Result<(), Stri
+     &["-replace", "CFBundleIdentifier", "-string", "com.ldjx.accountmanager.cue-relay"],
+-    &["-replace", "CFBundleName", "-string", "叠号"],
+-    &["-replace", "CFBundleDisplayName", "-string", "叠号"],
++    &["-replace", "CFBundleName", "-string", "云澜 Muse"],
++    &["-replace", "CFBundleDisplayName", "-string", "云澜 Muse"],
+     &["-replace", "LSUIElement", "-bool", "true"],
+@@ -4873,5 +4873,5 @@ where
+             #[cfg(target_os = "android")]
+-            let body_html = "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>叠号</title></head><body style=\"font-family:-apple-system,BlinkMacSystemFont,sans-serif;text-align:center;padding:64px 20px;color:#111\"><h3>Hark 授权已完成</h3><p style=\"color:#666;margin-bottom:20px\">正在自动返回「叠号」…</p><a href=\"hark-desktop://oauth-done\" style=\"display:inline-block;padding:10px 22px;background:#07c160;color:#fff;border-radius:8px;text-decoration:none;font-weight:600\">点击返回「叠号」</a><script>try{window.location.replace('hark-desktop://oauth-done');}catch(e){}setTimeout(function(){window.close()},500);</script></body></html>";
++            let body_html = "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>云澜 Muse</title></head><body style=\"font-family:-apple-system,BlinkMacSystemFont,sans-serif;text-align:center;padding:64px 20px;color:#111\"><h3>Hark 授权已完成</h3><p style=\"color:#666;margin-bottom:20px\">正在自动返回「云澜 Muse」…</p><a href=\"hark-desktop://oauth-done\" style=\"display:inline-block;padding:10px 22px;background:#07c160;color:#fff;border-radius:8px;text-decoration:none;font-weight:600\">点击返回「云澜 Muse」</a><script>try{window.location.replace('hark-desktop://oauth-done');}catch(e){}setTimeout(function(){window.close()},500);</script></body></html>";
+             #[cfg(not(target_os = "android"))]
+-            let body_html = "<!doctype html><html><head><meta charset=\"utf-8\"><title>叠号</title></head><body style=\"font-family:-apple-system,BlinkMacSystemFont,sans-serif;text-align:center;padding:64px 20px;color:#111\"><h3>Hark 授权已完成</h3><p style=\"color:#666\">正在返回「叠号」，您可以关闭此页面。</p><script>setTimeout(function(){window.close()},500)</script></body></html>";
++            let body_html = "<!doctype html><html><head><meta charset=\"utf-8\"><title>云澜 Muse</title></head><body style=\"font-family:-apple-system,BlinkMacSystemFont,sans-serif;text-align:center;padding:64px 20px;color:#111\"><h3>Hark 授权已完成</h3><p style=\"color:#666\">正在返回「云澜 Muse」，您可以关闭此页面。</p><script>setTimeout(function(){window.close()},500)</script></body></html>";
+             let resp = format!(
+diff --git a/src-tauri/src/protocol_muse.rs b/src-tauri/src/protocol_muse.rs
+index 58a0c4d..05b655a 100644
+--- a/src-tauri/src/protocol_muse.rs
++++ b/src-tauri/src/protocol_muse.rs
+@@ -6147,3 +6147,3 @@ fn side_chat_account_lock(account_uuid: &str) -> Arc<tokio::sync::Mutex<()>> {
+ 
+-pub const BRAIN_SIDE_CHAT_TITLE: &str = "叠号内置大脑旁聊";
++pub const BRAIN_SIDE_CHAT_TITLE: &str = "云澜 Muse内置大脑旁聊";
+ 
+@@ -6155,3 +6155,3 @@ pub async fn send_side_chat_prompt(
+ ) -> ProtocolOutcome<ProtocolReply> {
+-  send_side_chat_prompt_with_title(account_uuid, "叠号翻译旁聊", proxy_url, cookie_header, prompt)
++  send_side_chat_prompt_with_title(account_uuid, "云澜 Muse翻译旁聊", proxy_url, cookie_header, prompt)
+     .await
+diff --git a/src-tauri/src/session_manager/accounts_proxy.rs b/src-tauri/src/session_manager/accounts_proxy.rs
+index 72bc008..346ca72 100644
+--- a/src-tauri/src/session_manager/accounts_proxy.rs
++++ b/src-tauri/src/session_manager/accounts_proxy.rs
+@@ -92,2 +92,95 @@ impl SessionManager {
+ 
++  /// Clean-room community batch account creation/import.
++  ///
++  /// Each item is created independently through the public account path.
++  /// Empty Cookie text creates a local profile only; the user must open it
++  /// and register/sign in manually. This never registers accounts, reads
++  /// verification codes, or bypasses provider risk controls.
++  #[allow(clippy::too_many_arguments)]
++  pub async fn batch_import_accounts(
++    self: &Arc<Self>,
++    app: &AppHandle,
++    raw_provider: &str,
++    items: Vec<BatchAccountCookieItem>,
++    raw_proxy_url: Option<&str>,
++    raw_timezone: Option<&str>,
++    raw_proxy_pool_id: Option<&str>,
++    raw_proxy_pool_node_id: Option<&str>,
++    proxy_via_relay: Option<bool>,
++  ) -> Result<BatchImportAccountsResult, String> {
++    if items.is_empty() {
++      return Err("请先添加至少一个待导入账号".to_string());
++    }
++    if items.len() > 100 {
++      return Err("单次批量导入最多支持 100 个账号".to_string());
++    }
++
++    let total = items.len();
++    let mut results = Vec::with_capacity(total);
++    let mut succeeded = 0usize;
++    let mut needs_singbox_sync = false;
++
++    for (index, item) in items.into_iter().enumerate() {
++      let alias = item.alias.unwrap_or_default();
++      let raw_cookies = item.raw_cookies.trim();
++      let result = self
++        .add_account_inner(
++          app,
++          raw_provider,
++          &alias,
++          raw_proxy_url,
++          raw_timezone,
++          if raw_cookies.is_empty() { None } else { Some(raw_cookies) },
++          raw_proxy_pool_id,
++          raw_proxy_pool_node_id,
++          proxy_via_relay,
++          false,
++        )
++        .await;
++      match result {
++        Ok((_, key, resolved_alias, item_needs_singbox_sync)) => {
++          succeeded += 1;
++          needs_singbox_sync |= item_needs_singbox_sync;
++          results.push(BatchImportAccountItemResult {
++            index,
++            alias: resolved_alias,
++            ok: true,
++            uuid: Some(key.uuid),
++            error: None,
++          });
++        }
++        Err(error) => {
++          results.push(BatchImportAccountItemResult {
++            index,
++            alias: if alias.trim().is_empty() {
++              format!("账号 {}", index + 1)
++            } else {
++              alias.trim().to_string()
++            },
++            ok: false,
++            uuid: None,
++            error: Some(error),
++          });
++        }
++      }
++    }
++
++    if needs_singbox_sync {
++      let _ = self.sync_singbox_runtime(app).await;
++    }
++    if succeeded > 0 {
++      crate::observability::record_feature("account.batch_import");
++      self.schedule_auth_cloud_push(app);
++    }
++    let snapshot = self.get_snapshot().await;
++    self.emit_snapshot(app, &snapshot);
++    Ok(BatchImportAccountsResult {
++      snapshot,
++      total,
++      succeeded,
++      failed: total - succeeded,
++      results,
++    })
++  }
++
+   #[allow(clippy::too_many_arguments)]
+diff --git a/src-tauri/src/session_manager/auth_providers.rs b/src-tauri/src/session_manager/auth_providers.rs
+index 9556f89..3595789 100644
+--- a/src-tauri/src/session_manager/auth_providers.rs
++++ b/src-tauri/src/session_manager/auth_providers.rs
+@@ -2901,3 +2901,3 @@ impl SessionManager {
+             "授权校验失败",
+-            "回调缺少授权码或 state 不匹配，请返回「叠号」重新发起登录。",
++            "回调缺少授权码或 state 不匹配，请返回「云澜 Muse」重新发起登录。",
+           );
+@@ -2925,3 +2925,3 @@ impl SessionManager {
+               "授权成功，可关闭此标签页",
+-              "已完成 ChatGPT Dot 凭据同步，请返回「叠号」继续对话。",
++              "已完成 ChatGPT Dot 凭据同步，请返回「云澜 Muse」继续对话。",
+             );
+@@ -3178,3 +3178,3 @@ impl SessionManager {
+         } else {
+-          Some("已在系统默认浏览器打开 Google 账号选择页；macOS 限制第三方应用直接读取 Chrome 目录，请启用「叠号浏览器伴侣」扩展以自动回填 Cookie，或登录后点击下方「手动粘贴 Cookie」".to_string())
++          Some("已在系统默认浏览器打开 Google 账号选择页；macOS 限制第三方应用直接读取 Chrome 目录，请启用「云澜 Muse浏览器伴侣」扩展以自动回填 Cookie，或登录后点击下方「手动粘贴 Cookie」".to_string())
+         };
+diff --git a/src-tauri/src/session_manager/bridges_im.rs b/src-tauri/src/session_manager/bridges_im.rs
+index 3dc0756..b4266ae 100644
+--- a/src-tauri/src/session_manager/bridges_im.rs
++++ b/src-tauri/src/session_manager/bridges_im.rs
+@@ -198,3 +198,3 @@ impl SessionManager {
+     if missing_auth {
+-      return Err("该账号登录态缺失或已过期，请先在叠号中重新登录".to_string());
++      return Err("该账号登录态缺失或已过期，请先在云澜 Muse中重新登录".to_string());
+     }
+diff --git a/src-tauri/src/session_manager/cloud_sync.rs b/src-tauri/src/session_manager/cloud_sync.rs
+index 0f1122b..83242d3 100644
+--- a/src-tauri/src/session_manager/cloud_sync.rs
++++ b/src-tauri/src/session_manager/cloud_sync.rs
+@@ -1691,3 +1691,3 @@ impl SessionManager {
+     if !crate::platform::mobile::ensure_local_network_permission(app).await? {
+-      return Err("未授予本地网络权限，请在系统设置中允许叠号访问本地网络后重试".to_string());
++      return Err("未授予本地网络权限，请在系统设置中允许云澜 Muse访问本地网络后重试".to_string());
+     }
+@@ -1821,3 +1821,3 @@ impl SessionManager {
+     if !crate::platform::mobile::ensure_local_network_permission(app).await? {
+-      return Err("未授予本地网络权限，请在系统设置中允许叠号访问本地网络后重试".to_string());
++      return Err("未授予本地网络权限，请在系统设置中允许云澜 Muse访问本地网络后重试".to_string());
+     }
+@@ -4158,3 +4158,3 @@ impl SessionManager {
+     }
+-    Err("请先登录叠号账号".to_string())
++    Err("请先登录云澜 Muse账号".to_string())
+   }
+diff --git a/src-tauri/src/session_manager/direct_chat.rs b/src-tauri/src/session_manager/direct_chat.rs
+index 733c167..17b0a66 100644
+--- a/src-tauri/src/session_manager/direct_chat.rs
++++ b/src-tauri/src/session_manager/direct_chat.rs
+@@ -213,3 +213,3 @@ impl SessionManager {
+           target_key,
+-          "叠号网关旁聊",
++          "云澜 Muse网关旁聊",
+           proxy_url.as_ref(),
+@@ -1457,6 +1457,6 @@ impl SessionManager {
+           let Some(host) = locked.remote_hosts.get(target_id) else {
+-            return Err("目标电脑当前离线，请确认电脑端叠号已启动并连接同步".to_string());
++            return Err("目标电脑当前离线，请确认电脑端云澜 Muse已启动并连接同步".to_string());
+           };
+           if now_check.saturating_sub(host.last_seen_ms) > 120_000 {
+-            return Err("目标电脑心跳已超时，请确认电脑端叠号保持运行".to_string());
++            return Err("目标电脑心跳已超时，请确认电脑端云澜 Muse保持运行".to_string());
+           }
+@@ -3344,6 +3344,6 @@ impl SessionManager {
+           let Some(host) = locked.remote_hosts.get(target_id) else {
+-            return Err("目标电脑当前离线，请确认电脑端叠号已启动并连接同步".to_string());
++            return Err("目标电脑当前离线，请确认电脑端云澜 Muse已启动并连接同步".to_string());
+           };
+           if now_check.saturating_sub(host.last_seen_ms) > 120_000 {
+-            return Err("目标电脑心跳已超时，请确认电脑端叠号保持运行".to_string());
++            return Err("目标电脑心跳已超时，请确认电脑端云澜 Muse保持运行".to_string());
+           }
+diff --git a/src-tauri/src/session_manager/group_chat.rs b/src-tauri/src/session_manager/group_chat.rs
+index 8bc04a5..37a0746 100644
+--- a/src-tauri/src/session_manager/group_chat.rs
++++ b/src-tauri/src/session_manager/group_chat.rs
+@@ -533,2 +533,4 @@ impl SessionManager {
+         automation: Default::default(),
++        avatar_data_url: None,
++        muted: false,
+       };
+@@ -569,2 +571,4 @@ impl SessionManager {
+     members: Vec<AccountKey>,
++    avatar_data_url: Option<String>,
++    muted: bool,
+   ) -> Result<ManagerSnapshot, String> {
+@@ -594,4 +598,10 @@ impl SessionManager {
+       let prev_commander = locked.store.group_chats[idx].commander.clone();
++      let prev_avatar = locked.store.group_chats[idx].avatar_data_url.clone();
++      let prev_muted = locked.store.group_chats[idx].muted;
+       locked.store.group_chats[idx].name = clean_name.to_string();
+       locked.store.group_chats[idx].members = valid_members.clone();
++      // 群头像：仅接受压缩后的 data URL（前端限 256px），上限约 512KB 防同步包膨胀
++      locked.store.group_chats[idx].avatar_data_url = avatar_data_url
++        .filter(|v| v.starts_with("data:image/") && v.len() <= 700_000);
++      locked.store.group_chats[idx].muted = muted;
+       locked.store.group_chats[idx]
+@@ -615,2 +625,4 @@ impl SessionManager {
+         locked.store.group_chats[idx].commander = prev_commander;
++        locked.store.group_chats[idx].avatar_data_url = prev_avatar;
++        locked.store.group_chats[idx].muted = prev_muted;
+         return Err(err);
+diff --git a/src-tauri/src/session_manager/group_execution.rs b/src-tauri/src/session_manager/group_execution.rs
+index 36e3279..a35dcec 100644
+--- a/src-tauri/src/session_manager/group_execution.rs
++++ b/src-tauri/src/session_manager/group_execution.rs
+@@ -462,3 +462,3 @@ impl SessionManager {
+     } else {
+-      let muse_group_title = format!("叠号群聊 · {group_name}");
++      let muse_group_title = format!("云澜 Muse群聊 · {group_name}");
+       self
+diff --git a/src-tauri/src/session_manager/mod.rs b/src-tauri/src/session_manager/mod.rs
+index 4dc4318..341c127 100644
+--- a/src-tauri/src/session_manager/mod.rs
++++ b/src-tauri/src/session_manager/mod.rs
+@@ -21,2 +21,3 @@ use crate::storage::{
+   AiNoteActionKind, AiNoteActionRecord, AiNoteActionStatus, AppSettings, AuthState,
++  BatchAccountCookieItem, BatchImportAccountItemResult, BatchImportAccountsResult,
+   CloudSyncProvider, ConflictItem, CueDirectChatRecord, CustomProviderRecord,
+@@ -41,3 +42,3 @@ use uuid::Uuid;
+ 
+-pub const APP_TITLE: &str = "叠号";
++pub const APP_TITLE: &str = "云澜 Muse";
+ const MAX_GROUP_MEMBERS: usize = 30;
+@@ -2139,7 +2140,7 @@ impl SessionManager {
+     }
+-    let title = self.notification_text("叠号 · 通知测试", "叠号 · Test notification");
++    let title = self.notification_text("云澜 Muse · 通知测试", "云澜 Muse · Test notification");
+     let body = self.notification_text("AI 回复通知已启用", "AI reply notifications are enabled.");
+     let permission_error = self.notification_text(
+-      "系统通知权限未授予，请在系统设置中允许「叠号」发送通知",
+-      "Allow notifications for 叠号 in your system settings.",
++      "系统通知权限未授予，请在系统设置中允许「云澜 Muse」发送通知",
++      "Allow notifications for 云澜 Muse in your system settings.",
+     );
+@@ -4078,3 +4079,3 @@ impl SessionManager {
+     let bundle = format!(
+-      "=== Diehao Diagnostic Bundle ===\nGeneratedAtMs: {}\nSummary: {}\n\n--- Environment Meta (Sanitized) ---\n{}\n\n--- Logs (Sanitized) ---\n{}\n",
++      "=== Yunlan Muse Diagnostic Bundle ===\nGeneratedAtMs: {}\nSummary: {}\n\n--- Environment Meta (Sanitized) ---\n{}\n\n--- Logs (Sanitized) ---\n{}\n",
+       now_ms(),
+diff --git a/src-tauri/src/session_manager/tests.rs b/src-tauri/src/session_manager/tests.rs
+index 9ef8ecf..cdfe681 100644
+--- a/src-tauri/src/session_manager/tests.rs
++++ b/src-tauri/src/session_manager/tests.rs
+@@ -354,2 +354,4 @@
+       automation: Default::default(),
++        avatar_data_url: None,
++        muted: false,
+       messages: vec![
+@@ -715,2 +717,4 @@
+         automation: Default::default(),
++        avatar_data_url: None,
++        muted: false,
+       });
+@@ -878,2 +882,4 @@
+       automation: Default::default(),
++        avatar_data_url: None,
++        muted: false,
+     });
+@@ -1010,2 +1016,4 @@
+       automation: Default::default(),
++        avatar_data_url: None,
++        muted: false,
+     });
+@@ -1144,2 +1152,4 @@
+         automation: Default::default(),
++        avatar_data_url: None,
++        muted: false,
+       }],
+@@ -1634,2 +1644,4 @@
+       automation: Default::default(),
++        avatar_data_url: None,
++        muted: false,
+     });
+@@ -1742,2 +1754,4 @@
+       automation: Default::default(),
++        avatar_data_url: None,
++        muted: false,
+     });
+@@ -2068,2 +2082,4 @@
+       automation: Default::default(),
++        avatar_data_url: None,
++        muted: false,
+       messages: vec![
+diff --git a/src-tauri/src/storage.rs b/src-tauri/src/storage.rs
+index 977d072..2ae56d5 100644
+--- a/src-tauri/src/storage.rs
++++ b/src-tauri/src/storage.rs
+@@ -1547,2 +1547,6 @@ pub struct GroupChatRecord {
+   pub automation: GroupAutomationConfig,
++  #[serde(default, skip_serializing_if = "Option::is_none")]
++  pub avatar_data_url: Option<String>,
++  #[serde(default)]
++  pub muted: bool,
+ }
+@@ -3381,2 +3385,10 @@ fn migrate_from_value(root: impl std::borrow::Borrow<Value>) -> Result<(Accounts
+         automation,
++        avatar_data_url: item_obj
++          .get("avatarDataUrl")
++          .and_then(|v| v.as_str())
++          .map(|v| v.to_string()),
++        muted: item_obj
++          .get("muted")
++          .and_then(|v| v.as_bool())
++          .unwrap_or(false),
+       });
+diff --git a/src-tauri/src/storage/database.rs b/src-tauri/src/storage/database.rs
+index 166ca20..aafd492 100644
+--- a/src-tauri/src/storage/database.rs
++++ b/src-tauri/src/storage/database.rs
+@@ -219,2 +219,4 @@ impl Writer<'_> {
+         automation: group.automation.clone(),
++        avatar_data_url: group.avatar_data_url.clone(),
++        muted: group.muted,
+         members: Vec::new(), messages: Vec::new(),
+@@ -505,3 +507,3 @@ impl Database {
+       SCHEMA => Reader::load(&transaction, false)?,
+-      _ => return Err("数据库版本不兼容，请使用更新版本的叠号".into()),
++      _ => return Err("数据库版本不兼容，请使用更新版本的云澜 Muse".into()),
+     };
+@@ -749,2 +751,4 @@ mod tests {
+       automation: Default::default(),
++        avatar_data_url: None,
++        muted: false,
+     }
+diff --git a/src-tauri/src/sync_bundle.rs b/src-tauri/src/sync_bundle.rs
+index 812fd14..b482404 100644
+--- a/src-tauri/src/sync_bundle.rs
++++ b/src-tauri/src/sync_bundle.rs
+@@ -898,3 +898,3 @@ pub async fn fetch_lan_sync_bundle(
+     if cfg!(target_os = "android") {
+-      "连接发送端超时，请确认两台设备在同一局域网且未关闭共享弹窗，并在系统设置中授予叠号“本地网络”权限".to_string()
++      "连接发送端超时，请确认两台设备在同一局域网且未关闭共享弹窗，并在系统设置中授予云澜 Muse“本地网络”权限".to_string()
+     } else {
+@@ -905,3 +905,3 @@ pub async fn fetch_lan_sync_bundle(
+     if cfg!(target_os = "android") && e.kind() == std::io::ErrorKind::PermissionDenied {
+-      format!("无法连接到 {ip}:{port}：{e}（请在系统设置中授予叠号“本地网络”权限）")
++      format!("无法连接到 {ip}:{port}：{e}（请在系统设置中授予云澜 Muse“本地网络”权限）")
+     } else {
+@@ -2595,3 +2595,3 @@ mod tests {
+     assert_eq!(
+-      normalize_github_gist_id("https://gist.github.com/ldjx7/0123456789abcdef0123456789abcdef")
++      normalize_github_gist_id("https://gist.github.com/example/0123456789abcdef0123456789abcdef")
+         .unwrap()
+diff --git a/src-tauri/src/updater.rs b/src-tauri/src/updater.rs
+index 56b614a..86473bc 100644
+--- a/src-tauri/src/updater.rs
++++ b/src-tauri/src/updater.rs
+@@ -9,7 +9,7 @@ use url::Url;
+ const LATEST_MANIFEST_URL: &str =
+-  "https://github.com/ldjx7/multi-agent-account-manager/releases/latest/download/latest.json";
++  "https://github.com/LeHe45/multi-agent-account-manager/releases/latest/download/latest.json";
+ const GITHUB_LATEST_API_URL: &str =
+-  "https://api.github.com/repos/ldjx7/multi-agent-account-manager/releases/latest";
++  "https://api.github.com/repos/LeHe45/multi-agent-account-manager/releases/latest";
+ const RELEASES_PAGE_URL: &str =
+-  "https://github.com/ldjx7/multi-agent-account-manager/releases";
++  "https://github.com/LeHe45/multi-agent-account-manager/releases";
+ const RAW_SERVER_URL: &str = match option_env!("DIEHAO_SERVER_URL") {
+@@ -1004,6 +1004,6 @@ pub async fn open_external_url(app: &AppHandle, raw_url: &str) -> Result<(), Str
+ const COMMUNITY_QR_JSON_URL: &str =
+-  "https://raw.githubusercontent.com/ldjx7/multi-agent-account-manager/main/community.json";
++  "https://raw.githubusercontent.com/LeHe45/multi-agent-account-manager/main/community.json";
+ const COMMUNITY_DISCUSSIONS_URL: &str =
+-  "https://github.com/ldjx7/multi-agent-account-manager/discussions";
+-const COMMUNITY_TELEGRAM_URL: &str = "https://t.me/+MvesIGdQFGxiODk9";
++  "https://github.com/LeHe45/multi-agent-account-manager/discussions";
++const COMMUNITY_TELEGRAM_URL: &str = "";
+ const MAX_QR_IMAGE_BYTES: usize = 2 * 1024 * 1024;
+@@ -1050,3 +1050,3 @@ fn fallback_community_qr() -> CommunityQrInfo {
+   CommunityQrInfo {
+-    title: "加入「叠号」AI交流群".to_string(),
++    title: "云澜 Muse".to_string(),
+     subtitle: "问题反馈 · 许愿新 AI 平台适配 · 交流多账号玩法".to_string(),
+@@ -1056,6 +1056,6 @@ fn fallback_community_qr() -> CommunityQrInfo {
+     wechat_qr2_data_url: None,
+-    wechat_id: "1134249277".to_string(),
+-    qq_group2: "1130656944".to_string(),
++    wechat_id: "".to_string(),
++    qq_group2: "".to_string(),
+     telegram_url: COMMUNITY_TELEGRAM_URL.to_string(),
+-    group_tip: "1群已满可加2群：QQ 2群 1130656944 / 1群 1134249277，或扫码加入微信群 / Telegram 群组。".to_string(),
++    group_tip: "云澜 Muse".to_string(),
+     github_url: COMMUNITY_DISCUSSIONS_URL.to_string(),
+@@ -1128,3 +1128,3 @@ async fn load_remote_community_qr() -> Result<CommunityQrInfo, String> {
+     .unwrap_or_else(|| COMMUNITY_QR_JSON_URL.to_string());
+-  let parsed = Url::parse(&config_url).map_err(|_| "无效的交流群配置地址".to_string())?;
++  let parsed = Url::parse(&config_url).map_err(|_| "无效的云澜 Muse配置地址".to_string())?;
+   if parsed.scheme() != "https" {
+@@ -1138,5 +1138,5 @@ async fn load_remote_community_qr() -> Result<CommunityQrInfo, String> {
+     .await
+-    .map_err(|e| format!("拉取交流群配置失败: {e}"))?;
++    .map_err(|e| format!("拉取云澜 Muse配置失败: {e}"))?;
+   if !resp.status().is_success() {
+-    return Err(format!("拉取交流群配置返回 {}", resp.status()));
++    return Err(format!("拉取云澜 Muse配置返回 {}", resp.status()));
+   }
+@@ -1145,3 +1145,3 @@ async fn load_remote_community_qr() -> Result<CommunityQrInfo, String> {
+     .await
+-    .map_err(|e| format!("解析交流群配置失败: {e}"))?;
++    .map_err(|e| format!("解析云澜 Muse配置失败: {e}"))?;
+ 
+@@ -1216,3 +1216,3 @@ pub async fn fetch_community_qr(force: bool) -> Result<CommunityQrInfo, String>
+ const SPECIAL_THANKS_JSON_URL: &str =
+-  "https://raw.githubusercontent.com/ldjx7/multi-agent-account-manager/main/thanks.json";
++  "https://raw.githubusercontent.com/LeHe45/multi-agent-account-manager/main/thanks.json";
+ const MAX_THANKS_AVATAR_BYTES: usize = 512 * 1024;
+@@ -1396,3 +1396,3 @@ fn build_thanks_base(cfg: &RemoteThanksConfig, source: &str) -> SpecialThanksInf
+       .filter(|s| !s.is_empty())
+-      .unwrap_or("感谢每一位赞赏与支持「叠号」的朋友")
++      .unwrap_or("感谢每一位赞赏与支持「云澜 Muse」的朋友")
+       .to_string(),
+diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
+index feaa48d..da70f40 100644
+--- a/src-tauri/tauri.conf.json
++++ b/src-tauri/tauri.conf.json
+@@ -2,4 +2,4 @@
+   "$schema": "https://schema.tauri.app/config/2",
+-  "productName": "叠号",
+-  "version": "0.9.4",
++  "productName": "云澜 Muse",
++  "version": "0.10.0",
+   "identifier": "com.ldjx.accountmanager",
+diff --git a/src/i18n.ts b/src/i18n.ts
+index bc81e4c..0642bfd 100644
+--- a/src/i18n.ts
++++ b/src/i18n.ts
+@@ -18,3 +18,3 @@ let language = loadLanguage();
+ document.documentElement.lang = language;
+-document.title = language === "en" ? "Diehao · AI Account Manager" : "叠号";
++document.title = language === "en" ? "Yunlan Muse · AI Account Manager" : "云澜 Muse";
+ 
+@@ -27,3 +27,3 @@ export function setLanguage(next: AppLanguage): void {
+   document.documentElement.lang = next;
+-  document.title = next === "en" ? "Diehao · AI Account Manager" : "叠号";
++  document.title = next === "en" ? "Yunlan Muse · AI Account Manager" : "云澜 Muse";
+   try {
+diff --git a/src/locales/en.ts b/src/locales/en.ts
+index e99154b..8ef0627 100644
+--- a/src/locales/en.ts
++++ b/src/locales/en.ts
+@@ -39,3 +39,3 @@ export const english = {
+   "托盘常驻与全局快捷键设置": "System tray and global shortcut settings",
+-  "叠号 · AI 助手多账号工作台": "Diehao · AI Account Manager",
++  "云澜 Muse · AI 助手多账号工作台": "Yunlan Muse · AI Account Manager",
+   "主导航": "Main navigation",
+@@ -50,4 +50,3 @@ export const english = {
+   "外观主题：{0}（点击切换）": "Theme: {0} (click to change)",
+-  "加入 AI 交流群 · QQ 1134249277": "Join the AI community · QQ 1134249277",
+-  "交流群": "Community",
++  "云澜 Muse": "Yunlan Muse",
+   "设置": "Settings",
+@@ -261,15 +260,8 @@ export const english = {
+   "支持网页账号与 API / CLI 混合协同（已选 {0}/30）。": "Combine web accounts with API and CLI agents ({0}/30 selected).",
+-  "正在获取最新交流群二维码…": "Loading community QR codes…",
+-  "QQ 交流群": "QQ community",
+-  "QQ 交流 1群": "QQ group 1",
+-  "QQ 交流 2群": "QQ group 2",
+-  "QQ交流群二维码": "QQ community QR code",
+-  "微信交流群": "WeChat community",
+-  "微信交流 1群": "WeChat group 1",
+-  "微信交流 2群": "WeChat group 2",
+-  "微信交流群二维码": "WeChat community QR code",
+-  "加入「叠号」AI交流群": "Join the Diehao AI community",
++  "正在获取最新云澜 Muse二维码…": "Loading community QR codes…",
++  "QQ 云澜 Muse": "QQ community",
++  "QQ云澜 Muse二维码": "QQ community QR code",
++  "微信云澜 Muse": "WeChat community",
++  "微信云澜 Muse二维码": "WeChat community QR code",
+   "问题反馈 · 许愿新 AI 平台适配 · 交流多账号玩法": "Report issues, request AI integrations, or share tips on managing multiple accounts.",
+-  "可扫码加入 QQ 群（群号 1134249277）或微信群，也可直接加入 Telegram 群组。": "Scan a code to join QQ (group 1134249277) or WeChat, or join the Telegram group directly.",
+-  "1群已满可加2群：QQ 2群 1130656944 / 1群 1134249277，或扫码加入微信群 / Telegram 群组。": "Group 1 is full — join Group 2: QQ 1130656944 / Group 1 1134249277, or scan WeChat / join Telegram.",
+   "更新时间：{0}": "Updated: {0}",
+@@ -277,8 +269,3 @@ export const english = {
+   "刷新二维码": "Refresh QR code",
+-  "QQ 群号：": "QQ group ID: ",
+-  "QQ 1群：": "QQ 1: ",
+-  "QQ 2群：": "QQ 2: ",
+   "复制群号": "Copy group ID",
+-  "Telegram 群组：": "Telegram group:",
+-  "打开 Telegram 群": "Open Telegram group",
+   "复制链接": "Copy link",
+@@ -704,4 +691,2 @@ export const english = {
+   "外观主题": "Appearance",
+-  "AI 交流群": "AI community",
+-  "QQ 群 1134249277 · 微信群 · Telegram 群": "QQ 1134249277 · WeChat · Telegram",
+   "正在下载：{0}": "Downloading: {0}",
+@@ -739,6 +724,4 @@ export const english = {
+   "文件「{0}」超过 50MB，请点击「+」选择以本地路径附加": "“{0}” exceeds 50 MB. Click “+” to attach it by local file path.",
+-  "加入 AI 交流群": "Join AI Community",
+   "社区": "Community",
+-  "Token 赞助支持": "Sponsor Tokens",
+-  "赞赏": "Sponsor",
++  "赞赏": "Support",
+   "消息列表排序": "Chat list sorting",
+@@ -870,3 +853,3 @@ export const english = {
+   "正在等待系统浏览器完成 Google 授权…": "Waiting for Google sign-in in your browser…",
+-  "请在默认浏览器中选择 Google 账号并确认返回「叠号」，授权完成后将自动接入原生协议单聊。": "Select a Google account and confirm returning to Diehao to start chatting.",
++  "请在默认浏览器中选择 Google 账号并确认返回「云澜 Muse」，授权完成后将自动接入原生协议单聊。": "Select a Google account and confirm returning to Yunlan Muse to start chatting.",
+   "返回登录页": "Back to sign-in",
+@@ -875,3 +858,3 @@ export const english = {
+   "正在等待系统浏览器完成授权…": "Waiting for sign-in in your browser…",
+-  "请在默认浏览器中选择登录账号，授权完成后将自动同步会话并返回「叠号」。": "Choose an account in your browser. Your session will sync when you return to Diehao.",
++  "请在默认浏览器中选择登录账号，授权完成后将自动同步会话并返回「云澜 Muse」。": "Choose an account in your browser. Your session will sync when you return to Yunlan Muse.",
+   "{0} · 待接入": "{0} · Coming soon",
+@@ -1192,3 +1175,3 @@ export const english = {
+   "+ 添加 QQ 机器人": "+ Add QQ Bot",
+-  "暂未配置外部消息通道。接入后可在微信或 QQ 里直接给叠号群聊或单聊账号发指令并接收回复。": "No external IM channels configured. Connect WeChat or QQ to command Diehao groups/accounts remotely.",
++  "暂未配置外部消息通道。接入后可在微信或 QQ 里直接给云澜 Muse群聊或单聊账号发指令并接收回复。": "No external IM channels configured. Connect WeChat or QQ to command Yunlan Muse groups/accounts remotely.",
+   "已处理 {0} 条": "{0} handled",
+@@ -1257,3 +1240,2 @@ export const english = {
+   "已复制全文": "Copied full text",
+-  "叠号": "Diehao",
+   "常规": "General",
+@@ -1271,7 +1253,3 @@ export const english = {
+   "无法加载 PDF 预览，可保存到下载目录打开。": "Unable to render PDF preview. Save to Downloads to open.",
+-  "赞助": "Sponsor",
+-  "Token 赞助": "Token Sponsor",
+-  "Token 赞助 · 支持项目持续维护": "Token Sponsor · Support ongoing development",
+-  "微信支付 · 支付宝 · 币安支付": "WeChat Pay · Alipay · Binance Pay",
+-  "如果「叠号」帮你省下了时间，欢迎赞助一点 AI Token 续命 ☕": "If Diehao saves you time, feel free to sponsor a few AI tokens ☕",
++  "支持": "Support",
+   "开源免费、纯属自愿，感谢每一份支持！": "Free & open source, completely optional. Thank you for every bit of support!",
+@@ -1402,3 +1380,3 @@ export const english = {
+   "内置大脑": "Built-in Brain",
+-  "为叠号配置唯一的主大模型（支持视觉识图与控制电脑），可用于单聊与群聊协作。": "Configure a single primary LLM for Diehao (supports Vision & Computer Use) in direct and group chats.",
++  "为云澜 Muse配置唯一的主大模型（支持视觉识图与控制电脑），可用于单聊与群聊协作。": "Configure a single primary LLM for Yunlan Muse (supports Vision & Computer Use) in direct and group chats.",
+   "模型配置": "Model",
+@@ -1412,3 +1390,3 @@ export const english = {
+   "支持视觉识图 (Vision · 控电脑截屏识图必需)": "Supports Vision (required for screen understanding)",
+-  "允许叠号中的 AI 助手控制当前电脑（Muse / Hark / Cue / 内置大脑均可用，无需强制配置大脑）": "Allow AI assistants in Diehao to control this computer (Muse / Hark / Cue / Built-in Brain, no Brain required)",
++  "允许云澜 Muse中的 AI 助手控制当前电脑（Muse / Hark / Cue / 内置大脑均可用，无需强制配置大脑）": "Allow AI assistants in Yunlan Muse to control this computer (Muse / Hark / Cue / Built-in Brain, no Brain required)",
+   "急停快捷键：Cmd/Ctrl+Shift+Esc（执行中可随时一键中止）": "Emergency stop shortcut: Cmd/Ctrl+Shift+Esc",
+@@ -1428,3 +1406,3 @@ export const english = {
+   "连接失败": "Connection failed",
+-  "本地 MCP Server（开放叠号能力给 Claude Code / Codex）": "Local MCP Server (expose Diehao desktop tools to Claude Code / Codex)",
++  "本地 MCP Server（开放云澜 Muse能力给 Claude Code / Codex）": "Local MCP Server (expose Yunlan Muse desktop tools to Claude Code / Codex)",
+   "运行中": "Running",
+@@ -1461,3 +1439,3 @@ export const english = {
+   "通过自建端到端加密通道远程控制 {0}": "Remote-controlling {0} over E2E encrypted sync",
+-  "目标电脑「{0}」当前离线，请保持电脑端叠号运行并连接自建实时同步。": "Target computer “{0}” is offline. Keep Diehao running on desktop with Real-Time Sync connected.",
++  "目标电脑「{0}」当前离线，请保持电脑端云澜 Muse运行并连接自建实时同步。": "Target computer “{0}” is offline. Keep Yunlan Muse running on desktop with Real-Time Sync connected.",
+   "目标电脑「{0}」未开启「允许远程控制」，请在电脑端 内置大脑 → 电脑控制 中勾选。": "Target computer “{0}” has not enabled “Allow remote control”. Enable it in Desktop Brain -> Desktop Control.",
+@@ -1680,10 +1658,10 @@ export const english = {
+   "登录": "Sign In",
+-  "登录 / 注册叠号账号": "Sign In / Register Diehao Account",
++  "登录 / 注册云澜 Muse账号": "Sign In / Register Yunlan Muse Account",
+   "登录成功": "Signed in",
+-  "登录或注册叠号账号": "Sign in or register a Diehao account",
++  "登录或注册云澜 Muse账号": "Sign in or register a Yunlan Muse account",
+   "白天": "Light",
+-  "目标电脑「{0}」当前离线，请保持电脑端叠号运行并连接官方实时同步。": "Target computer “{0}” is offline. Keep Diehao running with official realtime sync connected.",
++  "目标电脑「{0}」当前离线，请保持电脑端云澜 Muse运行并连接官方实时同步。": "Target computer “{0}” is offline. Keep Yunlan Muse running with official realtime sync connected.",
+   "确认密码": "Confirm Password",
+-  "管理叠号账号与设备": "Manage Diehao account & devices",
+-  "管理叠号账号：{0}": "Manage Diehao account: {0}",
++  "管理云澜 Muse账号与设备": "Manage Yunlan Muse account & devices",
++  "管理云澜 Muse账号：{0}": "Manage Yunlan Muse account: {0}",
+   "紧凑": "Compact",
+@@ -1797,2 +1775,29 @@ export const english = {
+   "极简灰": "Minimal Gray",
++  "单个注册/登录": "Register / Sign In One by One",
++  "批量建档": "Batch Create Profiles",
++  "注册与登录均由你逐个手动完成；批量功能只建档或导入你已有的登录态，不自动注册、不收验证码、不绕风控。": "Registration and sign-in are always manual, one account at a time. Batch tools only create profiles or import sessions you already have; they never auto-register, collect codes, or bypass risk controls.",
++  "批量建档（每行一个账号备注，最多 100 个）": "Batch profiles (one label per line, up to 100)",
++  "已识别 {0} 个待建档账号；创建后逐个打开，手动注册或登录。": "{0} profiles ready. Open each one afterwards to register or sign in manually.",
++  "建档结果：成功 {0} 个，失败 {1} 个": "Profiles: {0} succeeded, {1} failed",
++  "建档失败": "Profile creation failed",
++  "批量建档中...": "Creating profiles...",
++  "开始批量建档 ({0} 个)": "Create {0} Profiles",
++  "请先填写至少一个账号备注": "Enter at least one account label",
++  "批量管理账号": "Batch Manage Accounts",
++  "按平台账号池多选；可批量切换轻量模式、导出所选账号或移除。注册/登录仍需逐个手动完成。": "Select accounts by platform pool to batch-toggle lightweight mode, export, or remove them. Registration/sign-in remains manual.",
++  "已选 {0} / {1}": "Selected {0} / {1}",
++  "待手动注册/登录": "Manual register/sign-in pending",
++  "状态待确认": "Status pending",
++  "轻量模式": "Lightweight",
++  "暂无账号，先新增或批量建档": "No accounts yet. Add one or create profiles in batch.",
++  "批量开启轻量": "Enable Lightweight",
++  "批量关闭轻量": "Disable Lightweight",
++  "导出所选": "Export Selected",
++  "确认移除 {0} 个？": "Remove {0}?",
++  "批量移除": "Batch Remove",
++  "轻量模式仅适用于 Muse / Hark；导出会打开加密同步页并预选这些账号。": "Lightweight mode applies to Muse / Hark. Export opens encrypted sync with these accounts preselected.",
++  "批量": "Batch",
++  "再次点击确认移除；只清本机资料，不注销云端账号。": "Tap again to confirm. This clears local data only and does not delete cloud accounts.",
++  "完成 {0} 个，失败 {1} 个：{2}": "Completed {0}; failed {1}: {2}",
++  "已完成 {0} 个账号": "Completed {0} accounts",
+ } as const;
+diff --git a/src/main.ts b/src/main.ts
+index 531003f..6a1a984 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -288,2 +288,4 @@ type AccountDraft = {
+   batchMode?: boolean;
++  addMode?: "single" | "batch" | "profiles";
++  profileTextDraft?: string;
+   batchTextDraft?: string;
+@@ -410,2 +412,10 @@ type ModalMode =
+   | { kind: "remove"; account: AccountRecord }
++  | {
++      kind: "account-batch";
++      selectedKeys: string[];
++      saving?: boolean;
++      confirmDelete?: boolean;
++      error?: string;
++      notice?: string;
++    }
+   | {
+@@ -445,2 +455,4 @@ type ModalMode =
+       nameDraft: string;
++      avatarDraft: string | null;
++      mutedDraft: boolean;
+       selectedMembers: AccountKey[];
+@@ -1546,6 +1558,11 @@ function clearUnreadForActiveSelection(state: ManagerSnapshot | null): boolean {
+ 
+-function renderUnreadBadgeHtml(count: number, cls = "wx-unread-badge"): string {
++function renderUnreadBadgeHtml(count: number, cls = "wx-unread-badge", muted = false): string {
+   if (count <= 0) return "";
++  if (muted) return `<span class="${cls} is-dot" aria-label="${count}"></span>`;
+   return `<span class="${cls}">${count > 99 ? "99+" : count}</span>`;
+ }
++function groupHasMention(group: GroupChatRecord): boolean {
++  const last = group.messages[group.messages.length - 1];
++  return Boolean(last && last.role !== "user" && /@所有人|@我/.test(last.content || ""));
++}
+ 
+@@ -1948,4 +1965,2 @@ const ICON_CHEVRON_DOWN = `<svg width="12" height="12" viewBox="0 0 24 24" fill=
+ const ICON_CHEVRON_RIGHT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
+-const ICON_COMMUNITY = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v7h-6"/></svg>`;
+-const ICON_SPONSOR = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9.2-8.5C1 9.1 2.7 5 6.5 5c2.2 0 4 1.2 5.5 3 1.5-1.8 3.3-3 5.5-3C21.3 5 23 9.1 21.2 12.5 19 16.5 12 21 12 21z"/></svg>`;
+ const ICON_WIN_MIN = `<svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4"><line x1="2" y1="6" x2="10" y2="6"/></svg>`;
+@@ -2176,3 +2191,3 @@ function syncNativeLanguage(): Promise<void> {
+   const language = getLanguage();
+-  document.title = t("叠号");
++  document.title = t("云澜 Muse");
+   nativeLanguageUpdate = nativeLanguageUpdate
+@@ -4071,2 +4086,5 @@ function renderGroupAvatarGrid(
+ ): string {
++  if (group.avatarDataUrl) {
++    return `<div class="wx-group-custom-avatar ${sizeClass}"><img src="${escapeHtml(group.avatarDataUrl)}" alt="" /></div>`;
++  }
+   const members = group.members.slice(0, 4);
+@@ -4137,3 +4155,3 @@ async function openSpecialThanksModal(force = false): Promise<void> {
+           title: "特别感谢",
+-          subtitle: "感谢每一位赞赏与支持「叠号」的朋友",
++          subtitle: "感谢每一位赞赏与支持「云澜 Muse」的朋友",
+           footerTip: "排名不分先后，名单持续更新中；头像与昵称从远端配置实时同步。",
+@@ -4153,3 +4171,3 @@ async function openSpecialThanksModal(force = false): Promise<void> {
+ function renderAppLogoSvg(className: string): string {
+-  return `<svg class="${className}" viewBox="0 0 512 512" aria-label="${tHtml("叠号")}" role="img"><rect x="20" y="20" width="472" height="472" rx="112" fill="#1556E8"/><rect x="127" y="130" width="302" height="210" rx="36" fill="#65DED0"/><rect x="83" y="172" width="302" height="210" rx="36" fill="#F7FAFF"/><circle cx="234" cy="247" r="33" fill="#1556E8"/><path d="M 167 333 C 167 308 190 290 220 290 H 248 C 278 290 301 308 301 333 Q 301 342 292 342 H 176 Q 167 342 167 333 Z" fill="#1556E8"/></svg>`;
++  return `<svg class="${className}" viewBox="0 0 512 512" aria-label="${tHtml("云澜 Muse")}" role="img"><rect x="20" y="20" width="472" height="472" rx="112" fill="#1556E8"/><rect x="127" y="130" width="302" height="210" rx="36" fill="#65DED0"/><rect x="83" y="172" width="302" height="210" rx="36" fill="#F7FAFF"/><circle cx="234" cy="247" r="33" fill="#1556E8"/><path d="M 167 333 C 167 308 190 290 220 290 H 248 C 278 290 301 308 301 333 Q 301 342 292 342 H 176 Q 167 342 167 333 Z" fill="#1556E8"/></svg>`;
+ }
+@@ -4373,8 +4391,2 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
+         }
+-        <button id="community-btn" class="wx-rail-util-btn" title="${tHtml("加入 AI 交流群 · QQ 1134249277")}" type="button">
+-          ${ICON_COMMUNITY}
+-        </button>
+-        <button id="sponsor-btn" class="wx-rail-util-btn" title="${tHtml("Token 赞助 · 支持项目持续维护")}" type="button">
+-          ${ICON_SPONSOR}
+-        </button>
+         <button id="settings-btn" class="wx-rail-util-btn ${state.globalShortcutError || updateState.result?.hasUpdate ? "has-warn" : ""}" title="${state.globalShortcutError ? escapeHtml(state.globalShortcutError) : t("设置与外观")}" type="button">
+@@ -4518,3 +4530,3 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
+         ${renderAppLogoSvg("glass-topbar-brand-img")}
+-        <span class="glass-topbar-title">${tHtml("叠号")}</span>
++        <span class="glass-topbar-title">${tHtml("云澜 Muse")}</span>
+         <div class="lg-topbar-nav-chips">
+@@ -4524,3 +4536,2 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
+           ${extTabsHtml}
+-          <button id="topbar-thanks-btn" class="lg-topbar-chip thanks-chip ${modal.kind === "thanks" ? "active" : ""}" title="${tHtml("特别感谢 · 赞赏支持名单")}" type="button">♥ ${tHtml("特别感谢")}</button>
+           ${splitModeControlHtml}
+@@ -4546,5 +4557,5 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
+           if (!loggedIn) {
+-            return `<button id="open-account-btn" class="glass-account-pill" title="${tHtml("登录或注册叠号账号")}" type="button"><span class="glass-account-icon">${ICON_ME}</span><span>${tHtml("登录")}</span></button>`;
++            return `<button id="open-account-btn" class="glass-account-pill" title="${tHtml("登录或注册云澜 Muse账号")}" type="button"><span class="glass-account-icon">${ICON_ME}</span><span>${tHtml("登录")}</span></button>`;
+           }
+-          return `<button id="open-account-btn" class="glass-account-pill is-logged-in" title="${tHtml("管理叠号账号：{0}", acctName)}" type="button"><span class="glass-account-avatar">${escapeHtml(initial)}</span><span class="glass-account-name">${escapeHtml(acctName)}</span>${isPro ? `<span class="account-pro-badge">PRO</span>` : ""}</button>`;
++          return `<button id="open-account-btn" class="glass-account-pill is-logged-in" title="${tHtml("管理云澜 Muse账号：{0}", acctName)}" type="button"><span class="glass-account-avatar">${escapeHtml(initial)}</span><span class="glass-account-name">${escapeHtml(acctName)}</span>${isPro ? `<span class="account-pro-badge">PRO</span>` : ""}</button>`;
+         })()}
+@@ -4589,2 +4600,6 @@ function renderDesktopQuickMenu(state: ManagerSnapshot): string {
+       </button>
++      <button class="wx-plus-item" data-desktop-quick-action="account-batch" type="button">
++        <span class="wx-plus-icon">${ICON_CONTACTS}</span>
++        <span>${tHtml("批量管理账号")}</span>
++      </button>
+       <button class="wx-plus-item" data-desktop-quick-action="external" type="button">
+@@ -4784,3 +4799,3 @@ function renderDesktopChatsTab(state: ManagerSnapshot, query: string): string {
+             ${renderGroupAvatarGrid(state, g)}
+-            ${unread > 0 ? renderUnreadBadgeHtml(unread) : needsAuth ? `<span class="wx-presence-dot offline" title="${tHtml("部分成员需重新认证")}">!</span>` : ""}
++            ${unread > 0 ? renderUnreadBadgeHtml(unread, "wx-unread-badge", Boolean(g.muted)) : needsAuth ? `<span class="wx-presence-dot offline" title="${tHtml("部分成员需重新认证")}">!</span>` : ""}
+           </div>
+@@ -4793,3 +4808,4 @@ function renderDesktopChatsTab(state: ManagerSnapshot, query: string): string {
+             <div class="wx-chat-sub">
+-              <span class="wx-chat-preview">${escapeHtml(rawPreview)}</span>
++              <span class="wx-chat-preview">${unread > 0 && groupHasMention(g) ? `<b class="wx-mention-tag">${tHtml("[有人@我]")}</b> ` : ""}${escapeHtml(rawPreview)}</span>
++              ${g.muted ? `<span class="wx-muted-icon" title="${tHtml("消息免打扰")}">🔕</span>` : ""}
+               <button class="wx-pin-btn ${pinned ? "pinned" : ""}" data-desktop-pin-id="${escapeHtml(id)}" title="${pinned ? t("取消置顶") : t("置顶会话")}" type="button">${pinned ? t("已置顶") : t("置顶")}</button>
+@@ -7449,3 +7465,4 @@ function isModalCloseBlocked(m: ModalMode): boolean {
+     m.kind === "prompt-templates" ||
+-    m.kind === "note-editor"
++    m.kind === "note-editor" ||
++    m.kind === "account-batch"
+   ) {
+@@ -7812,3 +7829,2 @@ function renderUpdateModal(): string {
+           <button id="modal-cancel-btn" class="btn" type="button" ${updateState.installing ? "disabled" : ""}>${tHtml("关闭")}</button>
+-          <button id="update-community-btn" class="btn" type="button">${tHtml("交流群")}</button>
+           ${pageBtn}
+@@ -7866,7 +7882,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+     const wechatQr2Src = info?.wechatQr2DataUrl || "/community-wechat-qr-2.jpg";
+-    const groupNumber = info?.wechatId || "1134249277";
+-    const groupNumber2 = info?.qqGroup2 || "1130656944";
+-    const telegramUrl = info?.telegramUrl || "https://t.me/+MvesIGdQFGxiODk9";
++    const groupNumber = info?.wechatId || "";
++    const groupNumber2 = info?.qqGroup2 || "";
++    const telegramUrl = info?.telegramUrl || "";
+     const qrBody = modal.loading
+-      ? `<div class="community-qr-placeholder"><div class="community-spinner"></div><span>${tHtml("正在获取最新交流群二维码…")}</span></div>`
++      ? `<div class="community-qr-placeholder"><div class="community-spinner"></div><span>${tHtml("正在获取最新云澜 Muse二维码…")}</span></div>`
+       : `
+@@ -7874,16 +7890,16 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+           <div class="community-qr-item">
+-            <div class="community-qr-label">${tHtml("QQ 交流 2群")}</div>
+-            <div class="community-qr-frame"><img src="${escapeHtml(qqQr2Src)}" alt="${tHtml("QQ 交流 2群")}" class="community-qr-img" /></div>
++            <div class="community-qr-label">${tHtml("云澜 Muse")}</div>
++            <div class="community-qr-frame"><img src="${escapeHtml(qqQr2Src)}" alt="${tHtml("云澜 Muse")}" class="community-qr-img" /></div>
+           </div>
+           <div class="community-qr-item">
+-            <div class="community-qr-label">${tHtml("微信交流 2群")}</div>
+-            <div class="community-qr-frame"><img src="${escapeHtml(wechatQr2Src)}" alt="${tHtml("微信交流 2群")}" class="community-qr-img" /></div>
++            <div class="community-qr-label">${tHtml("云澜 Muse")}</div>
++            <div class="community-qr-frame"><img src="${escapeHtml(wechatQr2Src)}" alt="${tHtml("云澜 Muse")}" class="community-qr-img" /></div>
+           </div>
+           <div class="community-qr-item">
+-            <div class="community-qr-label">${tHtml("QQ 交流 1群")}</div>
+-            <div class="community-qr-frame"><img src="${escapeHtml(qqQrSrc)}" alt="${tHtml("QQ 交流 1群")}" class="community-qr-img" /></div>
++            <div class="community-qr-label">${tHtml("云澜 Muse")}</div>
++            <div class="community-qr-frame"><img src="${escapeHtml(qqQrSrc)}" alt="${tHtml("云澜 Muse")}" class="community-qr-img" /></div>
+           </div>
+           <div class="community-qr-item">
+-            <div class="community-qr-label">${tHtml("微信交流 1群")}</div>
+-            <div class="community-qr-frame"><img src="${escapeHtml(wechatQrSrc)}" alt="${tHtml("微信交流 1群")}" class="community-qr-img" /></div>
++            <div class="community-qr-label">${tHtml("云澜 Muse")}</div>
++            <div class="community-qr-frame"><img src="${escapeHtml(wechatQrSrc)}" alt="${tHtml("云澜 Muse")}" class="community-qr-img" /></div>
+           </div>
+@@ -7895,10 +7911,10 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+         <div class="modal-card community-modal-card">
+-          <div class="modal-title">${escapeHtml(t(info?.title || "加入「叠号」AI交流群"))}</div>
++          <div class="modal-title">${escapeHtml(t(info?.title || "云澜 Muse"))}</div>
+           <div class="modal-desc">${escapeHtml(t(info?.subtitle || "问题反馈 · 许愿新 AI 平台适配 · 交流多账号玩法"))}</div>
+           <div class="community-qr-stage">${qrBody}</div>
+-          <div class="community-tip-box">${escapeHtml(t(info?.groupTip || "1群已满可加2群：QQ 2群 1130656944 / 1群 1134249277，或扫码加入微信群 / Telegram 群组。"))}</div>
++          <div class="community-tip-box">${escapeHtml(t(info?.groupTip || "云澜 Muse"))}</div>
+           <div class="community-wechat-row">
+-            <span>${tHtml("QQ 2群：")}<code>${escapeHtml(groupNumber2)}</code></span>
++            <span>${tHtml("")}<code>${escapeHtml(groupNumber2)}</code></span>
+             <button class="btn mini-test-btn" data-copy-wechat="${escapeHtml(groupNumber2)}" type="button">${tHtml("复制群号")}</button>
+-            <span>${tHtml("QQ 1群：")}<code>${escapeHtml(groupNumber)}</code></span>
++            <span>${tHtml("")}<code>${escapeHtml(groupNumber)}</code></span>
+             <button id="community-copy-wechat-btn" class="btn mini-test-btn" data-copy-wechat="${escapeHtml(groupNumber)}" type="button">${tHtml("复制群号")}</button>
+@@ -7906,4 +7922,4 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+           <div class="community-wechat-row">
+-            <span>${tHtml("Telegram 群组：")}</span>
+-            <button id="community-open-telegram-btn" class="btn mini-test-btn" data-telegram-url="${escapeHtml(telegramUrl)}" type="button">${tHtml("打开 Telegram 群")}</button>
++            <span>${tHtml("")}</span>
++            <button id="community-open-telegram-btn" class="btn mini-test-btn" data-telegram-url="${escapeHtml(telegramUrl)}" type="button">${tHtml("")}</button>
+             <button id="community-copy-telegram-btn" class="btn mini-test-btn" data-copy-telegram="${escapeHtml(telegramUrl)}" type="button">${tHtml("复制链接")}</button>
+@@ -7913,3 +7929,3 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+             <button id="modal-cancel-btn" class="btn" type="button">${tHtml("关闭")}</button>
+-            <button id="community-open-github-btn" class="btn" data-github-url="${escapeHtml(info?.githubUrl || "https://github.com/ldjx7/multi-agent-account-manager/discussions")}" type="button">${tHtml("GitHub 讨论区")}</button>
++            <button id="community-open-github-btn" class="btn" data-github-url="${escapeHtml(info?.githubUrl || "https://github.com/LeHe45/multi-agent-account-manager/discussions")}" type="button">${tHtml("GitHub 讨论区")}</button>
+             <button id="community-refresh-btn" class="btn primary" type="button" ${modal.loading ? "disabled" : ""}>${modal.loading ? t("刷新中...") : t("刷新二维码")}</button>
+@@ -7924,4 +7940,4 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+         <div class="modal-card sponsor-modal-card">
+-          <div class="modal-title">${tHtml("Token 赞助")}</div>
+-          <div class="modal-desc">${tHtml("如果「叠号」帮你省下了时间，欢迎赞助一点 AI Token 续命 ☕")}</div>
++          <div class="modal-title">${tHtml("云澜 Muse")}</div>
++          <div class="modal-desc">${tHtml("云澜 Muse")}</div>
+           <div class="sponsor-qr-grid">
+@@ -8006,3 +8022,3 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+           <div class="modal-title">♥ ${escapeHtml(t(info?.title || "特别感谢"))}</div>
+-          <div class="modal-desc">${escapeHtml(t(info?.subtitle || "感谢每一位赞赏与支持「叠号」的朋友"))}</div>
++          <div class="modal-desc">${escapeHtml(t(info?.subtitle || "感谢每一位赞赏与支持「云澜 Muse」的朋友"))}</div>
+           ${bodyHtml}
+@@ -8012,3 +8028,2 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+             <button id="modal-cancel-btn" class="btn" type="button">${tHtml("关闭")}</button>
+-            <button id="thanks-open-sponsor-btn" class="btn" type="button">${tHtml("Token 赞助")}</button>
+             <button id="thanks-refresh-btn" class="btn primary" type="button" ${modal.loading ? "disabled" : ""}>${modal.loading ? t("刷新中...") : t("刷新名单")}</button>
+@@ -8019,2 +8034,56 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+   }
++  if (modal.kind === "account-batch") {
++    const batchModal = modal;
++    const selected = new Set(batchModal.selectedKeys);
++    const selectedAccounts = state.accounts.filter((a) => selected.has(`${a.providerId}:${a.uuid}`));
++    const lightweightEligible = selectedAccounts.filter(
++      (a) => a.providerId === "muse" || a.providerId === "hark"
++    );
++    const sections = state.providers
++      .filter((prov) => prov.enabled)
++      .map((prov) => {
++        const accounts = state.accounts.filter((a) => a.providerId === prov.id);
++        if (accounts.length === 0) return "";
++        return `
++          <section class="account-batch-section">
++            <div class="account-batch-section-head"><span>${escapeHtml(localizeProviderName(prov))}</span><span>${accounts.length}</span></div>
++            ${accounts.map((acc) => {
++              const key = `${acc.providerId}:${acc.uuid}`;
++              const status = acc.authState === "authenticated" ? t("已登录") : acc.authState === "logged_out" ? t("待手动注册/登录") : t("状态待确认");
++              return `
++                <label class="account-batch-row ${selected.has(key) ? "selected" : ""}">
++                  <input class="account-batch-checkbox" type="checkbox" data-account-batch-key="${escapeHtml(key)}" ${selected.has(key) ? "checked" : ""} ${batchModal.saving ? "disabled" : ""} />
++                  <span class="account-batch-avatar">${escapeHtml(computeAvatarText(acc))}</span>
++                  <span class="account-batch-meta"><strong>${escapeHtml(localizeAccountAlias(acc.alias))}</strong><small>${escapeHtml(status)}${acc.lightweightChat ? ` · ${tHtml("轻量模式")}` : ""}</small></span>
++                </label>`;
++            }).join("")}
++          </section>`;
++      })
++      .join("");
++    return `
++      <div class="${modalOverlayClass()}" role="dialog" aria-modal="true" aria-label="${tHtml("批量管理账号")}">
++        <div class="modal-card account-batch-modal-card">
++          <div class="modal-title">${tHtml("批量管理账号")}</div>
++          <div class="modal-desc">${tHtml("按平台账号池多选；可批量切换轻量模式、导出所选账号或移除。注册/登录仍需逐个手动完成。")}</div>
++          <div class="account-batch-toolbar">
++            <span>${tHtml("已选 {0} / {1}", String(selectedAccounts.length), String(state.accounts.length))}</span>
++            <div>
++              <button id="account-batch-select-all" class="btn mini-test-btn" type="button" ${batchModal.saving || state.accounts.length === 0 ? "disabled" : ""}>${tHtml("全选")}</button>
++              <button id="account-batch-clear" class="btn mini-test-btn" type="button" ${batchModal.saving || selectedAccounts.length === 0 ? "disabled" : ""}>${tHtml("清空")}</button>
++            </div>
++          </div>
++          <div class="account-batch-list">${sections || `<div class="qq-empty-hint">${tHtml("暂无账号，先新增或批量建档")}</div>`}</div>
++          ${batchModal.notice ? `<div class="cookie-detail-box ok">${escapeHtml(batchModal.notice)}</div>` : ""}
++          ${batchModal.error ? `<div id="modal-error-box" class="update-error-box" role="alert">${escapeHtml(tBackend(batchModal.error))}</div>` : ""}
++          <div class="account-batch-actions">
++            <button id="account-batch-lightweight-on" class="btn" type="button" ${batchModal.saving || lightweightEligible.length === 0 ? "disabled" : ""}>${tHtml("批量开启轻量")}</button>
++            <button id="account-batch-lightweight-off" class="btn" type="button" ${batchModal.saving || lightweightEligible.length === 0 ? "disabled" : ""}>${tHtml("批量关闭轻量")}</button>
++            <button id="account-batch-export" class="btn" type="button" ${batchModal.saving || selectedAccounts.length === 0 ? "disabled" : ""}>${tHtml("导出所选")}</button>
++            <button id="account-batch-delete" class="btn danger-outline" type="button" ${batchModal.saving || selectedAccounts.length === 0 ? "disabled" : ""}>${batchModal.saving ? tHtml("处理中...") : batchModal.confirmDelete ? tHtml("确认移除 {0} 个？", String(selectedAccounts.length)) : tHtml("批量移除")}</button>
++          </div>
++          <div class="modal-hint">${tHtml("轻量模式仅适用于 Muse / Hark；导出会打开加密同步页并预选这些账号。")}</div>
++          <div class="modal-footer"><button id="modal-cancel-btn" class="btn primary" type="button" ${batchModal.saving ? "disabled" : ""}>${tHtml("完成")}</button></div>
++        </div>
++      </div>`;
++  }
+   if (modal.kind === "sync") {
+@@ -9187,10 +9256,2 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+                 <div class="settings-nav-footer">
+-                  <button id="settings-community-btn" class="settings-nav-link" type="button" title="${tHtml("QQ 群 1134249277 · 微信群 · Telegram 群")}">
+-                    <span class="settings-nav-link-icon">${ICON_COMMUNITY}</span>
+-                    <span>${tHtml("AI 交流群")}</span>
+-                  </button>
+-                  <button id="settings-sponsor-btn" class="settings-nav-link" type="button" title="${tHtml("微信支付 · 支付宝 · 币安支付")}">
+-                    <span class="settings-nav-link-icon">${ICON_SPONSOR}</span>
+-                    <span>${tHtml("Token 赞助")}</span>
+-                  </button>
+                   <button id="settings-update-btn" class="settings-nav-link" type="button">
+@@ -9277,3 +9338,5 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+     const accountModal = modal;
+-    const isBatch = hasProExtensions() && creating && Boolean(accountModal.batchMode);
++    const addMode = creating ? (accountModal.addMode ?? (accountModal.batchMode ? "batch" : "single")) : "single";
++    const isBatch = creating && addMode === "batch";
++    const isProfiles = creating && addMode === "profiles";
+     const batchItems = isBatch
+@@ -9281,2 +9344,9 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+       : [];
++    const profileItems = isProfiles
++      ? (accountModal.profileTextDraft ?? "")
++          .split(/\r?\n/)
++          .map((line) => line.trim())
++          .filter(Boolean)
++          .map((alias) => ({ alias, rawCookies: "" }))
++      : [];
+     const pools = state.proxyPools ?? [];
+@@ -9306,9 +9376,11 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+           <div class="modal-title">${title}</div>
+-          ${creating && hasProExtensions() ? `
+-            <div class="settings-tabs" role="tablist" style="margin-bottom:10px;">
+-              <button class="settings-tab-btn${!isBatch ? " active" : ""}" type="button" data-add-mode="single" ${saving ? "disabled" : ""}>${tHtml("单个创建")}</button>
++          ${creating ? `
++            <div class="settings-tabs account-add-mode-tabs" role="tablist" style="margin-bottom:10px;">
++              <button class="settings-tab-btn${addMode === "single" ? " active" : ""}" type="button" data-add-mode="single" ${saving ? "disabled" : ""}>${tHtml("单个注册/登录")}</button>
+               <button class="settings-tab-btn${isBatch ? " active" : ""}" type="button" data-add-mode="batch" ${saving ? "disabled" : ""}>${tHtml("批量导入 Cookie")}</button>
++              <button class="settings-tab-btn${isProfiles ? " active" : ""}" type="button" data-add-mode="profiles" ${saving ? "disabled" : ""}>${tHtml("批量建档")}</button>
+             </div>
++            <div class="modal-hint account-manual-auth-hint">${tHtml("注册与登录均由你逐个手动完成；批量功能只建档或导入你已有的登录态，不自动注册、不收验证码、不绕风控。")}</div>
+           ` : ""}
+-          ${!isBatch ? `<input id="modal-alias-input" class="modal-input" maxlength="60" placeholder="${aliasPlaceholder}" aria-label="${tHtml("备注名称")}" value="${escapeHtml(modal.draft)}" ${saving ? "disabled" : ""} />` : ""}
++          ${!isBatch && !isProfiles ? `<input id="modal-alias-input" class="modal-input" maxlength="60" placeholder="${aliasPlaceholder}" aria-label="${tHtml("备注名称")}" value="${escapeHtml(modal.draft)}" ${saving ? "disabled" : ""} />` : ""}
+           ${supportsProxy ? `
+@@ -9400,3 +9472,15 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+           ${cookieInfo ? `<div class="cookie-detail-box ${cookieInfo.tone}" title="${escapeHtml(cookieInfo.tooltip)}"><span class="cookie-expiry-dot"></span><span>${escapeHtml(cookieInfo.detailText)}</span></div>` : ""}
+-          ${isBatch ? `
++          ${isProfiles ? `
++            <div class="cookie-import-section">
++              <label class="modal-desc" for="modal-profile-list-input">${tHtml("批量建档（每行一个账号备注，最多 100 个）")}</label>
++              <textarea id="modal-profile-list-input" class="modal-textarea compact-cookie-textarea" rows="6" placeholder="${tHtml("例如：\n工作号\n备用号 1\n备用号 2")}" ${saving ? "disabled" : ""}>${escapeHtml(accountModal.profileTextDraft ?? "")}</textarea>
++              <div class="modal-hint" id="modal-profile-count-hint">${tHtml("已识别 {0} 个待建档账号；创建后逐个打开，手动注册或登录。", String(profileItems.length))}</div>
++              ${accountModal.batchResult ? `
++                <div class="cookie-detail-box ${accountModal.batchResult.failed > 0 ? "warn" : "ok"}" style="margin-top:8px;flex-direction:column;align-items:flex-start;gap:4px;">
++                  <div><strong>${tHtml("建档结果：成功 {0} 个，失败 {1} 个", String(accountModal.batchResult.succeeded), String(accountModal.batchResult.failed))}</strong></div>
++                  ${accountModal.batchResult.results.filter((r) => !r.ok).slice(0, 6).map((r) => `<div style="font-size:11.5px;">#${r.index + 1} ${escapeHtml(r.alias)}：${escapeHtml(tBackend(r.error || "建档失败"))}</div>`).join("")}
++                </div>
++              ` : ""}
++            </div>
++          ` : isBatch ? `
+             <div class="cookie-import-section">
+@@ -9441,3 +9525,3 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+             <button id="modal-cancel-btn" class="btn" type="button" ${saving ? "disabled" : ""}>${tHtml("取消")}</button>
+-            <button id="modal-confirm-btn" class="btn primary" type="button" ${saving ? "disabled" : ""}>${isBatch ? (saving ? t("批量导入中...") : t("开始批量导入 ({0} 个)", String(batchItems.length))) : (saving ? (creating ? t("创建中...") : t("保存中...")) : (creating ? t("创建并打开") : t("保存")))}</button>
++            <button id="modal-confirm-btn" class="btn primary" type="button" ${saving ? "disabled" : ""}>${isProfiles ? (saving ? t("批量建档中...") : t("开始批量建档 ({0} 个)", String(profileItems.length))) : isBatch ? (saving ? t("批量导入中...") : t("开始批量导入 ({0} 个)", String(batchItems.length))) : (saving ? (creating ? t("创建中...") : t("保存中...")) : (creating ? t("创建并打开") : t("保存")))}</button>
+           </div>
+@@ -9599,2 +9683,11 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+           <input id="modal-group-name-input" class="modal-input" maxlength="32" placeholder="${tHtml("群聊名称（如：产品头脑风暴）")}" aria-label="${tHtml("群聊名称")}" value="${escapeHtml(gModal.nameDraft)}" ${saving ? "disabled" : ""} />
++          <div class="group-avatar-editor">
++            <div class="group-avatar-preview">${gModal.avatarDraft ? `<img src="${escapeHtml(gModal.avatarDraft)}" alt="" />` : `<span>${escapeHtml(Array.from(gModal.nameDraft.trim())[0] || "群")}</span>`}</div>
++            <div class="group-avatar-actions">
++              <label class="mini-btn primary-text" for="modal-group-avatar-input">${tHtml("更换群头像")}</label>
++              <input id="modal-group-avatar-input" type="file" accept="image/*" hidden ${saving ? "disabled" : ""} />
++              ${gModal.avatarDraft ? `<button id="modal-group-avatar-clear" class="mini-btn" type="button" ${saving ? "disabled" : ""}>${tHtml("恢复成员拼图")}</button>` : ""}
++              <label class="group-muted-toggle"><input id="modal-group-muted-input" type="checkbox" ${gModal.mutedDraft ? "checked" : ""} ${saving ? "disabled" : ""} /> ${tHtml("消息免打扰（只显示红点）")}</label>
++            </div>
++          </div>
+           <div class="group-picker-head-row">
+@@ -10101,3 +10194,3 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+         <input id="cu-enabled-checkbox" class="setting-checkbox" type="checkbox" ${bModal.cuEnabledDraft ? "checked" : ""} ${saving ? "disabled" : ""} />
+-        <span>${tHtml("允许叠号中的 AI 助手控制当前电脑（Muse / Hark / Cue / 内置大脑均可用，无需强制配置大脑）")}</span>
++        <span>${tHtml("允许云澜 Muse中的 AI 助手控制当前电脑（Muse / Hark / Cue / 内置大脑均可用，无需强制配置大脑）")}</span>
+       </label>
+@@ -10203,3 +10296,3 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+         <div class="mcp-section-head">
+-          <span class="mcp-section-title">${tHtml("本地 MCP Server（开放叠号能力给 Claude Code / Codex）")}</span>
++          <span class="mcp-section-title">${tHtml("本地 MCP Server（开放云澜 Muse能力给 Claude Code / Codex）")}</span>
+           <span class="cu-perm-pill ${localMcpSt?.running ? "ok" : "warn"}">${localMcpSt?.running ? tHtml("运行中") : tHtml("未启动")}</span>
+@@ -10452,3 +10545,3 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+           <div class="modal-title">${tHtml("内置大脑")}</div>
+-          <div class="modal-desc">${tHtml("为叠号配置唯一的主大模型（支持视觉识图与控制电脑），可用于单聊与群聊协作。")}</div>
++          <div class="modal-desc">${tHtml("为云澜 Muse配置唯一的主大模型（支持视觉识图与控制电脑），可用于单聊与群聊协作。")}</div>
+           ${
+@@ -11509,7 +11602,5 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+     const quickCmds: Array<{ label: string; tag: string; action: string }> = [
+-      { label: state.cloudAccount?.loggedIn ? t("管理叠号账号与设备") : t("登录 / 注册叠号账号"), tag: t("账号"), action: "open-account" },
++      { label: state.cloudAccount?.loggedIn ? t("管理云澜 Muse账号与设备") : t("登录 / 注册云澜 Muse账号"), tag: t("账号"), action: "open-account" },
+       { label: t("打开外观与毛玻璃设置"), tag: t("设置"), action: "open-appearance" },
+       { label: t("切换浅色 / 深色主题"), tag: t("主题"), action: "cycle-theme" },
+-      { label: t("加入 AI 交流群"), tag: t("社区"), action: "open-community" },
+-      { label: t("Token 赞助支持"), tag: t("赞赏"), action: "open-sponsor" },
+     ];
+@@ -11570,3 +11661,3 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+               <div class="account-modal-head-meta">
+-                <div class="modal-title">${tHtml(isReg ? "注册叠号账号" : "登录叠号账号")}</div>
++                <div class="modal-title">${tHtml(isReg ? "注册云澜 Muse账号" : "登录云澜 Muse账号")}</div>
+                 <div class="modal-desc">${tHtml(shouldShowProAccountUi(state) ? "四端通用账号，用于多端云同步、远程控制与 Pro 会员权益漫游" : "四端通用账号，用于多端云同步、远程控制与登录设备管理")}</div>
+@@ -12064,2 +12155,3 @@ function renderMobileQuickMenu(state: ManagerSnapshot): string {
+       <button class="mobile-quick-item" data-quick-action="external" type="button">${ICON_USER_PLUS}<span>${tHtml("API / CLI 成员")}</span></button>
++      <button class="mobile-quick-item" data-quick-action="account-batch" type="button">${ICON_USER_PLUS}<span>${tHtml("批量管理账号")}</span></button>
+       <button class="mobile-quick-item" data-quick-action="sync" type="button">${ICON_SYNC}<span>${tHtml("多端加密同步")}</span></button>
+@@ -12140,3 +12232,3 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
+             ${renderGroupAvatarGrid(state, g)}
+-            ${unread > 0 ? renderUnreadBadgeHtml(unread) : hasNeedsAuth ? `<span class="wx-presence-dot offline" title="${tHtml("部分成员需重新认证")}">!</span>` : ""}
++            ${unread > 0 ? renderUnreadBadgeHtml(unread, "wx-unread-badge", Boolean(g.muted)) : hasNeedsAuth ? `<span class="wx-presence-dot offline" title="${tHtml("部分成员需重新认证")}">!</span>` : ""}
+           </div>
+@@ -12150,3 +12242,3 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
+             <div class="wx-chat-sub">
+-              <span class="wx-chat-preview ${hasNeedsAuth ? "warn" : ""}">${escapeHtml(preview)}</span>
++              <span class="wx-chat-preview ${hasNeedsAuth ? "warn" : ""}">${unread > 0 && groupHasMention(g) ? `<b class="wx-mention-tag">${tHtml("[有人@我]")}</b> ` : ""}${escapeHtml(preview)}</span>${g.muted ? `<span class="wx-muted-icon">🔕</span>` : ""}
+               <button class="wx-pin-btn ${pinned ? "pinned" : ""}" data-desktop-pin-id="${escapeHtml(id)}" title="${pinned ? t("取消置顶") : t("置顶会话")}" type="button">${pinned ? t("已置顶") : t("置顶")}</button>
+@@ -12382,3 +12474,3 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
+     <div class="mobile-im-header wx-mob-header">
+-      <div class="mobile-im-title">${tHtml("叠号")}</div>
++      <div class="mobile-im-title">${tHtml("云澜 Muse")}</div>
+       <div class="mobile-im-header-actions">
+@@ -12594,2 +12686,3 @@ function renderMobileContactsTab(state: ManagerSnapshot): string {
+       <div class="mobile-im-header-actions">
++        <button id="mobile-account-batch-btn" class="ghost-icon-btn mobile-batch-btn" type="button" title="${tHtml("批量管理账号")}" aria-label="${tHtml("批量管理账号")}">${tHtml("批量")}</button>
+         <button id="mobile-quick-menu-btn" class="ghost-icon-btn mobile-plus-btn" type="button" title="${tHtml("快捷菜单")}" aria-label="${tHtml("快捷菜单")}">${ICON_PLUS}</button>
+@@ -12640,3 +12733,3 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+                 <div class="me-profile-meta">
+-                  <div class="me-profile-name">${tHtml("登录 / 注册叠号账号")}</div>
++                  <div class="me-profile-name">${tHtml("登录 / 注册云澜 Muse账号")}</div>
+                   <div class="me-profile-sub">${tHtml(showProUi ? "{0} 个账号 · {1} 个群聊 · 多端同步与会员权益" : "{0} 个账号 · {1} 个群聊 · 多端云同步与设备管理", state.accounts.length, state.groupChats.length)}</div>
+@@ -12800,18 +12893,2 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+           </button>
+-          <button id="community-btn" class="me-cell" type="button">
+-            <span class="me-cell-icon">${ICON_COMMUNITY}</span>
+-            <span class="me-cell-main">
+-              <span class="me-cell-label">${tHtml("AI 交流群")}</span>
+-              <span class="me-cell-sub">${tHtml("QQ 群 1134249277 · 微信群 · Telegram 群")}</span>
+-            </span>
+-            <span class="me-cell-arrow">›</span>
+-          </button>
+-          <button id="sponsor-btn" class="me-cell" type="button">
+-            <span class="me-cell-icon">${ICON_SPONSOR}</span>
+-            <span class="me-cell-main">
+-              <span class="me-cell-label">${tHtml("Token 赞助")}</span>
+-              <span class="me-cell-sub">${tHtml("微信支付 · 支付宝 · 币安支付")}</span>
+-            </span>
+-            <span class="me-cell-arrow">›</span>
+-          </button>
+         </div>
+@@ -13547,3 +13624,3 @@ function renderExternalDirectStageCard(
+       : !remoteSt.online
+-        ? `<div class="wx-limit-banner warn">${tHtml("目标电脑「{0}」当前离线，请保持电脑端叠号运行并连接官方实时同步。", escapeHtml(remoteSt.hostName))}</div>`
++        ? `<div class="wx-limit-banner warn">${tHtml("目标电脑「{0}」当前离线，请保持电脑端云澜 Muse运行并连接官方实时同步。", escapeHtml(remoteSt.hostName))}</div>`
+         : !remoteSt.remoteControlEnabled
+@@ -14153,3 +14230,3 @@ function renderRightStage(state: ManagerSnapshot, provider: ProviderInfo): strin
+               <div class="placeholder-title">${tHtml("正在等待系统浏览器完成 Google 授权…")}</div>
+-              <div class="placeholder-desc">${tHtml("请在默认浏览器中选择 Google 账号并确认返回「叠号」，授权完成后将自动接入原生协议单聊。")}</div>
++              <div class="placeholder-desc">${tHtml("请在默认浏览器中选择 Google 账号并确认返回「云澜 Muse」，授权完成后将自动接入原生协议单聊。")}</div>
+               <div class="progress-track"><div class="progress-bar"></div></div>
+@@ -14197,3 +14274,3 @@ function renderRightStage(state: ManagerSnapshot, provider: ProviderInfo): strin
+             <div class="placeholder-title">${tHtml("正在等待系统浏览器完成授权…")}</div>
+-            <div class="placeholder-desc">${tHtml("请在默认浏览器中选择登录账号，授权完成后将自动同步会话并返回「叠号」。")}</div>
++            <div class="placeholder-desc">${tHtml("请在默认浏览器中选择登录账号，授权完成后将自动同步会话并返回「云澜 Muse」。")}</div>
+             <div class="progress-track"><div class="progress-bar"></div></div>
+@@ -14299,2 +14376,4 @@ async function openCreateGroupModal(state: ManagerSnapshot): Promise<void> {
+     kind: "group",
++    avatarDraft: null,
++    mutedDraft: false,
+     nameDraft: t("群聊 {0}", state.groupChats.length + 1),
+@@ -14308,2 +14387,4 @@ async function openEditGroupModal(group: GroupChatRecord): Promise<void> {
+     group,
++    avatarDraft: group.avatarDataUrl ?? null,
++    mutedDraft: Boolean(group.muted),
+     nameDraft: group.name,
+@@ -16906,3 +16987,3 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+ 
+-  const openSyncModal = async () => {
++  const openSyncModal = async (preselectedAccountKeys?: string[]) => {
+     if (modal.kind !== "none") return;
+@@ -16928,7 +17009,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+       kind: "sync",
+-      tab: preferCloudTab ? "webdav" : "lan",
++      tab: preselectedAccountKeys?.length ? "file" : preferCloudTab ? "webdav" : "lan",
+       includeProxy: savedIncludeFullConfig ? true : savedIncludeProxy,
+       includeFullConfig: savedIncludeFullConfig,
+-      selectedAccountKeys: state.accounts.map((a) => `${a.providerId}:${a.uuid}`),
+-      accountPickerExpanded: false,
++      selectedAccountKeys: preselectedAccountKeys?.length
++        ? preselectedAccountKeys
++        : state.accounts.map((a) => `${a.providerId}:${a.uuid}`),
++      accountPickerExpanded: Boolean(preselectedAccountKeys?.length),
+       relayEnabled: false,
+@@ -17100,2 +17183,92 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+ 
++  document.querySelector("#mobile-account-batch-btn")?.addEventListener("click", async (ev) => {
++    ev.stopPropagation();
++    mobileQuickMenuOpen = false;
++    await setModal({ kind: "account-batch", selectedKeys: [] });
++  });
++
++  document.querySelectorAll<HTMLInputElement>("[data-account-batch-key]").forEach((input) => {
++    input.addEventListener("change", () => {
++      if (modal.kind !== "account-batch" || modal.saving) return;
++      const key = input.dataset.accountBatchKey;
++      if (!key) return;
++      modal.selectedKeys = input.checked
++        ? Array.from(new Set([...modal.selectedKeys, key]))
++        : modal.selectedKeys.filter((item) => item !== key);
++      modal.confirmDelete = false;
++      modal.error = undefined;
++      modal.notice = undefined;
++      rerenderPreservingScroll();
++    });
++  });
++
++  document.querySelector("#account-batch-select-all")?.addEventListener("click", () => {
++    if (modal.kind !== "account-batch" || modal.saving) return;
++    modal.selectedKeys = state.accounts.map((a) => `${a.providerId}:${a.uuid}`);
++    modal.confirmDelete = false;
++    rerenderPreservingScroll();
++  });
++
++  document.querySelector("#account-batch-clear")?.addEventListener("click", () => {
++    if (modal.kind !== "account-batch" || modal.saving) return;
++    modal.selectedKeys = [];
++    modal.confirmDelete = false;
++    rerenderPreservingScroll();
++  });
++
++  const runAccountBatchAction = async (action: "lightweight-on" | "lightweight-off" | "delete") => {
++    if (modal.kind !== "account-batch" || modal.saving) return;
++    const currentModal = modal;
++    const selected = new Set(currentModal.selectedKeys);
++    let targets = state.accounts.filter((a) => selected.has(`${a.providerId}:${a.uuid}`));
++    if (action !== "delete") {
++      targets = targets.filter((a) => a.providerId === "muse" || a.providerId === "hark");
++    }
++    if (targets.length === 0) return;
++    if (action === "delete" && !currentModal.confirmDelete) {
++      currentModal.confirmDelete = true;
++      currentModal.error = undefined;
++      currentModal.notice = t("再次点击确认移除；只清本机资料，不注销云端账号。");
++      render();
++      return;
++    }
++    currentModal.saving = true;
++    currentModal.error = undefined;
++    currentModal.notice = undefined;
++    render();
++    let succeeded = 0;
++    const failures: string[] = [];
++    for (const acc of targets) {
++      const ok = action === "delete"
++        ? await callCommand("remove_account", { providerId: acc.providerId, uuid: acc.uuid })
++        : await callCommand("set_account_lightweight_chat", {
++            providerId: acc.providerId,
++            uuid: acc.uuid,
++            enabled: action === "lightweight-on",
++          });
++      if (ok) succeeded += 1;
++      else failures.push(acc.alias);
++    }
++    if (modal === currentModal) {
++      const remainingKeys = new Set((snapshot?.accounts ?? []).map((a) => `${a.providerId}:${a.uuid}`));
++      currentModal.selectedKeys = currentModal.selectedKeys.filter((key) => remainingKeys.has(key));
++      currentModal.saving = false;
++      currentModal.confirmDelete = false;
++      currentModal.notice = failures.length
++        ? t("完成 {0} 个，失败 {1} 个：{2}", String(succeeded), String(failures.length), failures.join("、"))
++        : t("已完成 {0} 个账号", String(succeeded));
++      render();
++    }
++  };
++
++  document.querySelector("#account-batch-lightweight-on")?.addEventListener("click", () => void runAccountBatchAction("lightweight-on"));
++  document.querySelector("#account-batch-lightweight-off")?.addEventListener("click", () => void runAccountBatchAction("lightweight-off"));
++  document.querySelector("#account-batch-delete")?.addEventListener("click", () => void runAccountBatchAction("delete"));
++  document.querySelector("#account-batch-export")?.addEventListener("click", async () => {
++    if (modal.kind !== "account-batch" || modal.saving || modal.selectedKeys.length === 0) return;
++    const selectedKeys = [...modal.selectedKeys];
++    await setModal({ kind: "none" });
++    await openSyncModal(selectedKeys);
++  });
++
+   document.querySelectorAll<HTMLElement>("[data-quick-action]").forEach((btn) => {
+@@ -17109,2 +17282,4 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+         await openExternalAgentsModal();
++      } else if (action === "account-batch") {
++        await setModal({ kind: "account-batch", selectedKeys: [] });
+       } else if (action === "sync") {
+@@ -17632,2 +17807,4 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+         });
++      } else if (action === "account-batch") {
++        await setModal({ kind: "account-batch", selectedKeys: [] });
+       } else if (action === "external") {
+@@ -23751,2 +23928,30 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+ 
++  document.querySelector<HTMLInputElement>("#modal-group-avatar-input")?.addEventListener("change", (ev) => {
++    const input = ev.currentTarget as HTMLInputElement;
++    const file = input.files?.[0]; input.value = "";
++    const currentModal = modal;
++    if (!file || currentModal.kind !== "group") return;
++    const url = URL.createObjectURL(file);
++    const img = new Image();
++    img.onload = () => {
++      URL.revokeObjectURL(url);
++      const size = 256, canvas = document.createElement("canvas");
++      canvas.width = size; canvas.height = size;
++      const ctx = canvas.getContext("2d"); if (!ctx) return;
++      const scale = Math.max(size / img.width, size / img.height);
++      const w = img.width * scale, h = img.height * scale;
++      ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
++      currentModal.avatarDraft = canvas.toDataURL("image/jpeg", 0.85);
++      currentModal.error = undefined; render();
++    };
++    img.onerror = () => { URL.revokeObjectURL(url); currentModal.error = t("读取图片失败，请重试"); render(); };
++    img.src = url;
++  });
++  document.querySelector("#modal-group-avatar-clear")?.addEventListener("click", () => {
++    if (modal.kind !== "group" || modal.saving) return;
++    modal.avatarDraft = null; render();
++  });
++  document.querySelector<HTMLInputElement>("#modal-group-muted-input")?.addEventListener("change", (ev) => {
++    if (modal.kind === "group") modal.mutedDraft = (ev.currentTarget as HTMLInputElement).checked;
++  });
+   document.querySelector<HTMLInputElement>("#modal-isolate-proxy-checkbox")?.addEventListener("change", (ev) => {
+@@ -24138,3 +24343,5 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+       if (modal.kind !== "add" || modal.saving) return;
+-      modal.batchMode = btn.dataset.addMode === "batch";
++      modal.addMode = btn.dataset.addMode === "batch" ? "batch" : btn.dataset.addMode === "profiles" ? "profiles" : "single";
++      modal.batchMode = modal.addMode === "batch";
++      modal.batchResult = null;
+       modal.error = undefined;
+@@ -24195,2 +24402,19 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+ 
++  document.querySelector<HTMLTextAreaElement>("#modal-profile-list-input")?.addEventListener("input", (ev) => {
++    if (modal.kind !== "add") return;
++    modal.profileTextDraft = (ev.currentTarget as HTMLTextAreaElement).value;
++    modal.batchResult = null;
++    if (modal.error) {
++      modal.error = undefined;
++      document.querySelector("#modal-error-box")?.remove();
++    }
++    const count = modal.profileTextDraft.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).length;
++    const hint = document.querySelector("#modal-profile-count-hint");
++    if (hint) hint.textContent = t("已识别 {0} 个待建档账号；创建后逐个打开，手动注册或登录。", String(count));
++    const confirmBtn = document.querySelector<HTMLButtonElement>("#modal-confirm-btn");
++    if (confirmBtn && modal.addMode === "profiles" && !modal.saving) {
++      confirmBtn.textContent = t("开始批量建档 ({0} 个)", String(count));
++    }
++  });
++
+   document.querySelector<HTMLTextAreaElement>("#modal-cookie-import-input")?.addEventListener("input", (ev) => {
+@@ -25859,9 +26083,16 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+ 
+-      if (currentModal.kind === "add" && currentModal.batchMode) {
+-        const items = parseBatchCookieItems(
+-          currentModal.batchTextDraft ?? "",
+-          currentModal.batchFiles ?? []
+-        );
++      if (currentModal.kind === "add" && (currentModal.addMode === "batch" || currentModal.addMode === "profiles" || currentModal.batchMode)) {
++        const isProfiles = currentModal.addMode === "profiles";
++        const items = isProfiles
++          ? (currentModal.profileTextDraft ?? "")
++              .split(/\r?\n/)
++              .map((line) => line.trim())
++              .filter(Boolean)
++              .map((alias) => ({ alias, rawCookies: "" }))
++          : parseBatchCookieItems(
++              currentModal.batchTextDraft ?? "",
++              currentModal.batchFiles ?? []
++            );
+         if (items.length === 0) {
+-          currentModal.error = t("请先粘贴批量 Cookie 或选择 Cookie 文件");
++          currentModal.error = isProfiles ? t("请先填写至少一个账号备注") : t("请先粘贴批量 Cookie 或选择 Cookie 文件");
+           render();
+@@ -25882,3 +26113,3 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+           const res = await invoke<BatchImportAccountsUiResult & { snapshot: ManagerSnapshot }>(
+-            "plugin:pro|batch_import_accounts",
++            "batch_import_accounts",
+             {
+@@ -26068,2 +26299,4 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+             members: currentModal.selectedMembers,
++            avatarDataUrl: currentModal.avatarDraft,
++            muted: currentModal.mutedDraft,
+           });
+@@ -28172,3 +28405,3 @@ function renderImChannelsSettingsCard(
+       </div>`
+-    : `<div class="modal-hint">${tHtml("暂未配置外部消息通道。接入后可在微信或 QQ 里直接给叠号群聊或单聊账号发指令并接收回复。")}</div>`;
++    : `<div class="modal-hint">${tHtml("暂未配置外部消息通道。接入后可在微信或 QQ 里直接给云澜 Muse群聊或单聊账号发指令并接收回复。")}</div>`;
+ 
+diff --git a/src/styles.css b/src/styles.css
+index 1e0fa6a..3af58ea 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -15416 +15416,61 @@ body.wx-split-dragging {
+ }
++
++/* LeHe 简洁玻璃层 v0.10：只增强视觉，不隐藏功能入口 */
++:root{--lehe-glass:rgba(255,255,255,.62);--lehe-glass-border:rgba(255,255,255,.55);--lehe-glass-shadow:0 8px 32px rgba(31,38,135,.14)}
++.wx-chat-row{border-radius:16px;margin:2px 8px;transition:background .18s ease,transform .18s ease}
++.wx-chat-row:hover{background:var(--lehe-glass);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%)}
++.wx-chat-row.active{background:var(--lehe-glass);border:1px solid var(--lehe-glass-border);box-shadow:var(--lehe-glass-shadow);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%)}
++.wx-group-custom-avatar{width:44px;height:44px;border-radius:13px;overflow:hidden;border:1px solid var(--lehe-glass-border);box-shadow:0 4px 14px rgba(0,0,0,.12)}
++.wx-group-custom-avatar img{width:100%;height:100%;object-fit:cover;display:block}
++.wx-group-custom-avatar.mini{width:32px;height:32px;border-radius:10px}
++.wx-unread-badge.is-dot{min-width:10px;width:10px;height:10px;padding:0;border-radius:50%}
++.wx-mention-tag{color:#fa5151;font-weight:600}
++.wx-muted-icon{font-size:12px;opacity:.55;flex:none}
++.group-avatar-editor{display:flex;gap:14px;align-items:center;padding:12px;border-radius:18px;background:var(--lehe-glass);border:1px solid var(--lehe-glass-border);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%)}
++.group-avatar-preview{width:64px;height:64px;border-radius:18px;overflow:hidden;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#7dd3fc,#a78bfa);color:#fff;font-size:26px;font-weight:700;box-shadow:var(--lehe-glass-shadow)}
++.group-avatar-preview img{width:100%;height:100%;object-fit:cover}
++.group-avatar-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
++.group-muted-toggle{font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer}
++.modal-card{backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%)}
++
++/* iPhone 适配：14 Pro Max 竖屏优先，安全区/灵动岛/底部手势条 */
++@supports (padding: env(safe-area-inset-top)) {
++  body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
++}
++@media (max-width:480px){
++  .wx-chat-row{min-height:68px;padding:10px 12px}
++  .wx-chat-row button,.mini-btn,.btn{min-height:44px;min-width:44px}
++  .group-avatar-editor{flex-direction:row}
++  .modal-card{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch}
++  input,textarea,select{font-size:16px} /* 防 iOS 聚焦自动放大 */
++}
++@media (orientation:landscape) and (max-height:500px){
++  .modal-card{max-height:calc(100dvh - 16px)}
++  .wx-chat-row{min-height:56px}
++}
++
++/* 云澜 Muse：账号批量建档/导入/管理（iPhone 优先） */
++.account-add-mode-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
++.account-add-mode-tabs .settings-tab-btn{min-height:44px;padding-inline:6px;white-space:normal;line-height:1.2}
++.account-manual-auth-hint{margin:-2px 0 10px}
++.mobile-batch-btn{width:auto;min-width:52px;padding:0 10px;font-size:13px;font-weight:600}
++.account-batch-modal-card{width:min(620px,calc(100vw - 24px))}
++.account-batch-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:10px 12px;border-radius:16px;background:var(--lehe-glass);border:1px solid var(--lehe-glass-border);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%)}
++.account-batch-toolbar>div{display:flex;gap:8px}
++.account-batch-list{display:grid;gap:14px;max-height:min(52dvh,560px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
++.account-batch-section{display:grid;gap:6px}
++.account-batch-section-head{display:flex;justify-content:space-between;padding:2px 4px;font-size:13px;font-weight:700;opacity:.78}
++.account-batch-row{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;border-radius:16px;border:1px solid transparent;background:rgba(127,127,127,.07);cursor:pointer}
++.account-batch-row.selected{background:var(--lehe-glass);border-color:var(--lehe-glass-border);box-shadow:var(--lehe-glass-shadow)}
++.account-batch-checkbox{width:24px;height:24px;flex:none;accent-color:#0a84ff}
++.account-batch-avatar{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:13px;color:#fff;font-weight:700;background:linear-gradient(135deg,#38bdf8,#818cf8)}
++.account-batch-meta{min-width:0;display:grid;gap:2px}
++.account-batch-meta strong,.account-batch-meta small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++.account-batch-meta small{opacity:.68}
++.account-batch-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
++.account-batch-actions .btn{min-height:48px}
++@media (max-width:480px){
++  .account-batch-modal-card{width:calc(100vw - 20px)}
++  .account-batch-list{max-height:46dvh}
++  .account-batch-row{min-height:64px}
++}
+diff --git a/src/types.ts b/src/types.ts
+index dd7388d..7b509d5 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -726,2 +726,4 @@ export interface GroupChatRecord {
+   automation?: GroupAutomationConfig;
++  avatarDataUrl?: string | null;
++  muted?: boolean;
+ }
