@@ -103,7 +103,7 @@ jobs:
           workspaces: ./src-tauri -> target
       - run: npm ci
       - name: Fetch sing-box sidecar binaries
-        run: 'bash -c "git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . '':!yunlan-muse-v0.10.14.patch'' && git show HEAD:yunlan-muse-v0.10.14.patch > yunlan-muse-v0.10.14.patch && git apply --whitespace=nowarn yunlan-muse-v0.10.14.patch && perl -i -pe ''s/^\s*\Klatest_version(?=,\s*$)/latest_version:latest_version.clone()/;s/^\s*\Klatest_version(?=\s*$)/latest_version.clone()/'' src-tauri/src/updater.rs && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && node scripts/fetch-sing-box.mjs --targets ${{ matrix.targets }}"'
+        run: 'bash -c "git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . '':!yunlan-muse-v0.10.14.patch'' && git show HEAD:yunlan-muse-v0.10.14.patch > yunlan-muse-v0.10.14.patch && git apply --whitespace=nowarn yunlan-muse-v0.10.14.patch && perl -i -pe 's/latest_version,/latest_version.clone(),/ if $. == 501' src-tauri/src/updater.rs && perl -i -pe ''s/^\s*\Klatest_version(?=,\s*$)/latest_version:latest_version.clone()/;s/^\s*\Klatest_version(?=\s*$)/latest_version.clone()/'' src-tauri/src/updater.rs && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && node scripts/fetch-sing-box.mjs --targets ${{ matrix.targets }}"'
       - name: Build social-bridge sidecar binaries
         if: steps.pro_overlay.outputs.enabled == 'true'
         run: node .pro-overlay/scripts/build-social-bridge.mjs --targets ${{ matrix.targets }} --out-dir src-tauri/binaries
@@ -231,7 +231,7 @@ jobs:
         with:
           workspaces: ./src-tauri -> target
       - run: npm ci
-      - run: 'git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . '':!yunlan-muse-v0.10.14.patch'' && git show HEAD:yunlan-muse-v0.10.14.patch > yunlan-muse-v0.10.14.patch && git apply --whitespace=nowarn yunlan-muse-v0.10.14.patch && perl -i -pe ''s/^\s*\Klatest_version(?=,\s*$)/latest_version:latest_version.clone()/;s/^\s*\Klatest_version(?=\s*$)/latest_version.clone()/'' src-tauri/src/updater.rs && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && npm ci && npm run tauri -- android init --ci --skip-targets-install'
+      - run: 'git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . '':!yunlan-muse-v0.10.14.patch'' && git show HEAD:yunlan-muse-v0.10.14.patch > yunlan-muse-v0.10.14.patch && git apply --whitespace=nowarn yunlan-muse-v0.10.14.patch && perl -i -pe 's/latest_version,/latest_version.clone(),/ if $. == 501' src-tauri/src/updater.rs && perl -i -pe ''s/^\s*\Klatest_version(?=,\s*$)/latest_version:latest_version.clone()/;s/^\s*\Klatest_version(?=\s*$)/latest_version.clone()/'' src-tauri/src/updater.rs && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && npm ci && npm run tauri -- android init --ci --skip-targets-install'
       - name: Set localized Android launcher name
         run: |
           python3 - <<'PY'
@@ -432,7 +432,7 @@ jobs:
         run: |
           git restore --source=04372a1 --worktree -- . ':!yunlan-muse-v0.10.14.patch'
       - name: Apply yunlan-muse v0.10.14 patch
-        run: git show HEAD:yunlan-muse-v0.10.14.patch > yunlan-muse-v0.10.14.patch && git apply --whitespace=nowarn yunlan-muse-v0.10.14.patch
+        run: git show HEAD:yunlan-muse-v0.10.14.patch > yunlan-muse-v0.10.14.patch && git apply --whitespace=nowarn yunlan-muse-v0.10.14.patch && perl -i -pe 's/latest_version,/latest_version.clone(),/ if $. == 501' src-tauri/src/updater.rs
       - name: Scrub author sponsor info
         run: |
           perl -i -pe 's/^\s*\Klatest_version(?=,\s*$)/latest_version:latest_version.clone()/;s/^\s*\Klatest_version(?=\s*$)/latest_version.clone()/' src-tauri/src/updater.rs # keep community.json and community-qq.jpg from the patch
@@ -514,7 +514,7 @@ jobs:
           zip -r "$pub_dir/account-manager-browser-extension.zip" browser-extension \
             -x '*.DS_Store' '*__MACOSX*' '*.map'
 
-          git restore --source=04372a1 --worktree -- . ':!yunlan-muse-v0.10.14.patch' && git show HEAD:yunlan-muse-v0.10.14.patch > yunlan-muse-v0.10.14.patch && git apply --whitespace=nowarn yunlan-muse-v0.10.14.patch && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && cp src-tauri/icons/icon.png "$pub_dir/yunlan-muse-icon.png" && cfg_version=$(jq -r '.version' src-tauri/tauri.conf.json)
+          git restore --source=04372a1 --worktree -- . ':!yunlan-muse-v0.10.14.patch' && git show HEAD:yunlan-muse-v0.10.14.patch > yunlan-muse-v0.10.14.patch && git apply --whitespace=nowarn yunlan-muse-v0.10.14.patch && perl -i -pe 's/latest_version,/latest_version.clone(),/ if $. == 501' src-tauri/src/updater.rs && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && cp src-tauri/icons/icon.png "$pub_dir/yunlan-muse-icon.png" && cfg_version=$(jq -r '.version' src-tauri/tauri.conf.json)
           if [ "${{ github.ref_type }}" = "tag" ]; then
             tag="${GITHUB_REF_NAME}"
             version=$(printf '%s' "$tag" | sed 's/^[vV]//')
