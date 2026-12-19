@@ -9,7 +9,7 @@ on:
         description: Android build type
         type: choice
         options: [release, debug]
-        default: release
+        default: debug
         required: true
       publish_release:
         description: Publish GitHub Release
@@ -35,7 +35,7 @@ jobs:
             build: --target universal-apple-darwin --bundles app
             artifact: macos-universal-dmg
             path: |
-              src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+              src-tauri/target/universal-apple-darwin/release/bundle/dmg/account-manager-macos-universal.dmg
               src-tauri/target/universal-apple-darwin/release/bundle/macos/account-manager-macos-universal.app.tar.gz
           - name: Windows
             runner: windows-2025
@@ -103,7 +103,7 @@ jobs:
           workspaces: ./src-tauri -> target
       - run: npm ci
       - name: Fetch sing-box sidecar binaries
-        run: 'bash -c "git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . :!.github :!yunlan-muse-v0.10.7.patch && git show HEAD:yunlan-muse-v0.10.7.patch > yunlan-muse-v0.10.7.patch && git apply --whitespace=nowarn --exclude=.github/workflows/release.yml yunlan-muse-v0.10.7.patch && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && node scripts/fetch-sing-box.mjs --targets ${{ matrix.targets }}"'
+        run: 'bash -c "git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . :!.github :!yunlan-muse-v0.10.13.patch && git show HEAD:yunlan-muse-v0.10.13.patch > yunlan-muse-v0.10.13.patch && git apply --whitespace=nowarn --exclude=.github/workflows/release.yml yunlan-muse-v0.10.13.patch && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && node scripts/fetch-sing-box.mjs --targets ${{ matrix.targets }}"'
       - name: Build social-bridge sidecar binaries
         if: steps.pro_overlay.outputs.enabled == 'true'
         run: node .pro-overlay/scripts/build-social-bridge.mjs --targets ${{ matrix.targets }} --out-dir src-tauri/binaries
@@ -133,7 +133,7 @@ jobs:
           touch "$dmg_stage/.metadata_never_index"
 
           dmg_out="$dmg_dir/account-manager-macos-universal.dmg"
-          ok=0
+          ls -lh "$macos_dir/account-manager-macos-universal.app.tar.gz"; ok=0
           for attempt in 1 2 3 4 5; do
             if hdiutil create -volname "云澜 Muse" -srcfolder "$dmg_stage" -ov -format UDZO "$dmg_out"; then
               ok=1
@@ -231,7 +231,7 @@ jobs:
         with:
           workspaces: ./src-tauri -> target
       - run: npm ci
-      - run: 'git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . :!.github :!yunlan-muse-v0.10.7.patch && git show HEAD:yunlan-muse-v0.10.7.patch > yunlan-muse-v0.10.7.patch && git apply --whitespace=nowarn --exclude=.github/workflows/release.yml yunlan-muse-v0.10.7.patch && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && npm ci && npm run tauri -- android init --ci --skip-targets-install'
+      - run: 'git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . :!.github :!yunlan-muse-v0.10.13.patch && git show HEAD:yunlan-muse-v0.10.13.patch > yunlan-muse-v0.10.13.patch && git apply --whitespace=nowarn --exclude=.github/workflows/release.yml yunlan-muse-v0.10.13.patch && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && npm ci && npm run tauri -- android init --ci --skip-targets-install'
       - name: Set localized Android launcher name
         run: |
           python3 - <<'PY'
@@ -460,7 +460,7 @@ jobs:
   publish:
     name: Publish Release
     needs: [desktop, android, ios]
-    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true && inputs.android_variant == 'release')
+    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true && inputs.android_variant == 'debug')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -479,7 +479,7 @@ jobs:
           path: ${{ runner.temp }}/artifacts/windows
       - uses: actions/download-artifact@v7
         with:
-          name: android-universal-release
+          name: android-universal-debug
           path: ${{ runner.temp }}/artifacts/android
       - uses: actions/download-artifact@v7
         with:
@@ -493,7 +493,7 @@ jobs:
           mac_tar=$(find "$RUNNER_TEMP/artifacts/macos" -name '*.app.tar.gz' -type f | head -n 1)
           mac_dmg=$(find "$RUNNER_TEMP/artifacts/macos" -name '*.dmg' -type f | head -n 1)
           win_exe=$(find "$RUNNER_TEMP/artifacts/windows" -name '*-setup.exe' -type f | head -n 1)
-          android_apk=$(find "$RUNNER_TEMP/artifacts/android" -name '*-release.apk' -type f | head -n 1)
+          android_apk=$(find "$RUNNER_TEMP/artifacts/android" -name '*.apk' -type f | head -n 1)
           ios_ipa=$(find "$RUNNER_TEMP/artifacts/ios" -name '*.ipa' -type f | head -n 1)
 
           if [ -z "$mac_tar" ] || [ -z "$mac_dmg" ] || [ -z "$win_exe" ] || [ -z "$android_apk" ] || [ -z "$ios_ipa" ]; then
@@ -504,7 +504,7 @@ jobs:
           cp "$mac_tar" "$pub_dir/account-manager-macos-universal.app.tar.gz"
           cp "$mac_dmg" "$pub_dir/account-manager-macos-universal.dmg"
           cp "$win_exe" "$pub_dir/account-manager-windows-x64-setup.exe"
-          cp "$android_apk" "$pub_dir/account-manager-android-universal-release.apk"
+          cp "$android_apk" "$pub_dir/account-manager-android-universal-debug.apk"
           cp "$ios_ipa" "$pub_dir/account-manager-ios-unsigned.ipa"
 
           if [ ! -f browser-extension/manifest.json ]; then
@@ -514,7 +514,7 @@ jobs:
           zip -r "$pub_dir/account-manager-browser-extension.zip" browser-extension \
             -x '*.DS_Store' '*__MACOSX*' '*.map'
 
-          git restore --source=04372a1 --worktree -- . :!.github :!yunlan-muse-v0.10.7.patch && git show HEAD:yunlan-muse-v0.10.7.patch > yunlan-muse-v0.10.7.patch && git apply --whitespace=nowarn --exclude=.github/workflows/release.yml yunlan-muse-v0.10.7.patch && cp src-tauri/icons/icon.png "$pub_dir/yunlan-muse-icon.png" && cfg_version=$(jq -r '.version' src-tauri/tauri.conf.json)
+          git restore --source=04372a1 --worktree -- . :!.github :!yunlan-muse-v0.10.13.patch && git show HEAD:yunlan-muse-v0.10.13.patch > yunlan-muse-v0.10.13.patch && git apply --whitespace=nowarn --exclude=.github/workflows/release.yml yunlan-muse-v0.10.13.patch && cp src-tauri/icons/icon.png "$pub_dir/yunlan-muse-icon.png" && cfg_version=$(jq -r '.version' src-tauri/tauri.conf.json)
           if [ "${{ github.ref_type }}" = "tag" ]; then
             tag="${GITHUB_REF_NAME}"
             version=$(printf '%s' "$tag" | sed 's/^[vV]//')
@@ -527,8 +527,8 @@ jobs:
           mac_size=$(stat -c%s "$pub_dir/account-manager-macos-universal.app.tar.gz")
           win_sha=$(sha256sum "$pub_dir/account-manager-windows-x64-setup.exe" | awk '{print $1}')
           win_size=$(stat -c%s "$pub_dir/account-manager-windows-x64-setup.exe")
-          apk_sha=$(sha256sum "$pub_dir/account-manager-android-universal-release.apk" | awk '{print $1}')
-          apk_size=$(stat -c%s "$pub_dir/account-manager-android-universal-release.apk")
+          apk_sha=$(sha256sum "$pub_dir/account-manager-android-universal-debug.apk" | awk '{print $1}')
+          apk_size=$(stat -c%s "$pub_dir/account-manager-android-universal-debug.apk")
           ipa_sha=$(sha256sum "$pub_dir/account-manager-ios-unsigned.ipa" | awk '{print $1}')
           ipa_size=$(stat -c%s "$pub_dir/account-manager-ios-unsigned.ipa")
 
@@ -553,7 +553,7 @@ jobs:
             --arg win_url "${base_url}/account-manager-windows-x64-setup.exe" \
             --arg win_sha "$win_sha" \
             --argjson win_size "$win_size" \
-            --arg apk_url "${base_url}/account-manager-android-universal-release.apk" \
+            --arg apk_url "${base_url}/account-manager-android-universal-debug.apk" \
             --arg apk_sha "$apk_sha" \
             --argjson apk_size "$apk_size" \
             --arg ipa_url "${base_url}/account-manager-ios-unsigned.ipa" \
@@ -580,7 +580,7 @@ jobs:
                 android: {
                   url: $apk_url,
                   sha256: $apk_sha,
-                  filename: "account-manager-android-universal-release.apk",
+                  filename: "account-manager-android-universal-debug.apk",
                   size: $apk_size
                 },
                 ios: {
@@ -593,7 +593,7 @@ jobs:
             }' > "$pub_dir/latest.json"
 
           echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
-          printf '%s\n' "<p align=center><img src=$base_url/yunlan-muse-icon.png width=128 alt=云澜Muse图标></p>" "" "<h1 align=center>云澜 Muse $tag</h1>" "" "<p align=center>多平台 AI 账号管理 · 额度监控 · 一键切换 · 本地优先</p>" "" "## ✨ 本版更新" "" "- 🚀 **四端同步发布**：macOS、Windows、Android、iOS 均应用 yunlan-muse-v0.10.7.patch 构建，版本统一为 v0.10.7。" "- 🎨 **全新图标**：四端应用图标已更新为云澜 Muse 新图标，图标文件 yunlan-muse-icon.png 随 Release 提供。" "- 🖼️ **最新截图**：README 与本说明已替换为最新界面截图（桌面端首页/设置、iPhone 首页、Android 首页）。" "- 🔄 **自动更新**：updater 指向本 fork 的 Release（latest.json），桌面端可检查更新。" "- 🧹 **公开版清理**：已移除作者赞助与社群信息，公开构建不含私有扩展。" "" "## 📸 界面预览" "" "### 🖥️ 桌面端 · 首页" "" "![桌面端首页](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$tag/docs/screenshots/desktop-home.png)" "" "### ⚙️ 桌面端 · 设置" "" "![桌面端设置](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$tag/docs/screenshots/desktop-settings.png)" "" "### 📱 iPhone · 首页" "" "<img src=https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$tag/docs/screenshots/iphone-home.png width=320 alt=iPhone首页>" "" "### 🤖 Android · 首页" "" "<img src=https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$tag/docs/screenshots/android-home.png width=320 alt=Android首页>" "" "## 📥 下载" "" "| 平台 | 文件 | 说明 |" "| --- | --- | --- |" "| 🍎 macOS（Apple Silicon + Intel） | account-manager-macos-universal.dmg | Universal 通用包 |" "| 🪟 Windows x64 | account-manager-windows-x64-setup.exe | NSIS 安装包 |" "| 🤖 Android | account-manager-android-universal-release.apk | Release APK |" "| 📱 iOS | account-manager-ios-unsigned.ipa | 未签名 IPA，需自签后安装 |" "| 🧩 浏览器扩展 | account-manager-browser-extension.zip | 浏览器扩展包 |" "| 🎨 图标 | yunlan-muse-icon.png | 云澜 Muse 应用图标 |" "| 🔄 更新清单 | latest.json | 桌面端自动更新 |" "" "## 🛠️ 安装说明" "" "- macOS：未签名，首次打开请右键选择「打开」；如提示已损坏，请在终端执行 xattr -cr 后接应用路径再打开。" "- Windows：SmartScreen 提示时选择「更多信息 → 仍要运行」。" "- Android：允许浏览器或文件管理器「安装未知应用」后安装 APK；升级可直接覆盖安装。" "- iOS：IPA 未签名，请使用 AltStore、Sideloadly 等工具自签安装。" "" "## 📝 提交记录" "" > "$pub_dir/release-notes.txt"; printf '%s\n' "$notes" >> "$pub_dir/release-notes.txt"      - name: Create or update GitHub Release
+          printf '%s\n' "<p align=center><img src=$base_url/yunlan-muse-icon.png width=128 alt=云澜Muse图标></p>" "" "<h1 align=center>云澜 Muse $tag</h1>" "" "<p align=center>多平台 AI 账号管理 · 额度监控 · 一键切换 · 本地优先</p>" "" "## ✨ 本版更新" "" "- 🚀 **四端同步发布**：macOS、Windows、Android、iOS 均应用 yunlan-muse-v0.10.13.patch 构建，版本统一为 v0.10.13。" "- 🎨 **全新图标**：四端应用图标已更新为云澜 Muse 新图标，图标文件 yunlan-muse-icon.png 随 Release 提供。" "- 🖼️ **最新截图**：README 与本说明已替换为最新界面截图（桌面端首页/设置、iPhone 首页、Android 首页）。" "- 🔄 **自动更新**：updater 指向本 fork 的 Release（latest.json），桌面端可检查更新。" "- 🧹 **公开版清理**：已移除作者赞助与社群信息，公开构建不含私有扩展。" "" "## 📸 界面预览" "" "### 🖥️ 桌面端 · 首页" "" "![桌面端首页](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$tag/docs/screenshots/desktop-home.png)" "" "### ⚙️ 桌面端 · 设置" "" "![桌面端设置](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$tag/docs/screenshots/desktop-settings.png)" "" "### 📱 iPhone · 首页" "" "<img src=https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$tag/docs/screenshots/iphone-home.png width=320 alt=iPhone首页>" "" "### 🤖 Android · 首页" "" "<img src=https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$tag/docs/screenshots/android-home.png width=320 alt=Android首页>" "" "## 📥 下载" "" "| 平台 | 文件 | 说明 |" "| --- | --- | --- |" "| 🍎 macOS（Apple Silicon + Intel） | account-manager-macos-universal.dmg | Universal 通用包 |" "| 🪟 Windows x64 | account-manager-windows-x64-setup.exe | NSIS 安装包 |" "| 🤖 Android | account-manager-android-universal-debug.apk | Release APK |" "| 📱 iOS | account-manager-ios-unsigned.ipa | 未签名 IPA，需自签后安装 |" "| 🧩 浏览器扩展 | account-manager-browser-extension.zip | 浏览器扩展包 |" "| 🎨 图标 | yunlan-muse-icon.png | 云澜 Muse 应用图标 |" "| 🔄 更新清单 | latest.json | 桌面端自动更新 |" "" "## 🛠️ 安装说明" "" "- macOS：未签名，首次打开请右键选择「打开」；如提示已损坏，请在终端执行 xattr -cr 后接应用路径再打开。" "- Windows：SmartScreen 提示时选择「更多信息 → 仍要运行」。" "- Android：允许浏览器或文件管理器「安装未知应用」后安装 APK；升级可直接覆盖安装。" "- iOS：IPA 未签名，请使用 AltStore、Sideloadly 等工具自签安装。" "" "## 📝 提交记录" "" > "$pub_dir/release-notes.txt"; printf '%s\n' "$notes" >> "$pub_dir/release-notes.txt"      - name: Create or update GitHub Release
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -603,7 +603,7 @@ jobs:
             "$pub_dir/account-manager-macos-universal.app.tar.gz"
             "$pub_dir/account-manager-macos-universal.dmg"
             "$pub_dir/account-manager-windows-x64-setup.exe"
-            "$pub_dir/account-manager-android-universal-release.apk"
+            "$pub_dir/account-manager-android-universal-debug.apk"
             "$pub_dir/account-manager-ios-unsigned.ipa"
             "$pub_dir/account-manager-browser-extension.zip"
             "$pub_dir/yunlan-muse-icon.png" "$pub_dir/latest.json"
