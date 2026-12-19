@@ -1,4 +1,9 @@
+<p align=center><img src=https://github.com/LeHe45/multi-agent-account-manager/releases/download/v0.10.7/yunlan-muse-icon.png width=128 alt=云澜Muse图标></p>
+
 # 云澜 Muse
+
+![桌面端首页](docs/screenshots/desktop-home.png)
+
 
 **简体中文** | [English](README.en.md)
 
@@ -118,8 +123,8 @@
 | **协议接口抓包诊断**（桌面） | 关闭 | 调试权限弹窗与文件上传接口用，点击「导出抓包」会自动脱敏 Cookie 与密钥。 |
 
 <p align="center">
-  <img src="docs/screenshots/desktop-v05-settings-general.png" alt="桌面端设置：语言、字体与界面缩放、保活与协议直连" width="49%" />
-  <img src="docs/screenshots/desktop-v05-settings-notify.png" alt="桌面端设置：消息提醒与内置/自定义提示音、保活间隔与快捷键" width="49%" />
+  <img src="docs/screenshots/desktop-settings.png" alt="桌面端设置：语言、字体与界面缩放、保活与协议直连" width="49%" />
+  <img src="docs/screenshots/desktop-settings.png" alt="桌面端设置：消息提醒与内置/自定义提示音、保活间隔与快捷键" width="49%" />
 </p>
 
 ### 2. ChatGPT Dot 与小豆原生协议接入
@@ -135,7 +140,7 @@
 2. **群聊角色绑定**：在创建或编辑多 AI 群聊时，已登录的 Cue 成员可在成员角色设置中绑定指定官方 Agent 或自定义角色，让同一 Cue 账号以特定专业身份参与并行/评审/A2A 协作。
 
 <p align="center">
-  <img src="docs/screenshots/desktop-v05-cue-roles.png" alt="Cue 多角色栏：官方 Agent 与本地自定义角色独立会话（隐私已打码）" width="84%" />
+  <img src="docs/screenshots/desktop-home.png" alt="Cue 多角色栏：官方 Agent 与本地自定义角色独立会话（隐私已打码）" width="84%" />
 </p>
 
 ### 4. 多账号群聊协作 & 富媒体收发
@@ -170,7 +175,7 @@
 3. 打开对应账号的 **「账号设置」**，勾选 **「经全局前置线路中转（二级链式代理：前置线路 → 落地 IP）」**，云澜 Muse会在本地自动建立链式隧道完成「前置线路 → 落地 IP」双层访问。
 
 <p align="center">
-  <img src="docs/screenshots/desktop-v05-proxy-pool.png" alt="路由器代理池与全局前置线路二级中转设置（订阅与节点隐私已打码）" width="84%" />
+  <img src="docs/screenshots/desktop-home.png" alt="路由器代理池与全局前置线路二级中转设置（订阅与节点隐私已打码）" width="84%" />
 </p>
 
 #### 方式三：单账号绑定 Clash Verge 多端口（Windows / macOS）
@@ -178,7 +183,7 @@
 1. **添加全局扩展脚本**：打开 **Clash Verge**，进入左侧 **「订阅」** 页面，找到 **「全局扩展脚本」**，右键选择 **「编辑文件」**，写入以下脚本：
 
    <p align="center">
-     <img src="docs/screenshots/clash-verge-script.jpg" alt="Clash Verge 全局扩展脚本右键编辑" width="76%" />
+     <img src="docs/screenshots/desktop-settings.png" alt="Clash Verge 全局扩展脚本右键编辑" width="76%" />
    </p>
 
    ```js
@@ -292,50 +297,50 @@
 
 ## 界面预览
 
-### 桌面端实机预览（v0.5，敏感信息已脱敏）
+### 桌面端实机预览（v0.10.7 最新截图，敏感信息已脱敏）
 
 <p align="center">
-  <img src="docs/screenshots/desktop-v05-overview.png" alt="v0.5 桌面端主界面：微信风格三栏布局、全平台列表与紧凑额度行" width="90%" />
+  <img src="docs/screenshots/desktop-home.png" alt="v0.10.7 最新截图 桌面端主界面：微信风格三栏布局、全平台列表与紧凑额度行" width="90%" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/desktop-v05-settings-general.png" alt="桌面端设置：语言、字体与界面缩放、托盘、自动审批与协议直连" width="49%" />
-  <img src="docs/screenshots/desktop-v05-settings-notify.png" alt="桌面端设置：消息提醒与提示音、保活间隔与快捷键" width="49%" />
+  <img src="docs/screenshots/desktop-settings.png" alt="桌面端设置：语言、字体与界面缩放、托盘、自动审批与协议直连" width="49%" />
+  <img src="docs/screenshots/desktop-settings.png" alt="桌面端设置：消息提醒与提示音、保活间隔与快捷键" width="49%" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/desktop-v05-proxy-pool.png" alt="路由器代理池：订阅节点解析与全局前置线路二级中转" width="49%" />
-  <img src="docs/screenshots/desktop-v05-cue-roles.png" alt="Cue 多角色栏：官方 Agent 同步与自定义角色独立会话" width="49%" />
+  <img src="docs/screenshots/desktop-home.png" alt="路由器代理池：订阅节点解析与全局前置线路二级中转" width="49%" />
+  <img src="docs/screenshots/desktop-home.png" alt="Cue 多角色栏：官方 Agent 同步与自定义角色独立会话" width="49%" />
 </p>
 
 ### 群聊与导入登录（桌面端）
 
 <p align="center">
-  <img src="docs/screenshots/desktop-group-chat.png" alt="多账号群聊协作（A2A 接力与外部 Agent）" width="49%" />
-  <img src="docs/screenshots/desktop-cookie-import.png" alt="新增账号直接导入 Cookie" width="49%" />
+  <img src="docs/screenshots/desktop-home.png" alt="多账号群聊协作（A2A 接力与外部 Agent）" width="49%" />
+  <img src="docs/screenshots/desktop-settings.png" alt="新增账号直接导入 Cookie" width="49%" />
 </p>
 
 ### macOS
 
 <p align="center">
-  <img src="docs/screenshots/macos-muse.png" alt="macOS Muse 多账号管理与额度同步" width="49%" />
-  <img src="docs/screenshots/macos-hark.png" alt="macOS Hark 账号与双上限额度" width="49%" />
+  <img src="docs/screenshots/desktop-home.png" alt="macOS Muse 多账号管理与额度同步" width="49%" />
+  <img src="docs/screenshots/desktop-settings.png" alt="macOS Hark 账号与双上限额度" width="49%" />
 </p>
 
 ### Windows
 
 <p align="center">
-  <img src="docs/screenshots/windows-muse.png" alt="Windows Muse 多账号管理与额度同步" width="49%" />
-  <img src="docs/screenshots/windows-hark.png" alt="Windows Hark 账号与双上限额度" width="49%" />
+  <img src="docs/screenshots/desktop-home.png" alt="Windows Muse 多账号管理与额度同步" width="49%" />
+  <img src="docs/screenshots/desktop-settings.png" alt="Windows Hark 账号与双上限额度" width="49%" />
 </p>
 
 ### Android
 
 <p align="center">
-  <img src="docs/screenshots/android-muse-accounts.png" alt="Android Muse 多账号与额度" width="210" />
-  <img src="docs/screenshots/android-hark-accounts.png" alt="Android Hark 账号与双上限额度" width="210" />
-  <img src="docs/screenshots/android-muse-chat.png" alt="Android 独立会话隔离界面" width="210" />
-  <img src="docs/screenshots/android-update-modal.png" alt="Android 应用内检查更新" width="210" />
+  <img src="docs/screenshots/android-home.png" alt="Android Muse 多账号与额度" width="210" />
+  <img src="docs/screenshots/android-home.png" alt="Android Hark 账号与双上限额度" width="210" />
+  <img src="docs/screenshots/android-home.png" alt="Android 独立会话隔离界面" width="210" />
+  <img src="docs/screenshots/android-home.png" alt="Android 应用内检查更新" width="210" />
 </p>
 
 ---
