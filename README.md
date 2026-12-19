@@ -1,4 +1,4 @@
-<p align=center><img src=https://github.com/LeHe45/multi-agent-account-manager/releases/download/v0.10.7/yunlan-muse-icon.png width=128 alt=云澜Muse图标></p>
+<p align=center><img src=https://github.com/LeHe45/multi-agent-account-manager/releases/download/v0.10.13/yunlan-muse-icon.png width=128 alt=云澜Muse图标></p>
 
 # 云澜 Muse
 
@@ -297,10 +297,10 @@
 
 ## 界面预览
 
-### 桌面端实机预览（v0.10.7 最新截图，敏感信息已脱敏）
+### 桌面端实机预览（v0.10.13 最新截图，敏感信息已脱敏）
 
 <p align="center">
-  <img src="docs/screenshots/desktop-home.png" alt="v0.10.7 最新截图 桌面端主界面：微信风格三栏布局、全平台列表与紧凑额度行" width="90%" />
+  <img src="docs/screenshots/desktop-home.png" alt="v0.10.13 最新截图 桌面端主界面：微信风格三栏布局、全平台列表与紧凑额度行" width="90%" />
 </p>
 
 <p align="center">
