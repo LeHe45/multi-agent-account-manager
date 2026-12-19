@@ -375,6 +375,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Check optional private extension overlay
         id: pro_overlay
         env:
@@ -429,7 +430,6 @@ jobs:
           workspaces: ./src-tauri -> target
       - name: Restore upstream baseline for patch
         run: |
-          git fetch --depth=1 origin 04372a1
           git restore --source=04372a1 --worktree -- . ':!.github' ':!yunlan-muse-v0.10.5.patch'
       - name: Apply yunlan-muse v0.10.5 patch
         run: git apply yunlan-muse-v0.10.5.patch
