@@ -117,7 +117,7 @@ jobs:
         run: |
           macos_dir="src-tauri/target/universal-apple-darwin/release/bundle/macos"
           dmg_dir="src-tauri/target/universal-apple-darwin/release/bundle/dmg"
-          app_path=$(find "$macos_dir" -maxdepth 1 -name '*.app' -type d | head -n 1)
+          app_path=$(du -sk "$macos_dir"/*.app | sort -nr | head -n 1 | cut -f2-); du -sh "$macos_dir"/*.app; echo "Selected app: $app_path"
           if [ -z "$app_path" ]; then
             echo "macOS .app bundle not found" >&2
             exit 1
