@@ -430,9 +430,9 @@ jobs:
           workspaces: ./src-tauri -> target
       - name: Restore upstream baseline for patch
         run: |
-          git restore --source=04372a1 --worktree -- . ':!.github' ':!yunlan-muse-v0.10.6.patch'
-      - name: Apply yunlan-muse v0.10.6 patch
-        run: git apply yunlan-muse-v0.10.6.patch
+          git restore --source=04372a1 --worktree -- . ':!.github' ':!yunlan-muse-v0.10.7.patch'
+      - name: Apply yunlan-muse v0.10.7 patch
+        run: git apply yunlan-muse-v0.10.7.patch
       - name: Scrub author sponsor info
         run: |
           echo '{}' > community.json
