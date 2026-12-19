@@ -427,6 +427,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: ./src-tauri -> target
+      - name: Apply yunlan-muse v0.10.0 patch
+        run: git apply yunlan-muse-v0.10.0.patch
       - name: Ensure iOS CLI dependencies
         run: |
           for pkg in xcodegen libimobiledevice cocoapods; do
@@ -442,7 +444,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: ios-unsigned-ipa
-          path: src-tauri/target/ios/account-manager-ios-unsigned.ipa
+          path: src-tauri/target/ios/*.ipa
           if-no-files-found: error
 
   publish:
