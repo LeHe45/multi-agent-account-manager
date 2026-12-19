@@ -118,7 +118,7 @@ jobs:
               'desktop-v05-settings-notify.png': 'desktop-settings.png',
               'desktop-v05-proxy-pool.png': 'desktop-home.png',
               'desktop-v05-cue-roles.png': 'desktop-home.png',
-              'desktop-v05-clash.png': 'desktop-settings.png',
+              'desktop-clash.png': 'desktop-settings.png',
               'desktop-v05-account-detail.png': 'desktop-home.png',
               'desktop-v05-usage-analysis.png': 'desktop-home.png',
               'desktop-v05-provider-filter.png': 'desktop-home.png',
@@ -133,7 +133,7 @@ jobs:
               'mobile-usage-analysis.png': 'iphone-home.png',
           }
           for a, b in mapping.items():
-              t = rep(t, a, b)
+              t = t.replace(a, b)
           t = re.sub(r'android-[a-z-]+\.png', 'android-home.png', t)
           t = t.replace('v0.5', 'v0.10.5 最新截图')
           t = rep(t, '### Android', '### 📱 iPhone\n\n<p align="center">\n  <img src="docs/screenshots/iphone-home.png" alt="iPhone 首页" width="320" />\n</p>\n\n### 🤖 Android', 1)
