@@ -59,3 +59,25 @@ for i, l in enumerate(lines):
             print('dup var', m.group(1), i + 1)
             lines[i] = 'export ' + l.replace(m.group(1), m.group(1) + 'Dup' + str(seen2[m.group(1)]), 1) if not l.startswith('export ') else l.replace(m.group(1), m.group(1) + 'Dup' + str(seen2[m.group(1)]), 1)
 main_p.write_text(''.join(lines), encoding='utf-8')
+
+# styles.css 大块被拒时, 将 rej 中最大的新增块追加到文件末尾(弹窗/头像/背景/底栏)
+css_p = pathlib.Path('src/styles.css')
+css_s = css_p.read_text(encoding='utf-8')
+if 'v0.10.17 批量修复' not in css_s:
+    rej = pathlib.Path('src/styles.css.rej')
+    hunks = []
+    cur = []
+    if rej.exists():
+        for rl in rej.read_text(encoding='utf-8', errors='replace').splitlines():
+            if rl.startswith('@@'):
+                hunks.append(cur)
+                cur = []
+            elif rl.startswith('+') and not rl.startswith('+++'):
+                cur.append(rl[1:])
+        hunks.append(cur)
+    big = max(hunks, key=len) if hunks else []
+    if len(big) > 100:
+        css_p.write_text(css_s.rstrip() + '\n\n' + '\n'.join(big) + '\n', encoding='utf-8')
+        print('appended styles rej block', len(big))
+    else:
+        print('styles rej block not appended', len(big))
