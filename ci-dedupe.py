@@ -1,21 +1,10 @@
-import pathlib, re
+import pathlib
 p = pathlib.Path('src/main.ts')
-lines = p.read_text(encoding='utf-8').splitlines(True)
-names = ['quotaWindowGroupKey']
-for name in names:
-    starts = [i for i, l in enumerate(lines) if re.match(r'\s*(?:export )?(?:async )?function ' + name + r'\s*\(', l)]
-    print(name, starts)
-    for start in reversed(starts[1:]):
-        depth = 0
-        started = False
-        j = start
-        while j < len(lines):
-            depth += lines[j].count('{') - lines[j].count('}')
-            if '{' in lines[j]:
-                started = True
-            j += 1
-            if started and depth <= 0:
-                break
-        print('dedupe', name, start, j)
-        del lines[start:j]
-p.write_text(''.join(lines), encoding='utf-8')
+t = p.read_text(encoding='utf-8')
+name = 'quotaWindowGroupKey'
+parts = t.split('function ' + name + '(')
+print('occurrences', len(parts) - 1)
+if len(parts) > 2:
+    t = parts[0] + 'function ' + name + '(' + parts[1] + 'function ' + name + 'Dup(' + ('function ' + name + '(').join(parts[2:])
+    p.write_text(t, encoding='utf-8')
+print('done')
