@@ -344,7 +344,7 @@ index 129ab4a..ca1195d 100644
    "API / CLI 智能体": "API / CLI agents",
    "管理 API / CLI": "Manage API / CLI",
 diff --git a/src/main.ts b/src/main.ts
-index 940024b..ccc33d6 100644
+index 940024b..4d4d89b 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -465,6 +465,7 @@ type ModalMode =
@@ -849,6 +849,22 @@ index 940024b..ccc33d6 100644
  async function setModal(
    next: ModalMode,
    opts?: { preserveReturnStack?: boolean }
+@@ -7826,12 +8230,12 @@ function renderUpdateModal(): string {
+     : "";
+ 
+   return `
+-    <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
+-      <div class="modal-card">
++    <div class="${modalOverlayClass()} update-modal-overlay" role="dialog" aria-modal="true" aria-label="${tHtml("检查更新")}">
++      <div class="modal-card update-modal-card">
+         <div class="modal-title">${title}</div>
+         ${versionRow}
+         ${bodyHtml}
+-        <div class="modal-footer">
++        <div class="modal-footer update-modal-footer">
+           <button id="modal-cancel-btn" class="btn" type="button" ${updateState.installing ? "disabled" : ""}>${tHtml("关闭")}</button>
+           ${pageBtn}
+           ${primaryBtn}
 @@ -7967,16 +8371,16 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          <div class="modal-card profile-card-modal">
            <div class="modal-title">${isSelf ? tHtml("我的资料") : tHtml("成员资料")}</div>
@@ -1170,7 +1186,7 @@ index 940024b..ccc33d6 100644
          current.push({
            name: item.name,
            mimeType: item.mimeType,
-@@ -23074,10 +23589,8 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -23074,14 +23589,36 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
    document.querySelector("#check-update-btn")?.addEventListener("click", async () => {
      if (modal.kind !== "none") return;
      await setModal({ kind: "update" });
@@ -1183,7 +1199,35 @@ index 940024b..ccc33d6 100644
        await runCheckForUpdates(false);
      }
    });
-@@ -24505,6 +25018,51 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+ 
++  // 检查更新弹窗: 点弹窗外(遮罩)关闭。仅限 update 弹窗, 表单类弹窗不外点关防丢数据;
++  // 安装中不关(isModalCloseBlocked); 按下与松手都在遮罩上才关, 防卡内拖选文字拖出误关。
++  const updateOverlay = document.querySelector<HTMLElement>(".update-modal-overlay");
++  if (updateOverlay) {
++    let downOnOverlay = false;
++    updateOverlay.addEventListener("pointerdown", (ev) => {
++      downOnOverlay = ev.target === updateOverlay;
++    });
++    updateOverlay.addEventListener("pointercancel", () => {
++      downOnOverlay = false;
++    });
++    updateOverlay.addEventListener("pointerup", async (ev) => {
++      const shouldClose =
++        downOnOverlay &&
++        ev.target === updateOverlay &&
++        modal.kind === "update" &&
++        !isModalCloseBlocked(modal);
++      downOnOverlay = false;
++      if (shouldClose) {
++        await closeCurrentModal();
++      }
++    });
++  }
++
+   document.querySelector("#update-recheck-btn")?.addEventListener("click", async () => {
+     await runCheckForUpdates(false);
+   });
+@@ -24505,6 +25042,51 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      });
    });
  
@@ -1235,7 +1279,7 @@ index 940024b..ccc33d6 100644
    const commitKnowledgeSkillDraft = (
      kModal: Extract<ModalMode, { kind: "group-knowledge" }>
    ): boolean => {
-@@ -26578,9 +27136,24 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -26578,9 +27160,24 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      });
    };
  
@@ -1262,7 +1306,7 @@ index 940024b..ccc33d6 100644
    document.querySelector("#open-custom-provider-btn")?.addEventListener("click", () => {
      void openCustomProviderModal();
    });
-@@ -27091,7 +27664,13 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -27091,7 +27688,13 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      cur.refreshingAll = true;
      render();
      try {
@@ -1277,7 +1321,7 @@ index 940024b..ccc33d6 100644
      } catch {
      } finally {
        dashboardRefreshingAll = false;
-@@ -28210,7 +28789,7 @@ async function bootstrap(): Promise<void> {
+@@ -28210,7 +28813,7 @@ async function bootstrap(): Promise<void> {
    }, 3000);
    window.setInterval(() => {
      void maybeAutoCheckForUpdates();
@@ -1286,7 +1330,7 @@ index 940024b..ccc33d6 100644
    window.addEventListener("focus", () => {
      if (clearUnreadForActiveSelection(snapshot)) {
        rerenderPreservingScroll();
-@@ -28291,6 +28870,23 @@ async function bootstrap(): Promise<void> {
+@@ -28291,6 +28894,23 @@ async function bootstrap(): Promise<void> {
        void maybeAutoCheckForUpdates();
      }
    });
@@ -1311,7 +1355,7 @@ index 940024b..ccc33d6 100644
      renderFatalBootstrapError(err);
    }
 diff --git a/src/styles.css b/src/styles.css
-index d7ab995..70faf0b 100644
+index d7ab995..c14a786 100644
 --- a/src/styles.css
 +++ b/src/styles.css
 @@ -15258,9 +15258,9 @@ body.wx-split-dragging {
@@ -1362,7 +1406,7 @@ index d7ab995..70faf0b 100644
      border-color: rgba(255,255,255,.16);
    }
    .dashboard-modal-card .dash-table tr,
-@@ -15344,3 +15352,786 @@ body.wx-split-dragging {
+@@ -15344,3 +15352,924 @@ body.wx-split-dragging {
  .wx-desktop .group-bubble{border-radius:18px}
  .wx-desktop .composer,.wx-desktop .wx-composer{border-radius:20px;background:rgba(255,255,255,.72);backdrop-filter:blur(24px)}
  .wx-desktop .unread-badge,.wx-desktop .wx-unread{background:#ff3b30;color:#fff;border-radius:999px;min-width:18px;height:18px}
@@ -2149,3 +2193,141 @@ index d7ab995..70faf0b 100644
 +@media (max-width:430px){:root{font-size:12.5px}.wx-mobile{font-size:12.5px}}
 +@media (max-width:380px){:root{font-size:12px}.wx-mobile{font-size:12px}}
 +@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
++
++/* v0.10.16 检查更新弹窗: 点遮罩(弹窗外)关闭 + 各尺寸 UI 适配。
++   手机竖屏底栏式(上方遮罩可点关), 平板/折叠/桌面居中卡片;
++   320~430 小屏、横屏矮屏、桌面小窗均不溢出, 按钮可换行。 */
++.update-modal-overlay {
++  touch-action: manipulation;
++}
++.update-modal-overlay .update-modal-card {
++  width: min(500px, 100%);
++  margin-inline: auto;
++  min-width: 0;
++  overflow-x: hidden;
++  overflow-y: auto;
++  overscroll-behavior: contain;
++  -webkit-overflow-scrolling: touch;
++}
++.update-modal-card > * {
++  min-width: 0;
++  max-width: 100%;
++}
++.update-modal-card .modal-title,
++.update-modal-card .modal-desc,
++.update-modal-card .update-outcome-box {
++  overflow-wrap: anywhere;
++}
++.update-modal-card .update-version-pill {
++  max-width: 100%;
++  overflow-wrap: anywhere;
++}
++.update-modal-card .update-notes {
++  max-height: min(136px, 32dvh);
++  overflow-wrap: anywhere;
++}
++.update-modal-card .update-progress-meta {
++  flex-wrap: wrap;
++}
++.update-modal-card #update-progress-text {
++  min-width: 0;
++  overflow-wrap: anywhere;
++}
++.update-modal-footer {
++  flex-wrap: wrap;
++}
++.update-modal-footer .btn {
++  min-width: 0;
++  height: auto;
++  min-height: 36px;
++  padding-top: 6px;
++  padding-bottom: 6px;
++  white-space: normal;
++  line-height: 1.25;
++}
++/* 桌面: 居中, 小窗收边距, 卡片不超视口 */
++.wx-desktop > .inline-modal.update-modal-overlay {
++  padding: clamp(12px, 3vw, 24px);
++}
++.wx-desktop > .inline-modal.update-modal-overlay .update-modal-card {
++  width: min(500px, 100%);
++  max-height: calc(100dvh - 24px);
++}
++@media (max-width: 560px) {
++  .wx-desktop > .inline-modal.update-modal-overlay {
++    padding: 12px;
++  }
++  .update-modal-footer .btn {
++    flex: 1 1 96px;
++  }
++  .update-modal-footer .btn.primary {
++    flex: 1.6 1 140px;
++  }
++}
++/* 手机竖屏: 底栏式, 顶部留足遮罩点按区, 安全区内边距 */
++.wx-mobile .inline-modal.update-modal-overlay:not(.direct-fullscreen-overlay) .update-modal-card {
++  width: 100%;
++  max-height: min(86dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 12px));
++  padding-left: max(16px, env(safe-area-inset-left, 0px));
++  padding-right: max(16px, env(safe-area-inset-right, 0px));
++}
++.wx-mobile .update-modal-footer .btn {
++  flex: 1 1 96px;
++  min-height: 44px;
++}
++.wx-mobile .update-modal-footer .btn.primary {
++  flex: 1.6 1 140px;
++}
++@media (max-width: 380px) {
++  .wx-mobile .inline-modal.update-modal-overlay:not(.direct-fullscreen-overlay) .update-modal-card {
++    padding-left: max(14px, env(safe-area-inset-left, 0px));
++    padding-right: max(14px, env(safe-area-inset-right, 0px));
++    gap: 9px;
++  }
++  .update-modal-card .update-size-label {
++    margin-left: 0;
++  }
++}
++@media (max-width: 340px) {
++  .update-modal-footer .btn {
++    flex: 1 1 80px;
++    padding-left: 8px;
++    padding-right: 8px;
++  }
++  .update-modal-footer .btn.primary {
++    flex: 1 1 100%;
++  }
++}
++/* 平板/折叠屏/大屏手机横屏: 不再拉满底栏, 改居中卡片 */
++@media (min-width: 601px) {
++  .wx-mobile .inline-modal.update-modal-overlay:not(.direct-fullscreen-overlay) {
++    align-items: center;
++    justify-content: center;
++    padding: 24px;
++  }
++  .wx-mobile .inline-modal.update-modal-overlay:not(.direct-fullscreen-overlay) .update-modal-card {
++    width: min(520px, 100%);
++    max-height: calc(100dvh - 48px);
++    border-radius: 24px;
++    border-bottom: 1px solid var(--glass-border);
++    padding-bottom: 16px;
++  }
++}
++/* 横屏矮屏(手机横屏/桌面矮窗): 压缩说明区与内边距, 按钮不被挤出 */
++@media (max-height: 500px) {
++  .update-modal-overlay .update-modal-card {
++    max-height: calc(100dvh - 16px);
++    gap: 8px;
++  }
++  .wx-mobile .inline-modal.update-modal-overlay:not(.direct-fullscreen-overlay) .update-modal-card {
++    max-height: calc(100dvh - 16px);
++    padding-top: 14px;
++    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
++  }
++  .update-modal-card .update-notes {
++    max-height: 24dvh;
++  }
++  .wx-mobile .update-modal-footer .btn {
++    min-height: 40px;
++  }
++}
