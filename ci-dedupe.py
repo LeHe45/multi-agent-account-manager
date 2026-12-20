@@ -1,12 +1,14 @@
-import pathlib
+import pathlib, re, collections
 p = pathlib.Path('src/main.ts')
 lines = p.read_text(encoding='utf-8').splitlines(True)
-name = 'quotaWindowGroupKey'
-hits = [(i, l.rstrip()) for i, l in enumerate(lines) if name in l]
-print('hits', hits[:20])
-decl = [i for i, l in enumerate(lines) if name in l and 'function' in l]
-print('decl', decl)
-for i in decl[1:]:
-    lines[i] = lines[i].replace(name, name + 'Dup', 1)
+pat = re.compile(r'^(?:export )?(?:async )?function ([A-Za-z_$][A-Za-z0-9_$]*)\s*\(')
+seen = collections.Counter()
+for i, l in enumerate(lines):
+    m = pat.match(l)
+    if m:
+        seen[m.group(1)] += 1
+        if seen[m.group(1)] > 1:
+            print('dup', m.group(1), i + 1)
+            lines[i] = l.replace(m.group(1), m.group(1) + 'Dup' + str(seen[m.group(1)]), 1)
 p.write_text(''.join(lines), encoding='utf-8')
 print('done')
