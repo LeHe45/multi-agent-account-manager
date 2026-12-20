@@ -46,3 +46,16 @@ if lock_p.exists():
     if lock_s2 != lock_s:
         lock_p.write_text(lock_s2, encoding='utf-8')
         print('Cargo.lock yunlan-muse version -> 0.10.17')
+
+# -C1 可能插入重复的顶层 const/let 声明, 重命名后续声明
+lines = main_p.read_text(encoding='utf-8').splitlines(True)
+pat2 = re.compile(r'^(?:export )?(?:const|let|var) ([A-Za-z_$][A-Za-z0-9_$]*)\b')
+seen2 = collections.Counter()
+for i, l in enumerate(lines):
+    m = pat2.match(l)
+    if m:
+        seen2[m.group(1)] += 1
+        if seen2[m.group(1)] > 1:
+            print('dup var', m.group(1), i + 1)
+            lines[i] = l.replace(m.group(1), m.group(1) + 'Dup' + str(seen2[m.group(1)]), 1)
+main_p.write_text(''.join(lines), encoding='utf-8')
