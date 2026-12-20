@@ -1,0 +1,33 @@
+name: Verify patch
+on:
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Apply patch chain and verify rejects
+        shell: bash
+        run: |
+          set -x
+          git fetch --unshallow || true
+          git restore --source=04372a1 --worktree -- . ":(exclude)yunlan-muse-v0.10.15.patch"
+          git show HEAD:yunlan-muse-v0.10.15.patch > /tmp/yunlan-muse-v0.10.15.patch
+          git apply --whitespace=nowarn /tmp/yunlan-muse-v0.10.15.patch
+          git show HEAD:yunlan-v0.10.17.patch > /tmp/yunlan-v0.10.17.patch
+          git apply --reject --whitespace=nowarn --exclude=.github/workflows/release.yml /tmp/yunlan-v0.10.17.patch || true
+          perl -i -pe 's/0\.10\.15/0.10.17/g' package.json package-lock.json src-tauri/Cargo.toml src-tauri/Cargo.lock src-tauri/tauri.conf.json
+          git show HEAD:ci-dedupe.py > ci-dedupe.py
+          python3 ci-dedupe.py
+          git show HEAD:ci-verify.py > ci-verify.py
+          python3 ci-verify.py
+          git diff --stat | tail -30
+      - name: Typecheck
+        shell: bash
+        run: |
+          npm ci --ignore-scripts
+          npx tsc --noEmit
