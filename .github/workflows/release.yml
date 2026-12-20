@@ -536,10 +536,10 @@ jobs:
           pub_date=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
           prev_tag=$(git tag --sort=-creatordate | grep -vxF "$tag" | head -n 1 || true)
           if [ -n "$prev_tag" ]; then
-            notes="移除设置头像入口，默认使用 Muse 虚拟形象，已创建头像的继续使用创建后的；消息弹窗换定版玻璃样式；性能修复（列表离屏渲染、减少重绘）；额度异常修复；外点关闭尺寸适配；小一号系统字号适配全机型；各平台版本统一 v0.10.16。下载后通过自签工具覆盖安装。"
+            notes="移除设置头像入口，默认使用 Muse 虚拟形象，已创建头像的继续使用创建后的；消息弹窗换定版玻璃样式；性能修复（列表离屏渲染、减少重绘）；额度异常修复；保活额度修复；外点关闭尺寸适配；小一号系统字号适配全机型；各平台版本统一 v0.10.16。下载后通过自签工具覆盖安装。"
           fi
           if [ -z "${notes:-}" ]; then
-            notes="移除设置头像入口，默认使用 Muse 虚拟形象，已创建头像的继续使用创建后的；消息弹窗换定版玻璃样式；性能修复（列表离屏渲染、减少重绘）；额度异常修复；外点关闭尺寸适配；小一号系统字号适配全机型；各平台版本统一 v0.10.16。下载后通过自签工具覆盖安装。"
+            notes="移除设置头像入口，默认使用 Muse 虚拟形象，已创建头像的继续使用创建后的；消息弹窗换定版玻璃样式；性能修复（列表离屏渲染、减少重绘）；额度异常修复；保活额度修复；外点关闭尺寸适配；小一号系统字号适配全机型；各平台版本统一 v0.10.16。下载后通过自签工具覆盖安装。"
           fi
 
           jq -n \
@@ -593,7 +593,7 @@ jobs:
             }' > "$pub_dir/latest.json"
 
           echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
-          printf '%s\n' "<p align=center><img src=$base_url/yunlan-muse-icon.png width=128 alt=云澜Muse图标></p>" "" "<h1 align=center>云澜 Muse $tag</h1>" "" "<p align=center>多平台 AI 账号管理 · 额度监控 · 一键切换 · 本地优先</p>" "" "## ✨ 本版更新" "" "- 移除设置头像入口，默认使用 Muse 虚拟形象，已创建头像的继续使用创建后的。" "- 消息弹窗换定版玻璃样式。" "- 性能修复（列表离屏渲染、减少重绘）；额度异常修复；外点关闭尺寸适配；小一号系统字号适配全机型。" "- 各平台版本统一 v0.10.16，下载后通过自签工具覆盖安装。" "" "" "## 📥 下载" "" "国内镜像（iOS IPA）：https://lehe.loc.cc/downloads/yunlan-muse/v0.10.16/Yunlan-Muse-v0.10.16.ipa" "" "国内镜像更新清单：https://download.lehe.loc.cc/yunlan-muse/latest.json" "" "官网：https://lehe.loc.cc/projects/yunlan-muse.html" "" "| 平台 | 文件 | 说明 |" "| --- | --- | --- |" "| 🍎 macOS（Apple Silicon + Intel） | account-manager-macos-universal.dmg | Universal 通用包 |" "| 🪟 Windows x64 | account-manager-windows-x64-setup.exe | NSIS 安装包 |" "| 🤖 Android | account-manager-android-universal-debug.apk | 调试版 APK，可直接安装 |" "| 📱 iOS | account-manager-ios-unsigned.ipa | 未签名 IPA，需自签后安装 |" "| 🧩 浏览器扩展 | account-manager-browser-extension.zip | 浏览器扩展包 |" "| 🎨 图标 | yunlan-muse-icon.png | 云澜 Muse 应用图标 |" "| 🔄 更新清单 | latest.json | 桌面端自动更新 |" "" "## 🛠️ 安装说明" "" "- macOS：未签名，首次打开请右键选择「打开」；如提示已损坏，请在终端执行 xattr -cr 后接应用路径再打开。" "- Windows：SmartScreen 提示时选择「更多信息 → 仍要运行」。" "- Android：允许浏览器或文件管理器「安装未知应用」后安装 APK；升级可直接覆盖安装。" "- iOS：IPA 未签名，请使用 AltStore、Sideloadly 等工具自签安装。" "" "" > "$pub_dir/release-notes.txt"        
+          printf '%s\n' "<p align=center><img src=$base_url/yunlan-muse-icon.png width=128 alt=云澜Muse图标></p>" "" "<h1 align=center>云澜 Muse $tag</h1>" "" "<p align=center>多平台 AI 账号管理 · 额度监控 · 一键切换 · 本地优先</p>" "" "## ✨ 本版更新" "" "- 移除设置头像入口，默认使用 Muse 虚拟形象，已创建头像的继续使用创建后的。" "- 消息弹窗换定版玻璃样式。" "- 性能修复（列表离屏渲染、减少重绘）；额度异常修复；保活额度修复；外点关闭尺寸适配；小一号系统字号适配全机型。" "- 各平台版本统一 v0.10.16，下载后通过自签工具覆盖安装。" "" "" "## 📥 下载" "" "国内镜像（iOS IPA）：https://lehe.loc.cc/downloads/yunlan-muse/v0.10.16/Yunlan-Muse-v0.10.16.ipa" "" "国内镜像更新清单：https://download.lehe.loc.cc/yunlan-muse/latest.json" "" "官网：https://lehe.loc.cc/projects/yunlan-muse.html" "" "| 平台 | 文件 | 说明 |" "| --- | --- | --- |" "| 🍎 macOS（Apple Silicon + Intel） | account-manager-macos-universal.dmg | Universal 通用包 |" "| 🪟 Windows x64 | account-manager-windows-x64-setup.exe | NSIS 安装包 |" "| 🤖 Android | account-manager-android-universal-debug.apk | 调试版 APK，可直接安装 |" "| 📱 iOS | account-manager-ios-unsigned.ipa | 未签名 IPA，需自签后安装 |" "| 🧩 浏览器扩展 | account-manager-browser-extension.zip | 浏览器扩展包 |" "| 🎨 图标 | yunlan-muse-icon.png | 云澜 Muse 应用图标 |" "| 🔄 更新清单 | latest.json | 桌面端自动更新 |" "" "## 🛠️ 安装说明" "" "- macOS：未签名，首次打开请右键选择「打开」；如提示已损坏，请在终端执行 xattr -cr 后接应用路径再打开。" "- Windows：SmartScreen 提示时选择「更多信息 → 仍要运行」。" "- Android：允许浏览器或文件管理器「安装未知应用」后安装 APK；升级可直接覆盖安装。" "- iOS：IPA 未签名，请使用 AltStore、Sideloadly 等工具自签安装。" "" "" > "$pub_dir/release-notes.txt"        
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
