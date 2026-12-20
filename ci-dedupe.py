@@ -1,10 +1,12 @@
 import pathlib
 p = pathlib.Path('src/main.ts')
-t = p.read_text(encoding='utf-8')
+lines = p.read_text(encoding='utf-8').splitlines(True)
 name = 'quotaWindowGroupKey'
-parts = t.split('function ' + name + '(')
-print('occurrences', len(parts) - 1)
-if len(parts) > 2:
-    t = parts[0] + 'function ' + name + '(' + parts[1] + 'function ' + name + 'Dup(' + ('function ' + name + '(').join(parts[2:])
-    p.write_text(t, encoding='utf-8')
+hits = [(i, l.rstrip()) for i, l in enumerate(lines) if name in l]
+print('hits', hits[:20])
+decl = [i for i, l in enumerate(lines) if name in l and 'function' in l]
+print('decl', decl)
+for i in decl[1:]:
+    lines[i] = lines[i].replace(name, name + 'Dup', 1)
+p.write_text(''.join(lines), encoding='utf-8')
 print('done')
