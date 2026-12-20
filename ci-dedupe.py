@@ -30,7 +30,7 @@ if 'const updateOverlay' not in main_s:
                 cur.append(rl[1:])
         if any('updateOverlay' in x for x in cur):
             block = cur
-    anchor = 'document.querySelector("#update-recheck-btn")'
+    block = block[next((i for i, x in enumerate(block) if 'const updateOverlay' in x), 0):]; block = block[:next((j + 1 for j in range(1, len(block)) if block[j].rstrip() == '  }'), len(block))]; anchor = 'document.querySelector("#update-recheck-btn")'
     if block and anchor in main_s:
         idx = main_s.index(anchor)
         line_start = main_s.rfind('\n', 0, idx) + 1
