@@ -9,6 +9,6 @@ for i, l in enumerate(lines):
         seen[m.group(1)] += 1
         if seen[m.group(1)] > 1:
             print('dup', m.group(1), i + 1)
-            lines[i] = l.replace(m.group(1), m.group(1) + 'Dup' + str(seen[m.group(1)]), 1)
+            lines[i] = 'export ' + l.replace(m.group(1), m.group(1) + 'Dup' + str(seen[m.group(1)]), 1) if not l.startswith('export ') else l.replace(m.group(1), m.group(1) + 'Dup' + str(seen[m.group(1)]), 1)
 p.write_text(''.join(lines), encoding='utf-8')
 print('done')
