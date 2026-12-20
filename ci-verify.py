@@ -47,7 +47,7 @@ markers = [
     ('头像-文案', 'src/main.ts', '点击头像更换'),
     ('头像大图-批量修复', 'src/styles.css', 'v0.10.17 批量修复: 头像大图盖屏/滑动溢出/底栏遮内容/弹窗图标'),
     ('背景-浅色', 'src/styles.css', '#eef2fb'),
-    ('背景-深色', 'src/styles.css', '#111a2e'),
+    ('背景-深色', 'src/styles.css', 'rgba(20,32,28,.72)'),
     ('底栏-css', 'src/styles.css', '.wx-mobile .mobile-bottom-nav{position:relative'),
     ('底栏-安全区', 'src/styles.css', 'env(safe-area-inset-bottom,0px) + 10px'),
     ('版本号-package', 'package.json', '0.10.17'),
