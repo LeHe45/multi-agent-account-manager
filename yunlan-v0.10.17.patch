@@ -1,0 +1,2559 @@
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index c034708..e5d5757 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -522,12 +522,11 @@ jobs:
+ 
+           base_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}"
+           pub_date=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+-          prev_tag=$(git tag --sort=-creatordate | grep -vxF "$tag" | head -n 1 || true)
+-          if [ -n "$prev_tag" ]; then
+-            notes=$(git log "${prev_tag}..HEAD" --pretty=format:"- %s" 2>/dev/null || true)
+-          fi
+-          if [ -z "${notes:-}" ]; then
+-            notes=$(git log -n 10 --pretty=format:"- %s" 2>/dev/null || echo "Release ${tag}")
++          notes_file="docs/release-notes/${tag}.md"
++          if [ -s "$notes_file" ]; then
++            notes=$(cat "$notes_file")
++          else
++            notes="本次更新修复已知问题，提升稳定性。下载后通过自签工具覆盖安装。"
+           fi
+ 
+           jq -n \
+diff --git a/docs/release-notes/v0.10.13.md b/docs/release-notes/v0.10.13.md
+new file mode 100644
+index 0000000..897759a
+--- /dev/null
++++ b/docs/release-notes/v0.10.13.md
+@@ -0,0 +1,9 @@
++云澜 Muse v0.10.13 更新说明
++
++- 新增：群聊可以移除群成员。
++- 修复：额度看板打开后跳进聊天、加载不出来。
++- 修复：点击其他位置反复重载回初始界面。
++- 修复：单聊不能实时加载聊天内容。
++- 修复：深色模式文字看不清、常规设置选中项白底白字。
++- 修复：聊天多文件上传失败、不能上传。
++- 下载后通过自签工具覆盖安装。
+diff --git a/docs/release-notes/v0.10.14.md b/docs/release-notes/v0.10.14.md
+new file mode 100644
+index 0000000..2dad3f3
+--- /dev/null
++++ b/docs/release-notes/v0.10.14.md
+@@ -0,0 +1,6 @@
++云澜 Muse v0.10.14 更新说明
++
++- 下载改到国内地址，下载更快。
++- 更新说明改成中文，简单易懂。
++- 检查更新实时同步对应版本号。
++- 下载后通过自签工具覆盖安装。
+diff --git a/docs/release-notes/v0.10.15.md b/docs/release-notes/v0.10.15.md
+new file mode 100644
+index 0000000..059f0b4
+--- /dev/null
++++ b/docs/release-notes/v0.10.15.md
+@@ -0,0 +1,2 @@
++修复编辑群页面滑动重影、显示乱飘问题；滑动增加反馈，界面稳定不乱飘（左边缘右滑返回带箭头与进度指示，按钮与列表行有按压反馈）；同步服务可连自建服务器；按 iPhone 14 Pro Max 尺寸与安全区适配，键盘弹出不溢出、不错位。各平台版本统一 v0.10.15，下载后通过自签工具覆盖安装。
++新增「我」页面「状态刷新保活」：开启后每 5 分钟自动刷新每个账号的登录状态与额度并保活，逐账号实时显示额度、登录状态与刷新时间，单个账号失败不影响其他账号且静默重试不弹窗，也可点「立即刷新」手动刷新，关闭即停。
+diff --git a/package-lock.json b/package-lock.json
+index ec03540..a2e31b1 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "yunlan-muse",
+-  "version": "0.10.5",
++  "version": "0.10.15",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "yunlan-muse",
+-      "version": "0.10.5",
++      "version": "0.10.15",
+       "dependencies": {
+         "@tauri-apps/api": "2.12.5",
+         "pdfjs-dist": "^6.5.438"
+diff --git a/package.json b/package.json
+index e95eb74..7e7da0e 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "yunlan-muse",
+   "private": true,
+-  "version": "0.10.5",
++  "version": "0.10.17",
+   "homepage": "https://lehe.loc.cc",
+   "type": "module",
+   "scripts": {
+diff --git a/src-tauri/Cargo.lock b/src-tauri/Cargo.lock
+index da6472b..d0ed2f4 100644
+--- a/src-tauri/Cargo.lock
++++ b/src-tauri/Cargo.lock
+@@ -3141,7 +3141,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "yunlan-muse"
+-version = "0.10.5"
++version = "0.10.15"
+ dependencies = [
+  "aes-gcm",
+  "arboard",
+diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
+index f242c1e..b4585af 100644
+--- a/src-tauri/Cargo.toml
++++ b/src-tauri/Cargo.toml
+@@ -1,6 +1,6 @@
+ [package]
+ name = "yunlan-muse"
+-version = "0.10.5"
++version = "0.10.17"
+ edition = "2021"
+ rust-version = "1.85"
+ homepage = "https://lehe.loc.cc"
+diff --git a/src-tauri/src/protocol_muse.rs b/src-tauri/src/protocol_muse.rs
+index 05b655a..6b3a4eb 100644
+--- a/src-tauri/src/protocol_muse.rs
++++ b/src-tauri/src/protocol_muse.rs
+@@ -2258,6 +2258,7 @@ async fn upload_muse_attachments(
+   attachments: &[DirectUploadAttachment],
+ ) -> Result<Vec<Value>, String> {
+   let mut items = Vec::with_capacity(attachments.len());
++  let mut failures: Vec<String> = Vec::new();
+   let mut inline_image_bytes: usize = 0;
+   for (idx, att) in attachments.iter().enumerate() {
+     let mime = if att.mime_type.trim().is_empty() {
+@@ -2271,7 +2272,10 @@ async fn upload_muse_attachments(
+       if let Some(local_p) = att.local_path.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+         #[cfg(desktop)]
+         {
+-          upload_muse_local_file(conn, &rel_path, &att.name, local_p).await?;
++          if let Err(e) = upload_muse_local_file(conn, &rel_path, &att.name, local_p).await {
++            failures.push(format!("「{}」{e}", att.name));
++            continue;
++          }
+           items.push(serde_json::json!({
+             "type": "file_ref",
+             "mime_type": mime,
+@@ -2283,14 +2287,19 @@ async fn upload_muse_attachments(
+         #[cfg(not(desktop))]
+         {
+           let _ = local_p;
+-          return Err(format!("移动端无法直接读取本地路径附件「{}」", att.name));
++          failures.push(format!("移动端无法直接读取本地路径附件「{}」", att.name));
++          continue;
+         }
+       }
+     }
+ 
+-    let raw_bytes = base64::engine::general_purpose::STANDARD
+-      .decode(att.data_base64.trim())
+-      .map_err(|e| format!("解码附件「{}」失败: {e}", att.name))?;
++    let raw_bytes = match base64::engine::general_purpose::STANDARD.decode(att.data_base64.trim()) {
++      Ok(b) => b,
++      Err(e) => {
++        failures.push(format!("解码附件「{}」失败: {e}", att.name));
++        continue;
++      }
++    };
+     if mime.starts_with("image/")
+       && !raw_bytes.is_empty()
+       && raw_bytes.len() <= MUSE_INLINE_SINGLE_IMAGE_MAX
+@@ -2306,7 +2315,10 @@ async fn upload_muse_attachments(
+       continue;
+     }
+ 
+-    upload_muse_chunked_bytes(conn, &rel_path, &att.name, &raw_bytes).await?;
++    if let Err(e) = upload_muse_chunked_bytes(conn, &rel_path, &att.name, &raw_bytes).await {
++      failures.push(format!("「{}」{e}", att.name));
++      continue;
++    }
+ 
+     items.push(serde_json::json!({
+       "type": "file_ref",
+@@ -2315,6 +2327,12 @@ async fn upload_muse_attachments(
+       "filename": att.name,
+     }));
+   }
++  if items.is_empty() && !failures.is_empty() {
++    return Err(format!("附件上传失败：{}", failures.join("；")));
++  }
++  if !failures.is_empty() {
++    eprintln!("[yunlan] 部分附件上传失败，其余已发送：{}", failures.join("；"));
++  }
+   Ok(items)
+ }
+ 
+diff --git a/src-tauri/src/session_manager/webview_lifecycle.rs b/src-tauri/src/session_manager/webview_lifecycle.rs
+index e9b4fa5..e834e03 100644
+--- a/src-tauri/src/session_manager/webview_lifecycle.rs
++++ b/src-tauri/src/session_manager/webview_lifecycle.rs
+@@ -514,13 +514,14 @@ impl SessionManager {
+           .filter(|a| a.provider_id.is_cue() && a.auth_state == AuthState::Authenticated)
+           .map(|a| a.uuid.clone())
+           .collect();
++        // 不限轻量模式：移动端 cookie 按 profile 导出，网页模式账号同样能走
++        // 协议刷新额度。只刷 lightweight_chat 会让部分账号保活额度永不显现。
+         let lws = locked
+           .store
+           .accounts
+           .iter()
+           .filter(|a| {
+             a.auth_state == AuthState::Authenticated
+-              && a.lightweight_chat
+               && (a.provider_id.is_hark()
+                 || a.provider_id.is_muse()
+                 || a.provider_id.is_xiaodou()
+@@ -5086,6 +5087,7 @@ impl SessionManager {
+       }
+     }
+ 
++    let mut quota_pct_applied = false;
+     if let Some(qt) = quota_text_opt {
+       let cleaned_qt = qt.trim();
+       if !cleaned_qt.is_empty() && cleaned_qt.len() <= 60 {
+@@ -5098,6 +5100,16 @@ impl SessionManager {
+         if should_overwrite {
+           target.quota_text = Some(cleaned_qt.to_string());
+           target.quota_percent = quota_pct_opt;
++          quota_pct_applied = true;
++          changed = true;
++        }
++      }
++    }
++    // quota_text 为空/超长/占位被拦时，百分比仍要回填，否则保活行无额度可显
++    if !quota_pct_applied {
++      if let Some(pct) = quota_pct_opt {
++        if target.quota_percent != Some(pct) {
++          target.quota_percent = Some(pct);
+           changed = true;
+         }
+       }
+diff --git a/src-tauri/src/updater.rs b/src-tauri/src/updater.rs
+index a963211..59ee300 100644
+--- a/src-tauri/src/updater.rs
++++ b/src-tauri/src/updater.rs
+@@ -6,6 +6,8 @@ use tauri::AppHandle;
+ use tauri::Emitter;
+ use url::Url;
+ 
++const DOMESTIC_MANIFEST_URL: &str = "https://download.lehe.loc.cc/yunlan-muse/latest.json";
++const DOMESTIC_DOWNLOAD_HOST: &str = "download.lehe.loc.cc";
+ const LATEST_MANIFEST_URL: &str =
+   "https://github.com/LeHe45/multi-agent-account-manager/releases/latest/download/latest.json";
+ const GITHUB_LATEST_API_URL: &str =
+@@ -206,7 +208,10 @@ fn validate_download_url(raw: &str) -> Result<Url, String> {
+     return Err("仅允许通过 HTTPS 下载更新包".to_string());
+   }
+   let host = parsed.host_str().ok_or_else(|| "更新地址缺少主机名".to_string())?;
+-  if !is_allowed_github_host(host) && !is_allowed_server_host(host) {
++  if !host.eq_ignore_ascii_case(DOMESTIC_DOWNLOAD_HOST)
++    && !is_allowed_github_host(host)
++    && !is_allowed_server_host(host)
++  {
+     return Err(format!("不支持的更新源主机: {host}"));
+   }
+   Ok(parsed)
+@@ -331,7 +336,10 @@ async fn fetch_text_with_status(
+   {
+     let _ = app;
+     let client = build_http_client(user_agent, 25)?;
+-    let mut req = client.get(url);
++    let mut req = client
++      .get(url)
++      .header("Cache-Control", "no-cache")
++      .header("Pragma", "no-cache");
+     if let Some(acc) = accept {
+       req = req.header("Accept", acc);
+     }
+@@ -357,6 +365,16 @@ async fn fetch_text_with_status(
+   }
+ }
+ 
++fn domestic_download_url(version: &str, filename: Option<&str>, fallback: Option<&str>) -> Option<String> {
++  let name = filename.map(str::trim).filter(|v| !v.is_empty()).or_else(|| {
++    fallback.and_then(|u| u.rsplit('/').next()).filter(|v| !v.is_empty())
++  })?;
++  Some(format!(
++    "https://{DOMESTIC_DOWNLOAD_HOST}/yunlan-muse/v{}/{name}",
++    clean_version(version)
++  ))
++}
++
+ fn manifest_to_update_result(
+   _app: &AppHandle,
+   current_version: &str,
+@@ -375,7 +393,10 @@ fn manifest_to_update_result(
+     has_update,
+     release_notes: manifest.notes,
+     pub_date: manifest.pub_date,
+-    download_url: asset.map(|a| a.url.clone()),
++    download_url: asset.and_then(|a| {
++      domestic_download_url(&latest_version, a.filename.as_deref(), Some(&a.url))
++        .or_else(|| Some(a.url.clone()))
++    }),
+     sha256: asset.and_then(|a| extract_sha256_digest(a.sha256.as_deref())),
+     filename: asset.and_then(|a| a.filename.clone()),
+     size: asset.and_then(|a| a.size),
+@@ -385,11 +406,34 @@ fn manifest_to_update_result(
+   })
+ }
+ 
++fn cache_busted(url: &str) -> String {
++  let ts = std::time::SystemTime::now()
++    .duration_since(std::time::UNIX_EPOCH)
++    .map(|d| d.as_secs())
++    .unwrap_or(0);
++  format!("{url}?t={ts}")
++}
++
+ pub async fn check_for_updates(app: &AppHandle) -> Result<UpdateCheckResult, String> {
+   let current_version = app.package_info().version.to_string();
+   let platform_key = crate::platform::current_platform_name();
+   let user_agent = format!("multi-agent-account-manager/{current_version}");
+ 
++  if let Ok((200..=299, body)) = fetch_text_with_status(
++    app,
++    &cache_busted(DOMESTIC_MANIFEST_URL),
++    &user_agent,
++    Some("application/json"),
++  )
++  .await
++  {
++    if let Ok(manifest) = serde_json::from_str::<LatestManifest>(&body) {
++      if let Some(res) = manifest_to_update_result(app, &current_version, platform_key, manifest) {
++        return Ok(res);
++      }
++    }
++  }
++
+   if let Some(srv_url) = server_releases_url() {
+     if let Ok((200..=299, body)) =
+       fetch_text_with_status(app, &srv_url, &user_agent, Some("application/json")).await
+@@ -407,7 +451,7 @@ pub async fn check_for_updates(app: &AppHandle) -> Result<UpdateCheckResult, Str
+   }
+ 
+   if let Ok((200..=299, body)) =
+-    fetch_text_with_status(app, LATEST_MANIFEST_URL, &user_agent, Some("application/json")).await
++    fetch_text_with_status(app, &cache_busted(LATEST_MANIFEST_URL), &user_agent, Some("application/json")).await
+   {
+     if let Ok(manifest) = serde_json::from_str::<LatestManifest>(&body) {
+       if let Some(res) = manifest_to_update_result(app, &current_version, platform_key, manifest) {
+@@ -418,7 +462,7 @@ pub async fn check_for_updates(app: &AppHandle) -> Result<UpdateCheckResult, Str
+ 
+   let (status, body) = fetch_text_with_status(
+     app,
+-    GITHUB_LATEST_API_URL,
++    &cache_busted(GITHUB_LATEST_API_URL),
+     &user_agent,
+     Some("application/vnd.github+json"),
+   )
+@@ -459,7 +503,10 @@ pub async fn check_for_updates(app: &AppHandle) -> Result<UpdateCheckResult, Str
+     has_update,
+     release_notes: release.body.unwrap_or_default(),
+     pub_date: release.published_at,
+-    download_url: asset.map(|a| a.browser_download_url.clone()),
++    download_url: asset.and_then(|a| {
++      domestic_download_url(&latest_version, Some(&a.name), Some(&a.browser_download_url))
++        .or_else(|| Some(a.browser_download_url.clone()))
++    }),
+     sha256: asset.and_then(|a| extract_sha256_digest(a.digest.as_deref())),
+     filename: asset.map(|a| a.name.clone()),
+     size: asset.map(|a| a.size),
+diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
+index 818b601..449558c 100644
+--- a/src-tauri/tauri.conf.json
++++ b/src-tauri/tauri.conf.json
+@@ -1,7 +1,7 @@
+ {
+   "$schema": "https://schema.tauri.app/config/2",
+   "productName": "云澜 Muse",
+-  "version": "0.10.5",
++  "version": "0.10.17",
+   "identifier": "com.ldjx.accountmanager",
+   "build": {
+     "beforeDevCommand": "npm run dev",
+diff --git a/src/locales/en.ts b/src/locales/en.ts
+index 129ab4a..160889f 100644
+--- a/src/locales/en.ts
++++ b/src/locales/en.ts
+@@ -120,6 +120,9 @@ export const english = {
+   "点击打开会话": "Open conversation",
+   "编辑": "Edit",
+   "移除": "Remove",
++  "当前群成员（{0}）": "Current group members ({0})",
++  "确认移除？": "Confirm removal?",
++  "群聊至少保留 1 个成员": "A group must keep at least 1 member",
+   "点击接入 OpenAI API 或本地 CLI": "Connect an OpenAI API or local CLI",
+   "API / CLI 智能体": "API / CLI agents",
+   "管理 API / CLI": "Manage API / CLI",
+@@ -789,6 +792,9 @@ export const english = {
+   "粘贴 Cue Token / 回调 URL / Cookie": "Paste Cue Token / Callback URL / Cookie",
+   "粘贴 cue://...token=...、cue_session_id 或 Cookie JSON": "Paste a cue://...token=... link, cue_session_id, or Cookie JSON",
+   "额外 {0}": "Extra {0}",
++  "额外已用 {0}%": "Extra used {0}%",
++  "刷新中…": "Refreshing…",
++  "待刷新": "Pending refresh",
+   "日 {0}%": "Day {0}%",
+   "月 {0}%": "Mo {0}%",
+   "5h {0}%": "5h {0}%",
+diff --git a/src/main.ts b/src/main.ts
+index 940024b..f29a365 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -465,6 +465,7 @@ type ModalMode =
+       avatarDraft: string | null;
+       mutedDraft: boolean;
+       selectedMembers: AccountKey[];
++      confirmRemoveMemberKey?: string;
+       error?: string;
+       saving?: boolean;
+     }
+@@ -1188,7 +1189,7 @@ async function buildUploadAttachmentsWithPdfText(
+       const isPdf =
+         f.mimeType.toLowerCase().includes("pdf") || f.name.toLowerCase().endsWith(".pdf");
+       if (isPdf && !extractedText && b64) {
+-        const txt = await extractPdfTextFromBase64(b64);
++        const txt = await extractPdfTextFromBase64(b64).catch(() => "");
+         if (txt.trim()) {
+           extractedText = txt;
+           f.extractedText = txt;
+@@ -1458,6 +1459,230 @@ let dashboardProviderFilter = "all";
+ let dashboardStatusFilter: "all" | "alerts" | "available" = "all";
+ let dashboardRefreshingAll = false;
+ 
++// ---- 状态刷新保活（「我」页开关）：每 5 分钟复用额度看板的 trigger_quota_sync
++// 静默刷新全部账号登录状态与额度；单账号失败只影响该行，不弹窗，失败静默重试。
++const STATUS_KEEPALIVE_STORAGE_KEY = "maam_status_keepalive_v1";
++const STATUS_KEEPALIVE_INTERVAL_MS = 5 * 60 * 1000;
++const STATUS_KEEPALIVE_RETRY_MS = 60 * 1000;
++const STATUS_KEEPALIVE_MAX_RETRIES = 2;
++let statusKeepAliveEnabled = false;
++let statusKeepAliveLastRefreshMs = 0;
++let statusKeepAliveNextMs = 0;
++let statusKeepAliveRefreshing = false;
++let statusKeepAliveLastFailed = false;
++let statusKeepAliveRetryCount = 0;
++let statusKeepAliveTimer: number | null = null;
++let statusKeepAliveRetryTimer: number | null = null;
++// 逐账号上次刷新时间（key = providerId:uuid），随开关一起持久化。
++let statusKeepAliveMarks: Record<string, number> = {};
++
++function loadStatusKeepAlivePrefs(): void {
++  try {
++    const raw = localStorage.getItem(STATUS_KEEPALIVE_STORAGE_KEY);
++    if (!raw) return;
++    const parsed = JSON.parse(raw) as {
++      enabled?: unknown;
++      lastRefreshMs?: unknown;
++      marks?: unknown;
++    };
++    statusKeepAliveEnabled = parsed.enabled === true;
++    statusKeepAliveLastRefreshMs =
++      typeof parsed.lastRefreshMs === "number" && parsed.lastRefreshMs > 0
++        ? parsed.lastRefreshMs
++        : 0;
++    if (parsed.marks && typeof parsed.marks === "object" && !Array.isArray(parsed.marks)) {
++      const out: Record<string, number> = {};
++      for (const [k, v] of Object.entries(parsed.marks as Record<string, unknown>)) {
++        if (typeof v === "number" && v > 0) out[k] = v;
++      }
++      statusKeepAliveMarks = out;
++    }
++  } catch {
++    // 损坏的本地偏好直接忽略，按关闭处理
++  }
++}
++
++function saveStatusKeepAlivePrefs(): void {
++  try {
++    localStorage.setItem(
++      STATUS_KEEPALIVE_STORAGE_KEY,
++      JSON.stringify({
++        enabled: statusKeepAliveEnabled,
++        lastRefreshMs: statusKeepAliveLastRefreshMs,
++        marks: statusKeepAliveMarks,
++      })
++    );
++  } catch {
++    // 存储不可用时静默降级为仅本次会话生效
++  }
++}
++
++function formatStatusKeepAliveTime(ms: number): string {
++  if (!ms || ms <= 0) return t("尚未刷新");
++  const d = new Date(ms);
++  const pad = (n: number) => String(n).padStart(2, "0");
++  const hhmmss = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
++  const now = new Date();
++  const sameDay =
++    d.getFullYear() === now.getFullYear() &&
++    d.getMonth() === now.getMonth() &&
++    d.getDate() === now.getDate();
++  return sameDay ? hhmmss : `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${hhmmss}`;
++}
++
++function clearStatusKeepAliveTimers(): void {
++  if (statusKeepAliveTimer !== null) {
++    window.clearTimeout(statusKeepAliveTimer);
++    statusKeepAliveTimer = null;
++  }
++  if (statusKeepAliveRetryTimer !== null) {
++    window.clearTimeout(statusKeepAliveRetryTimer);
++    statusKeepAliveRetryTimer = null;
++  }
++  statusKeepAliveNextMs = 0;
++}
++
++function scheduleStatusKeepAlive(delayMs = STATUS_KEEPALIVE_INTERVAL_MS): void {
++  if (!statusKeepAliveEnabled) return;
++  if (statusKeepAliveTimer !== null) window.clearTimeout(statusKeepAliveTimer);
++  statusKeepAliveNextMs = Date.now() + delayMs;
++  statusKeepAliveTimer = window.setTimeout(() => {
++    statusKeepAliveTimer = null;
++    void runStatusKeepAliveRefresh();
++  }, delayMs);
++}
++
++// 仅当保活面板在屏上时才重渲染，避免定时刷新打断聊天输入；
++// 后端逐账号结果经 manager-state-changed 推送，列表随之实时更新。
++function refreshStatusKeepAliveDom(): void {
++  if (document.querySelector("#status-keepalive-panel")) {
++    rerenderPreservingScroll();
++  }
++}
++
++async function runStatusKeepAliveRefresh(): Promise<void> {
++  if (statusKeepAliveRefreshing) return;
++  statusKeepAliveRefreshing = true;
++  refreshStatusKeepAliveDom();
++  try {
++    // 与额度看板「刷新全部额度」完全相同的命令与超时；后端逐账号独立
++    // 刷新（spawn 分发），单个账号失败不影响其他账号的结果回填。
++    const nextSnap = await Promise.race([
++      invoke<ManagerSnapshot>("trigger_quota_sync"),
++      new Promise<never>((_, reject) =>
++        setTimeout(() => reject(new Error("quota-sync-timeout")), 45000)
++      ),
++    ]);
++    acceptSnapshot(nextSnap);
++    // trigger_quota_sync 后端是 spawn 逐账号异步刷新，返回的快照还是旧额度；
++    // 若立刻结束「刷新中」，保活行会停在旧值/「—」。轮询快照等额度回填：
++    // 全部已登录账号都有额度数据即停，或额度签名连续稳定后停（上限约 24 秒）。
++    const quotaSignature = (snap: ManagerSnapshot | null): string =>
++      (snap?.accounts ?? [])
++        .map(
++          (a) =>
++            `${a.providerId}:${a.uuid}:${a.authState}:${a.quotaText ?? ""}:${
++              a.quotaPercent ?? ""
++            }:${a.quotaDetail ? JSON.stringify(a.quotaDetail) : ""}`
++        )
++        .join("|");
++    const allHaveQuota = (snap: ManagerSnapshot | null): boolean => {
++      const list = (snap?.accounts ?? []).filter(
++        (a) => a.authState === "authenticated"
++      );
++      return (
++        list.length > 0 &&
++        list.every(
++          (a) =>
++            Boolean(a.quotaDetail) ||
++            Boolean(a.quotaText && a.quotaText.trim() !== "协议已连接") ||
++            typeof a.quotaPercent === "number"
++        )
++      );
++    };
++    let lastSig = quotaSignature(snapshot);
++    let stablePolls = 0;
++    for (let i = 0; i < 12 && !allHaveQuota(snapshot); i += 1) {
++      await new Promise((resolve) => setTimeout(resolve, 2000));
++      try {
++        const fresh = await invoke<ManagerSnapshot>("get_manager_state");
++        if (acceptSnapshot(fresh)) refreshStatusKeepAliveDom();
++      } catch {
++        break;
++      }
++      const sig = quotaSignature(snapshot);
++      stablePolls = sig === lastSig ? stablePolls + 1 : 0;
++      lastSig = sig;
++      // 至少等约 6 秒给慢账号，再以连续 3 次无变化判定本轮回填结束
++      if (i >= 2 && stablePolls >= 3) break;
++    }
++    const now = Date.now();
++    statusKeepAliveLastRefreshMs = now;
++    statusKeepAliveLastFailed = false;
++    statusKeepAliveRetryCount = 0;
++    const accounts = snapshot?.accounts ?? nextSnap.accounts ?? [];
++    const validKeys = new Set<string>();
++    for (const acc of accounts) {
++      const key = `${acc.providerId}:${acc.uuid}`;
++      validKeys.add(key);
++      statusKeepAliveMarks[key] = now;
++    }
++    // 清掉已移除账号的旧记录，避免 localStorage 无限膨胀
++    for (const key of Object.keys(statusKeepAliveMarks)) {
++      if (!validKeys.has(key)) delete statusKeepAliveMarks[key];
++    }
++    saveStatusKeepAlivePrefs();
++  } catch {
++    // 静默失败：不弹窗、不打断；开启状态下 1 分钟后自动重试（有限次），
++    // 之后等下一个 5 分钟周期，列表保留上次成功的时间与状态。
++    statusKeepAliveLastFailed = true;
++    if (
++      statusKeepAliveEnabled &&
++      statusKeepAliveRetryCount < STATUS_KEEPALIVE_MAX_RETRIES &&
++      statusKeepAliveRetryTimer === null
++    ) {
++      statusKeepAliveRetryCount += 1;
++      statusKeepAliveRetryTimer = window.setTimeout(() => {
++        statusKeepAliveRetryTimer = null;
++        if (statusKeepAliveEnabled) void runStatusKeepAliveRefresh();
++      }, STATUS_KEEPALIVE_RETRY_MS);
++    }
++  } finally {
++    statusKeepAliveRefreshing = false;
++    if (statusKeepAliveEnabled) scheduleStatusKeepAlive();
++    refreshStatusKeepAliveDom();
++  }
++}
++
++function setStatusKeepAliveEnabled(enabled: boolean): void {
++  statusKeepAliveEnabled = enabled;
++  statusKeepAliveRetryCount = 0;
++  saveStatusKeepAlivePrefs();
++  if (enabled) {
++    // 开启即先刷一轮，之后每 5 分钟一轮（run 结束时自动排下一轮）
++    void runStatusKeepAliveRefresh();
++  } else {
++    clearStatusKeepAliveTimers();
++    refreshStatusKeepAliveDom();
++  }
++}
++
++loadStatusKeepAlivePrefs();
++let lastQuotaAutoRefreshMs = 0;
++function maybeAutoRefreshQuota(): void {
++  if (document.hidden || modal.kind !== "none") return;
++  if (Date.now() - lastQuotaAutoRefreshMs < 30 * 1000) return;
++  lastQuotaAutoRefreshMs = Date.now();
++  void runStatusKeepAliveRefresh();
++}
++window.setInterval(maybeAutoRefreshQuota, 90 * 1000);
++document.addEventListener("visibilitychange", () => { if (!document.hidden) maybeAutoRefreshQuota(); });
++window.addEventListener("focus", maybeAutoRefreshQuota);
++if (statusKeepAliveEnabled) {
++  // 冷启动恢复：稍等首屏快照就绪再刷第一轮，随后进入 5 分钟周期
++  scheduleStatusKeepAlive(10 * 1000);
++}
++
+ const UNREAD_STORAGE_KEY = "maam_unread_counts_v2";
+ let unreadCountsMap: Record<string, number> = loadUnreadCountsMap();
+ 
+@@ -2486,7 +2711,7 @@ let modalReturnStack: ModalMode[] = [];
+ let optimisticSwitching: AccountKey | null = null;
+ let busy = false;
+ let viewMode: "provider" | "groups" = "provider";
+-let mobileGroupListOpen = false;
++let mobileGroupListOpen = true;
+ type MobileTab = "messages" | "contacts" | "me";
+ let mobileTab: MobileTab = "messages";
+ let mobileQuickMenuOpen = false;
+@@ -3653,7 +3878,7 @@ function renderDesktopNoticeToast(state: ManagerSnapshot): string {
+   const isErr = /失败|错误|异常|拒绝|无法|失效|超时|failed|error|denied|invalid|expired|timeout|forbidden/i.test(rawText);
+   return `
+     <div id="wx-top-toast" class="wx-top-toast ${isErr ? "is-error" : "is-info"}" role="status" aria-live="polite">
+-      <span class="wx-top-toast-dot" aria-hidden="true"></span>
++      <img class="wx-top-toast-icon" src="/logos/yunlan-muse.png?v=latest" alt="" aria-hidden="true" />
+       <span class="wx-top-toast-text" title="${escapeHtml(text)}">${escapeHtml(text)}</span>
+       <button id="dismiss-notice-btn" class="wx-top-toast-close" type="button" title="${tHtml("关闭提示")}" aria-label="${tHtml("关闭提示")}">×</button>
+     </div>
+@@ -4505,7 +4730,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
+           if (!loggedIn) {
+             return `<button id="open-account-btn" class="glass-account-pill" title="${tHtml("登录或注册云澜 Muse账号")}" type="button"><span class="glass-account-icon">${ICON_ME}</span><span>${tHtml("登录")}</span></button>`;
+           }
+-          return `<button id="open-account-btn" class="glass-account-pill is-logged-in" title="${tHtml("管理云澜 Muse账号：{0}", acctName)}" type="button"><span class="glass-account-avatar" data-self-profile="1" title="${tHtml("点击更换我的头像")}">${state.settings?.selfAvatarDataUrl ? `<img src="${escapeHtml(state.settings.selfAvatarDataUrl)}" alt="" />` : `<img src="/logos/yunlan-muse.png?v=latest" alt="" />`}</span><span class="glass-account-name">${escapeHtml(acctName)}</span>${isPro ? `<span class="account-pro-badge">PRO</span>` : ""}</button>`;
++          return `<button id="open-account-btn" class="glass-account-pill is-logged-in" title="${tHtml("管理云澜 Muse账号：{0}", acctName)}" type="button"><span class="glass-account-avatar">${state.settings?.selfAvatarDataUrl ? `<img src="${escapeHtml(state.settings.selfAvatarDataUrl)}" alt="" />` : `<img src="/logos/yunlan-muse.png?v=latest" alt="" />`}</span><span class="glass-account-name">${escapeHtml(acctName)}</span>${isPro ? `<span class="account-pro-badge">PRO</span>` : ""}</button>`;
+         })()}
+         <button id="sync-btn" class="glass-icon-pill ${syncInd?.dotClass === "online" ? "active" : ""}" title="${escapeHtml(syncInd ? syncInd.tooltip : t("多端加密同步"))}" type="button">${ICON_SYNC}</button>
+         ${updateState.result?.hasUpdate ? `<button id="check-update-btn" class="lg-topbar-chip active" title="${tHtml("发现新版本")}" type="button">${tHtml("更新")}</button>` : ""}
+@@ -4822,7 +5047,7 @@ function renderDesktopChatsTab(state: ManagerSnapshot, query: string): string {
+           <div class="wx-chat-avatar ${isAlertSub ? "warn" : ""}">
+             ${(() => {
+               const av = resolveAccountAvatarUrl(acc);
+-              return av ? `<img src="${escapeHtml(av)}" alt="" class="wx-avatar-img" data-avatar-fallback="${escapeHtml(computeAvatarText(acc))}" />` : `<span>${escapeHtml(computeAvatarText(acc))}</span>`;
++              return av ? `<img src="${escapeHtml(av)}" alt="" class="wx-avatar-img" draggable="false" data-avatar-fallback="${escapeHtml(computeAvatarText(acc))}" />` : `<span>${escapeHtml(computeAvatarText(acc))}</span>`;
+             })()}
+             <span class="wx-micro-badge">${renderProviderLogo(prov, "wx-micro-logo")}</span>
+             ${unread > 0 ? renderUnreadBadgeHtml(unread) : renderPresencePip(presence)}
+@@ -5058,7 +5283,7 @@ function renderDesktopContactsTab(
+                                 <div class="wx-contact-avatar ${isAlertSub ? "warn" : ""}">
+                                   ${(() => {
+                                     const av = resolveAccountAvatarUrl(acc);
+-                                    return av ? `<img src="${escapeHtml(av)}" alt="" class="wx-avatar-img" data-avatar-fallback="${escapeHtml(computeAvatarText(acc))}" />` : `<span>${escapeHtml(computeAvatarText(acc))}</span>`;
++                                    return av ? `<img src="${escapeHtml(av)}" alt="" class="wx-avatar-img" draggable="false" data-avatar-fallback="${escapeHtml(computeAvatarText(acc))}" />` : `<span>${escapeHtml(computeAvatarText(acc))}</span>`;
+                                   })()}
+                                   ${renderPresencePip(presence)}
+                                 </div>
+@@ -5581,7 +5806,7 @@ function renderDesktopDetailDrawer(
+                     <span class="wx-drawer-grid-avatar">
+                       ${(() => {
+                         const av = resolveAccountAvatarUrl(accRec);
+-                        return av ? `<img src="${escapeHtml(av)}" alt="" class="wx-avatar-img" data-avatar-fallback="${escapeHtml(ch.toUpperCase())}" />` : `<span>${escapeHtml(ch.toUpperCase())}</span>`;
++                        return av ? `<img src="${escapeHtml(av)}" alt="" class="wx-avatar-img" draggable="false" data-avatar-fallback="${escapeHtml(ch.toUpperCase())}" />` : `<span>${escapeHtml(ch.toUpperCase())}</span>`;
+                       })()}
+                       ${mPresence ? renderPresencePip(mPresence) : ""}
+                     </span>
+@@ -5912,10 +6137,11 @@ function isMobilePlatform(platform: ManagerSnapshot["platform"] | undefined): bo
+ 
+ function syncViewModeFromSnapshot(state: ManagerSnapshot | null): void {
+   if (!state) return;
+-  if (state.activeGroupId) {
+-    viewMode = "groups";
+-  } else if (state.activeAccount || state.switchingAccount) {
++  // v0.10.7: 单聊优先, 避免残留 activeGroupId 把单聊视图切回群聊/初始界面
++  if (state.activeAccount || state.switchingAccount) {
+     viewMode = "provider";
++  } else if (state.activeGroupId) {
++    viewMode = "groups";
+   }
+ }
+ 
+@@ -5997,8 +6223,8 @@ function renderUserAvatarHtml(): string {
+   const selfAvatar = snapshot?.settings?.selfAvatarDataUrl;
+   const inner = selfAvatar
+     ? `<img src="${escapeHtml(selfAvatar)}" alt="" draggable="false" />`
+-    : ICON_ME;
+-  return `<button class="chat-user-avatar is-clickable" type="button" data-self-profile="1" title="${tHtml("点击更换我的头像")}" aria-label="${tHtml("点击更换我的头像")}">${inner}</button>`;
++    : `<img src="/logos/yunlan-muse.png?v=latest" alt="" draggable="false" />`;
++  return `<span class="chat-user-avatar" aria-hidden="true">${inner}</span>`;
+ }
+ 
+ async function openSelfProfile(): Promise<void> {
+@@ -6677,7 +6903,8 @@ function resolveAccountAvatarUrl(
+     }
+     return acc.avatarUrl;
+   }
+-  if (acc?.providerId === "dot") return "/logos/dot.png";
++  if (acc?.providerId === "muse") return "/logos/yunlan-muse.png?v=latest";
++  if (acc?.providerId && PROVIDER_LOGOS[acc.providerId]) return PROVIDER_LOGOS[acc.providerId].src;
+   return undefined;
+ }
+ 
+@@ -6767,6 +6994,10 @@ function resolveQuotaState(acc: AccountRecord): {
+   label: string;
+   extraDepleted: boolean;
+ } {
++  const quotaErr = /异常|失败|错误|无法|失效|超时|拒绝|error|failed|invalid|expired|timeout|forbidden|denied/i;
++  if (quotaErr.test(acc.quotaText || "") || quotaErr.test(acc.quotaDetail?.planValue || "") || quotaErr.test(acc.quotaDetail?.planSubtext || "")) {
++    return { status: "critical", label: t("异常"), extraDepleted: false };
++  }
+   if (acc.quotaDetail) {
+     const d = acc.quotaDetail;
+     const planUsed = d.planUsedPercent;
+@@ -7416,7 +7647,7 @@ async function maybeAutoCheckForUpdates(): Promise<void> {
+     }
+     return;
+   }
+-  const interval = updateState.result?.hasUpdate ? 2 * 60 * 60 * 1000 : 30 * 60 * 1000;
++  const interval = 5 * 60 * 1000; // 实时同步: 每5分钟自动检查
+   if (now - updateState.lastCheckedAt >= interval) {
+     await runCheckForUpdates(true);
+   }
+@@ -7531,6 +7762,232 @@ async function closeCurrentModal(): Promise<void> {
+   await setModal({ kind: "none" });
+ }
+ 
++// v0.10.15 移动端左边缘右滑返回: 界面本体保持稳定, 不整页/整弹窗平移;
++// 拖动中只在左边缘安全区内显示箭头 + 进度指示, 松手超过阈值返回上一层,
++// 不足则指示器回弹消失。纵向滑动不触发, 不影响列表滚动/输入框/拖拽排序。
++type EdgeBackAction = "modal" | "group" | "menu";
++const EDGE_BACK_START_PX = 28;
++const EDGE_BACK_TRIGGER_PX = 90;
++let edgeBackGesture: {
++  touchId: number;
++  startX: number;
++  startY: number;
++  dx: number;
++  locked: boolean;
++  action: EdgeBackAction;
++} | null = null;
++let edgeBackIndicator: HTMLElement | null = null;
++let edgeBackIndicatorTimer: number | null = null;
++let suppressClickAfterEdgeBackUntilMs = 0;
++
++function edgeBackActionNow(): EdgeBackAction | null {
++  if (!snapshot || !isMobilePlatform(snapshot.platform)) return null;
++  if (modal.kind !== "none") {
++    return isModalCloseBlocked(modal) ? null : "modal";
++  }
++  const showGroupStage =
++    viewMode === "groups" &&
++    !mobileGroupListOpen &&
++    Boolean(
++      snapshot.activeGroupId &&
++        snapshot.groupChats.some((g) => g.id === snapshot!.activeGroupId)
++    );
++  if (showGroupStage) return "group";
++  if (mobileQuickMenuOpen) return "menu";
++  return null;
++}
++
++function ensureEdgeBackIndicator(): HTMLElement {
++  if (edgeBackIndicator && edgeBackIndicator.isConnected) return edgeBackIndicator;
++  const el = document.createElement("div");
++  el.className = "edge-back-indicator";
++  el.setAttribute("aria-hidden", "true");
++  el.innerHTML =
++    '<span class="edge-back-arrow">←</span>' +
++    '<span class="edge-back-track"><span class="edge-back-fill"></span></span>' +
++    '<span class="edge-back-label"></span>';
++  document.body.appendChild(el);
++  edgeBackIndicator = el;
++  return el;
++}
++
++function edgeBackIndicatorY(clientY: number): number {
++  // 指示器中心夹在可视区内: 顶部避开灵动岛/状态栏, 底部避开 Home 条与键盘。
++  const vv = window.visualViewport;
++  const viewTop = vv ? vv.offsetTop : 0;
++  const viewBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
++  const minY = viewTop + 76;
++  const maxY = Math.max(minY, viewBottom - 76);
++  return Math.min(maxY, Math.max(minY, clientY));
++}
++
++function showEdgeBackIndicator(dx: number, clientY: number): void {
++  if (edgeBackIndicatorTimer !== null) {
++    window.clearTimeout(edgeBackIndicatorTimer);
++    edgeBackIndicatorTimer = null;
++  }
++  const el = ensureEdgeBackIndicator();
++  const progress = Math.min(1, Math.max(0, dx / EDGE_BACK_TRIGGER_PX));
++  const ready = dx > EDGE_BACK_TRIGGER_PX;
++  el.classList.toggle("is-ready", ready);
++  el.classList.remove("is-rebound", "is-done");
++  const label = el.querySelector<HTMLElement>(".edge-back-label");
++  if (label) label.textContent = ready ? t("松手返回") : "";
++  const fill = el.querySelector<HTMLElement>(".edge-back-fill");
++  if (fill) fill.style.width = `${Math.round(progress * 100)}%`;
++  const followX = Math.min(30, Math.max(0, dx * 0.3));
++  el.style.transition = "none";
++  el.style.opacity = String(Math.min(1, 0.35 + dx / 60));
++  el.style.transform = `translate3d(${followX.toFixed(1)}px, ${(
++    edgeBackIndicatorY(clientY) - 22
++  ).toFixed(1)}px, 0) scale(${(0.92 + progress * 0.08).toFixed(3)})`;
++}
++
++function hideEdgeBackIndicator(mode: "rebound" | "done" | "instant"): void {
++  const el = edgeBackIndicator;
++  if (!el) return;
++  if (mode === "instant") {
++    el.remove();
++    if (edgeBackIndicator === el) edgeBackIndicator = null;
++    return;
++  }
++  // 回弹/完成提示: 指示器自身带 transition 收回边缘并淡出, 界面本体不动。
++  el.classList.add(mode === "rebound" ? "is-rebound" : "is-done");
++  el.style.transition = "transform 0.22s ease-out, opacity 0.22s ease-out";
++  el.style.opacity = "0";
++  const current = el.style.transform;
++  const yMatch = /translate3d\([^,]+,\s*([-\d.]+)px/.exec(current);
++  const y = yMatch ? yMatch[1] : "0";
++  el.style.transform =
++    mode === "rebound"
++      ? `translate3d(-12px, ${y}px, 0) scale(0.9)`
++      : `translate3d(40px, ${y}px, 0) scale(1.02)`;
++  if (edgeBackIndicatorTimer !== null) window.clearTimeout(edgeBackIndicatorTimer);
++  edgeBackIndicatorTimer = window.setTimeout(() => {
++    edgeBackIndicatorTimer = null;
++    el.remove();
++    if (edgeBackIndicator === el) edgeBackIndicator = null;
++  }, 240);
++}
++
++function performEdgeBack(action: EdgeBackAction): void {
++  if (action === "modal") {
++    if (modal.kind !== "none" && !isModalCloseBlocked(modal)) {
++      void closeCurrentModal();
++    }
++    return;
++  }
++  if (action === "group") {
++    if (!mobileGroupListOpen) {
++      mobileGroupToolsOpen = false;
++      mobileGroupListOpen = true;
++      render();
++    }
++    return;
++  }
++  if (mobileQuickMenuOpen) {
++    mobileQuickMenuOpen = false;
++    render();
++  }
++}
++
++if (typeof document !== "undefined") {
++  document.addEventListener(
++    "touchstart",
++    (ev) => {
++      if (edgeBackGesture || ev.touches.length !== 1) return;
++      const touch = ev.touches[0];
++      if (!touch || touch.clientX >= EDGE_BACK_START_PX) return;
++      const target = ev.target as HTMLElement | null;
++      if (
++        target?.closest(
++          "input, textarea, select, [contenteditable='true'], .mob-drag-handle"
++        )
++      ) {
++        return;
++      }
++      const action = edgeBackActionNow();
++      if (!action) return;
++      edgeBackGesture = {
++        touchId: touch.identifier,
++        startX: touch.clientX,
++        startY: touch.clientY,
++        dx: 0,
++        locked: false,
++        action,
++      };
++    },
++    { passive: true }
++  );
++  document.addEventListener(
++    "touchmove",
++    (ev) => {
++      const gesture = edgeBackGesture;
++      if (!gesture) return;
++      if (ev.touches.length !== 1) {
++        edgeBackGesture = null;
++        if (gesture.locked) hideEdgeBackIndicator("rebound");
++        return;
++      }
++      const touch = ev.touches[0];
++      if (!touch || touch.identifier !== gesture.touchId) return;
++      const dx = touch.clientX - gesture.startX;
++      const dy = touch.clientY - gesture.startY;
++      gesture.dx = dx;
++      if (!gesture.locked) {
++        // 纵向为主或左滑: 放弃手势, 交还列表滚动。
++        if ((Math.abs(dy) > 12 && Math.abs(dy) >= dx) || dx < -12) {
++          edgeBackGesture = null;
++          return;
++        }
++        if (dx > 12 && dx > Math.abs(dy) * 1.4) {
++          gesture.locked = true;
++        } else {
++          return;
++        }
++      }
++      ev.preventDefault();
++      showEdgeBackIndicator(dx, touch.clientY);
++    },
++    { passive: false }
++  );
++  const finishEdgeBack = (ev: TouchEvent, cancelled: boolean) => {
++    const gesture = edgeBackGesture;
++    if (!gesture) return;
++    const touch = Array.from(ev.changedTouches).find(
++      (item) => item.identifier === gesture.touchId
++    );
++    if (!touch && !cancelled) return;
++    edgeBackGesture = null;
++    if (!gesture.locked) return;
++    suppressClickAfterEdgeBackUntilMs = Date.now() + 400;
++    const dx = touch ? touch.clientX - gesture.startX : gesture.dx;
++    if (!cancelled && dx > EDGE_BACK_TRIGGER_PX) {
++      hideEdgeBackIndicator("done");
++      performEdgeBack(gesture.action);
++    } else {
++      hideEdgeBackIndicator("rebound");
++    }
++  };
++  document.addEventListener("touchend", (ev) => finishEdgeBack(ev, false), {
++    passive: true,
++  });
++  document.addEventListener("touchcancel", (ev) => finishEdgeBack(ev, true), {
++    passive: true,
++  });
++  // 右滑结束后吞掉随之而来的 click, 避免误触行/按钮。
++  document.addEventListener(
++    "click",
++    (ev) => {
++      if (Date.now() < suppressClickAfterEdgeBackUntilMs) {
++        ev.preventDefault();
++        ev.stopPropagation();
++      }
++    },
++    true
++  );
++}
++
+ async function setModal(
+   next: ModalMode,
+   opts?: { preserveReturnStack?: boolean }
+@@ -7826,12 +8283,12 @@ function renderUpdateModal(): string {
+     : "";
+ 
+   return `
+-    <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
+-      <div class="modal-card">
++    <div class="${modalOverlayClass()} update-modal-overlay" role="dialog" aria-modal="true" aria-label="${tHtml("检查更新")}">
++      <div class="modal-card update-modal-card">
+         <div class="modal-title">${title}</div>
+         ${versionRow}
+         ${bodyHtml}
+-        <div class="modal-footer">
++        <div class="modal-footer update-modal-footer">
+           <button id="modal-cancel-btn" class="btn" type="button" ${updateState.installing ? "disabled" : ""}>${tHtml("关闭")}</button>
+           ${pageBtn}
+           ${primaryBtn}
+@@ -7967,16 +8424,16 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+         <div class="modal-card profile-card-modal">
+           <div class="modal-title">${isSelf ? tHtml("我的资料") : tHtml("成员资料")}</div>
+           <div class="profile-card-head">
+-            <span class="profile-avatar-edit">
+-              <span class="profile-avatar-preview">${previewUrl ? `<img src="${escapeHtml(previewUrl)}" alt="" />` : `<span>${escapeHtml(initial)}</span>`}<span class="group-avatar-preview-edit" aria-hidden="true">✎</span></span>
++            ${isSelf ? `<span class="profile-avatar-preview">${previewUrl ? `<img src="${escapeHtml(previewUrl)}" alt="" />` : `<img src="/logos/yunlan-muse.png?v=latest" alt="" />`}</span>` : `<span class="profile-avatar-edit">
++              <span class="profile-avatar-preview">${previewUrl ? `<img src="${escapeHtml(previewUrl)}" alt="" />` : `<img src="/logos/yunlan-muse.png?v=latest" alt="" />`}<span class="group-avatar-preview-edit" aria-hidden="true">✎</span></span>
+               <input id="modal-profile-avatar-input" class="group-avatar-file-input" type="file" accept="image/*" aria-label="${tHtml("更换头像")}" ${saving ? "disabled" : ""} />
+-            </span>
++            </span>`}
+             <div class="profile-card-meta">
+               <div class="profile-card-name">${escapeHtml(pm.nameDraft || initial)}</div>
+               <div class="profile-card-sub">${escapeHtml(platformLabel)}</div>
+               <div class="profile-card-actions">
+-                <span class="mini-btn profile-change-hint">${tHtml("点击头像更换")}</span>
+-                ${pm.avatarDraft || pm.avatarAction === "set" ? `<button id="modal-profile-avatar-clear" class="mini-btn" type="button" ${saving ? "disabled" : ""}>${tHtml("恢复默认头像")}</button>` : ""}
++                ${isSelf ? "" : `<span class="mini-btn profile-change-hint">${tHtml("点击头像更换")}</span>
++                ${pm.avatarDraft || pm.avatarAction === "set" ? `<button id="modal-profile-avatar-clear" class="mini-btn" type="button" ${saving ? "disabled" : ""}>${tHtml("恢复默认头像")}</button>` : ""}`}
+               </div>
+             </div>
+           </div>
+@@ -8380,7 +8837,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+               <div class="self-hosted-status-head">
+                 <div>
+                   <div class="self-hosted-account-label">${tHtml("已登录：{0}", escapeHtml(state.settings.webdav?.username || "-"))}</div>
+-                  <div class="self-hosted-server-url">${escapeHtml(state.settings.webdav?.url || "")}</div>
++                  <div class="self-hosted-server-url">${tHtml("自建同步服务")}</div>
+                 </div>
+                 <span class="self-hosted-badge ${badgeClass}">${escapeHtml(badgeLabel)} · seq #${seqVal}</span>
+               </div>
+@@ -9648,6 +10105,28 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+       Boolean(pickerContent)
+     );
+ 
++    const currentMembersHtml = editing
++      ? `<div class="group-current-members">
++          <div class="modal-desc">${tHtml("当前群成员（{0}）", String(gModal.selectedMembers.length))}</div>
++          <div class="group-member-list">
++            ${gModal.selectedMembers.map((m) => {
++              const baseUuid = m.uuid.split("#")[0];
++              const acc = state.accounts.find((a) => a.providerId === m.providerId && a.uuid === baseUuid);
++              const ext = extAgents.find((e) => e.id === m.uuid);
++              const cueRole = acc?.cueAgents?.find((ag) => `${acc.uuid}#${ag.agentUid}` === m.uuid);
++              const name = cueRole?.name ?? (acc ? localizeAccountAlias(acc.alias) : ext?.name ?? m.uuid);
++              const key = `${m.providerId}:${m.uuid}`;
++              const confirming = gModal.confirmRemoveMemberKey === key;
++              return `<div class="group-current-member-row">
++                ${renderMemberAvatarNode(state, acc, name, "mini", ext?.kind, ext?.avatarDataUrl)}
++                <span class="group-option-meta"><span class="group-option-name">${escapeHtml(name)}</span></span>
++                <button class="mini-btn danger-text group-remove-member-btn ${confirming ? "confirming" : ""}" data-remove-group-member="1" data-member-provider="${escapeHtml(m.providerId)}" data-member-uuid="${escapeHtml(m.uuid)}" type="button" ${saving ? "disabled" : ""}>${confirming ? tHtml("确认移除？") : tHtml("移除")}</button>
++              </div>`;
++            }).join("")}
++          </div>
++        </div>`
++      : "";
++
+     return `
+       <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
+         <div class="modal-card group-modal-card">
+@@ -9668,6 +10147,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+               <label class="group-muted-toggle"><input id="modal-group-muted-input" type="checkbox" ${gModal.mutedDraft ? "checked" : ""} ${saving ? "disabled" : ""} /> ${tHtml("消息免打扰（只显示红点）")}</label>
+             </div>
+           </div>
++          ${currentMembersHtml}
+           <div class="group-picker-head-row">
+             <div class="modal-desc">${tHtml("选择参与群聊的网页账号或 API / CLI 成员")}</div>
+             <button id="open-external-agents-from-group-btn" class="mini-btn primary-text" type="button" ${saving ? "disabled" : ""}>${tHtml("+ 管理 API/CLI")}</button>
+@@ -11384,12 +11864,11 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+       <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
+         <div class="modal-card dashboard-modal-card">
+           <div class="dash-head-row">
+-            <div>
+-              <div class="modal-title">${tHtml("额度与登录态总览看板")}</div>
+-              <div class="modal-desc">${tHtml("集中监控全平台账号额度、重置时间与 Cookie 有效期，异常状态支持一键切到最佳可用号。")}</div>
+-            </div>
+-            <button id="dash-refresh-all-btn" class="btn primary" type="button" ${dModal.refreshingAll ? "disabled" : ""}>${dModal.refreshingAll ? t("刷新中...") : t("刷新全部额度")}</button>
++            <div class="modal-title">${tHtml("额度与登录态总览看板")}</div>
++            <button id="modal-cancel-btn" class="dash-close-btn" type="button" aria-label="${tHtml("关闭")}" title="${tHtml("关闭")}">✕</button>
+           </div>
++          <div class="modal-desc">${tHtml("集中监控全平台账号额度、重置时间与 Cookie 有效期，异常状态支持一键切到最佳可用号。")}</div>
++          <button id="dash-refresh-all-btn" class="btn primary" type="button" ${dModal.refreshingAll ? "disabled" : ""}>${dModal.refreshingAll ? t("刷新中...") : t("刷新全部额度")}</button>
+           <div class="dash-kpi-grid">
+             <div class="dash-kpi-card">
+               <div class="dash-kpi-label">${tHtml("总账号")}</div>
+@@ -11522,9 +12001,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+                   </table>`
+             }
+           </div>
+-          <div class="modal-footer">
+-            <button id="modal-cancel-btn" class="btn primary" type="button">${tHtml("关闭")}</button>
+-          </div>
+         </div>
+       </div>
+     `;
+@@ -12683,6 +13159,122 @@ function renderMobileContactsTab(state: ManagerSnapshot): string {
+   `;
+ }
+ 
++function renderStatusKeepAlivePanel(state: ManagerSnapshot): string {
++  const enabledProvs = state.providers.filter((p) => p.enabled);
++  const enabledSet = new Set(enabledProvs.map((p) => p.id));
++  const provMap = new Map(enabledProvs.map((p) => [p.id, p]));
++  const accounts = state.accounts.filter((a) => enabledSet.has(a.providerId));
++  const subText = statusKeepAliveRefreshing
++    ? t("正在刷新全部账号状态与额度…")
++    : statusKeepAliveLastFailed
++      ? statusKeepAliveEnabled
++        ? t("上次刷新失败，稍后自动重试（不弹窗）")
++        : t("上次刷新失败，可点「立即刷新」重试")
++      : statusKeepAliveEnabled
++        ? t("已开启 · 每 5 分钟自动刷新 · 上次 {0} · 下次 {1}", formatStatusKeepAliveTime(statusKeepAliveLastRefreshMs), formatStatusKeepAliveTime(statusKeepAliveNextMs))
++        : t("开启后每 5 分钟自动刷新登录状态与额度并保活 · 上次 {0}", formatStatusKeepAliveTime(statusKeepAliveLastRefreshMs));
++  const rows = accounts
++    .map((acc) => {
++      const prov = provMap.get(acc.providerId);
++      const pres = resolveAccountPresence(state, acc);
++      const err = findAccountPageError(state, acc);
++      const isCustom = Boolean(prov?.isCustom || isCustomProviderId(acc.providerId));
++      const loginTxt = isCustom
++        ? t("免校验")
++        : err
++          ? t("状态异常")
++          : acc.authState === "authenticated"
++            ? t("已登录")
++            : acc.authState === "logged_out"
++              ? t("需重登")
++              : t("待检测");
++      const loginCls =
++        (!isCustom && acc.authState === "logged_out") || err
++          ? "err"
++          : acc.authState === "unknown" && !isCustom
++            ? "warn"
++            : "ok";
++      // 额度多在 quotaDetail（套餐/已用%/额外）里，quotaText 常为空或只是
++      // 「协议已连接」占位；只读 quotaText 会让部分账号保活行显示「—」。
++      const qd = acc.quotaDetail;
++      const quotaState = resolveQuotaState(acc);
++      const detailTxt = qd
++        ? [
++            [qd.planLabel, qd.planValue]
++              .map((s) => (s ? tBackend(s.trim()) : ""))
++              .filter(Boolean)
++              .join(" "),
++            qd.extraValue
++              ? t("额外 {0}", tBackend(qd.extraValue.trim()))
++              : typeof qd.extraUsedPercent === "number"
++                ? t("额外已用 {0}%", Math.round(qd.extraUsedPercent))
++                : "",
++          ]
++            .filter(Boolean)
++            .join(" · ")
++        : "";
++      const plainQuotaTxt =
++        acc.quotaText &&
++        acc.quotaText.trim() !== "协议已连接" &&
++        acc.quotaText.trim() !== "正在同步额度…"
++          ? tBackend(acc.quotaText.trim())
++          : "";
++      const quotaTxt =
++        quotaState.status === "critical" && quotaState.label
++          ? [quotaState.label, detailTxt || plainQuotaTxt].filter(Boolean).join(" · ")
++          : detailTxt ||
++            plainQuotaTxt ||
++            (pres.state === "limited"
++              ? t("已耗尽")
++              : typeof acc.quotaPercent === "number"
++                ? t("剩余 {0}%", Math.round(acc.quotaPercent))
++                : statusKeepAliveRefreshing
++                  ? t("刷新中…")
++                  : t("待刷新"));
++      const resetTxt =
++        pres.resetText || formatShortResetText(qd?.planSubtext ?? null);
++      const markMs = statusKeepAliveMarks[`${acc.providerId}:${acc.uuid}`] ?? 0;
++      return `
++        <div class="keepalive-row">
++          <div class="keepalive-row-top">
++            <span class="wx-brand-tag">${escapeHtml(prov ? localizeProviderShortName(prov) : acc.providerId)}</span>
++            <span class="keepalive-name" title="${escapeHtml(localizeAccountAlias(acc.alias))}">${escapeHtml(localizeAccountAlias(acc.alias) || acc.uuid)}</span>
++            <span class="dash-status-pill ${loginCls}">${escapeHtml(loginTxt)}</span>
++          </div>
++          <div class="keepalive-row-meta">
++            <span class="keepalive-quota" title="${escapeHtml(quotaTxt)}">${tHtml("额度")}：${escapeHtml(quotaTxt)}${resetTxt ? ` · ${tHtml("重置: {0}", escapeHtml(resetTxt))}` : ""}</span>
++            <span class="keepalive-time">${statusKeepAliveRefreshing ? tHtml("刷新中…") : tHtml("刷新 {0}", formatStatusKeepAliveTime(markMs))}</span>
++          </div>
++        </div>
++      `;
++    })
++    .join("");
++  return `
++    <div id="status-keepalive-panel" class="keepalive-panel">
++      <div class="keepalive-head">
++        <span class="me-cell-icon">${ICON_REFRESH}</span>
++        <span class="me-cell-main">
++          <span class="me-cell-label">${tHtml("状态刷新保活")}</span>
++          <span class="me-cell-sub keepalive-sub">${escapeHtml(subText)}</span>
++        </span>
++        <label class="keepalive-switch" title="${tHtml("状态刷新保活")}">
++          <input id="status-keepalive-toggle" type="checkbox" role="switch" aria-label="${tHtml("状态刷新保活")}" ${statusKeepAliveEnabled ? "checked" : ""} />
++          <span class="keepalive-switch-track" aria-hidden="true"></span>
++        </label>
++      </div>
++      <div class="keepalive-actions">
++        <button id="status-keepalive-refresh-btn" class="btn keepalive-refresh-btn" type="button" ${statusKeepAliveRefreshing ? "disabled" : ""}>${statusKeepAliveRefreshing ? tHtml("刷新中...") : tHtml("立即刷新")}</button>
++        <span class="keepalive-count">${tHtml("{0} 个账号", accounts.length)}</span>
++      </div>
++      ${
++        accounts.length === 0
++          ? `<div class="keepalive-empty">${tHtml("暂无账号，添加账号后这里会逐个显示额度与登录状态。")}</div>`
++          : `<div class="keepalive-list">${rows}</div>`
++      }
++    </div>
++  `;
++}
++
+ function renderMobileMeTab(state: ManagerSnapshot): string {
+   const hasUpdate = Boolean(updateState.result?.hasUpdate);
+   const supportsPool = supportsAccountProxy(state.platform);
+@@ -12699,7 +13291,6 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+           const acct = state.cloudAccount;
+           const loggedIn = Boolean(acct?.loggedIn);
+           const acctName = acct?.username?.trim() || "";
+-          const initial = acctName ? acctName[0].toUpperCase() : "D";
+           const isPro = isEffectiveAccountPro(state);
+           const showProUi = shouldShowProAccountUi(state);
+           const expMs = acct?.planExpiresAtMs || proLicenseStatus?.expiresAtMs || 0;
+@@ -12707,7 +13298,7 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+           if (!loggedIn) {
+             return `
+               <button id="open-account-btn" class="me-profile-card is-clickable" type="button">
+-                <span class="me-profile-avatar" data-self-profile="1" title="${tHtml("点击更换我的头像")}" role="button" aria-label="${tHtml("点击更换我的头像")}">${state.settings?.selfAvatarDataUrl ? `<img src="${escapeHtml(state.settings.selfAvatarDataUrl)}" alt="" />` : renderAppLogoSvg("me-profile-logo")}</span>
++                <span class="me-profile-avatar">${state.settings?.selfAvatarDataUrl ? `<img src="${escapeHtml(state.settings.selfAvatarDataUrl)}" alt="" />` : renderAppLogoSvg("me-profile-logo")}</span>
+                 <div class="me-profile-meta">
+                   <div class="me-profile-name">${tHtml("登录 / 注册云澜 Muse账号")}</div>
+                   <div class="me-profile-sub">${tHtml(showProUi ? "{0} 个账号 · {1} 个群聊 · 多端同步与会员权益" : "{0} 个账号 · {1} 个群聊 · 多端云同步与设备管理", state.accounts.length, state.groupChats.length)}</div>
+@@ -12718,7 +13309,7 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+           }
+           return `
+             <button id="open-account-btn" class="me-profile-card is-clickable" type="button">
+-              <div class="me-profile-avatar" data-self-profile="1" title="${tHtml("点击更换我的头像")}" role="button" aria-label="${tHtml("点击更换我的头像")}">${state.settings?.selfAvatarDataUrl ? `<img src="${escapeHtml(state.settings.selfAvatarDataUrl)}" alt="" />` : escapeHtml(initial)}</div>
++              <div class="me-profile-avatar">${state.settings?.selfAvatarDataUrl ? `<img src="${escapeHtml(state.settings.selfAvatarDataUrl)}" alt="" />`  : renderAppLogoSvg("me-profile-logo")}</div>
+               <div class="me-profile-meta">
+                 <div class="me-profile-title-row">
+                   <span class="me-profile-name">${escapeHtml(acctName)}</span>
+@@ -12843,6 +13434,11 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+           }
+         </div>
+ 
++        <div class="me-section-title">${tHtml("状态刷新保活")}</div>
++        <div class="me-section">
++          ${renderStatusKeepAlivePanel(state)}
++        </div>
++
+         <div class="me-section-title">${tHtml("偏好与系统")}</div>
+         <div class="me-section">
+           <button id="settings-btn" class="me-cell" type="button">
+@@ -12923,6 +13519,7 @@ function renderDownloadToast(): string {
+       : t("下载失败：{0}{1}", downloadToast.filename, downloadToast.error ? `（${downloadToast.error}）` : "");
+   return `
+     <div id="download-toast" class="download-toast ${isFail ? "error" : isDone ? "success" : ""}" role="status" aria-live="polite">
++      <img class="wx-top-toast-icon" src="/logos/yunlan-muse.png?v=latest" alt="" aria-hidden="true" />
+       <span class="download-toast-text" title="${escapeHtml(label)}">${escapeHtml(label)}</span>
+       ${isDone ? `<button id="download-reveal-btn" class="download-toast-action" data-download-id="${downloadToast.id}" type="button">${tHtml("在文件夹中显示")}</button>` : ""}
+       <button id="download-close-btn" class="download-toast-close" type="button" aria-label="${tHtml("关闭下载提示")}">✕</button>
+@@ -13466,8 +14063,8 @@ function renderDirectChatShell(state: ManagerSnapshot, cfg: DirectShellConfig):
+     : "group-chat-stage cue-direct-stage";
+   const attachTrayHtml = renderComposerAttachTray(attached, "data-remove-attach-idx");
+   const attachTitle = isMobile
+-    ? t("附加图片或文件（单次最多 6 个，单文件 ≤ 50MB）")
+-    : t("附加图片或文件（≤ 50MB 直接上传，> 50MB 自动按本地路径引用；最多 6 个）");
++    ? t("附加图片或文件（单次最多 10 个，单文件 ≤ 50MB）")
++    : t("附加图片或文件（≤ 50MB 直接上传，> 50MB 自动按本地路径引用；最多 10 个）");
+   const inputPlaceholder = isMobile
+     ? t("给 {0} 发消息…", cfg.displayName)
+     : t("给 {0} 发消息（支持图片/文件拖入或粘贴，Enter 发送，Shift+Enter 换行）", cfg.displayName);
+@@ -13571,10 +14168,9 @@ function renderDirectChatShell(state: ManagerSnapshot, cfg: DirectShellConfig):
+       ${cueStageError ? `<div class="update-error-box cue-direct-err" role="alert">${escapeHtml(tBackend(cueStageError))}</div>` : ""}
+       <div class="group-messages" data-chat-scroll-key="direct:${escapeHtml(cfg.providerId)}:${escapeHtml(cfg.uuid)}">${renderHistory(page)}${msgsHtml}</div>
+       <div class="group-composer cue-direct-composer">
+-        <input id="direct-file-input" type="file" multiple hidden />
+-        <div id="direct-slash-menu" class="group-mention-menu slash-menu" hidden></div>
++                <div id="direct-slash-menu" class="group-mention-menu slash-menu" hidden></div>
+         <div class="group-input-row">
+-          <button id="direct-attach-btn" class="btn direct-attach-btn" type="button" title="${escapeHtml(attachTitle)}" ${cueDirectSending ? "disabled" : ""}>+</button>
++          <span class="composer-attach-wrap"><button id="direct-attach-btn" class="btn direct-attach-btn" type="button" title="${escapeHtml(attachTitle)}" ${cueDirectSending ? "disabled" : ""}>+</button><input id="direct-file-input" type="file" multiple ${isMobile ? 'class="composer-file-input"' : "hidden"} aria-label="${tHtml("附加文件")}" /></span>
+           <button id="direct-template-btn" class="btn direct-attach-btn" type="button" title="${tHtml("管理 / 插入 Prompt 模板（输入 / 也可呼出）")}">${ICON_TEMPLATE}</button>
+           <button id="direct-note-btn" class="btn direct-attach-btn" type="button" title="${tHtml("从笔记本引用内容")}">${ICON_NOTEBOOK_SM}</button>
+           <div class="composer-input-box">
+@@ -16021,9 +16617,8 @@ function renderGroupRightStage(state: ManagerSnapshot): string {
+         <div class="group-input-wrap">
+           <div id="group-mention-menu" class="group-mention-menu" hidden></div>
+           <div id="group-slash-menu" class="group-mention-menu slash-menu" hidden></div>
+-          <input id="group-file-input" type="file" multiple hidden />
+-          <div class="group-input-row">
+-            <button id="group-attach-btn" class="btn direct-attach-btn" type="button" title="${tHtml(isMobilePlatform(state.platform) ? "附加图片或文件（单次最多 6 个，单文件 ≤ 50MB）" : "附加图片或文件（≤ 50MB 直接上传，> 50MB 自动按本地路径引用；最多 6 个）")}" ${groupSending ? "disabled" : ""}>+</button>
++                    <div class="group-input-row">
++            <span class="composer-attach-wrap"><button id="group-attach-btn" class="btn direct-attach-btn" type="button" title="${tHtml(isMobilePlatform(state.platform) ? "附加图片或文件（单次最多 10 个，单文件 ≤ 50MB）" : "附加图片或文件（≤ 50MB 直接上传，> 50MB 自动按本地路径引用；最多 10 个）")}" ${groupSending ? "disabled" : ""}>+</button><input id="group-file-input" type="file" multiple ${isMobilePlatform(state.platform) ? 'class="composer-file-input"' : "hidden"} aria-label="${tHtml("附加文件")}" /></span>
+             <button id="group-template-btn" class="btn direct-attach-btn" type="button" title="${tHtml("Prompt 快捷指令模板（输入 / 呼出）")}">${ICON_TEMPLATE}</button>
+             <button id="group-note-btn" class="btn direct-attach-btn" type="button" title="${tHtml("从笔记本引用内容")}">${ICON_NOTEBOOK_SM}</button>
+             <div class="composer-input-box">
+@@ -18975,11 +19570,11 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+   });
+ 
+   document.querySelector("#group-pin-round-btn")?.addEventListener("click", async () => {
+-    if (modal.kind !== "none" || !state.activeGroupId) return;
++    if (!state.activeGroupId) return;
+     const activeGroup = state.groupChats.find((g) => g.id === state.activeGroupId);
+     if (!activeGroup) return;
+     const round = getLatestRoundCompletedReplies(state, activeGroup);
+-    if (!round) return;
++    if (!round) { showInlineNotice(t("暂无可沉淀的结论，等成员回复完成后再试")); return; }
+     const head = round.userText
+       ? t("已有结论（议题：{0}）", round.userText.replace(/\s+/g, " ").slice(0, 80))
+       : t("已有结论");
+@@ -18987,10 +19582,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+       (r, i) => t("- 观点{0}: {1}", i + 1, r.text.replace(/\s+/g, " ").slice(0, 280))
+     );
+     const snippet = `${head}\n${lines.join("\n")}`.slice(0, 1800);
+-    await callCommand("append_group_shared_context", {
+-      groupId: state.activeGroupId,
+-      snippet,
+-    });
++    try {
++      await callCommand("append_group_shared_context", { groupId: state.activeGroupId, snippet });
++      showInlineNotice(t("已沉淀本轮结论到共享上下文"));
++    } catch (err) { showInlineNotice(t("沉淀失败：{0}", String(err))); }
+   });
+ 
+   document.querySelectorAll<HTMLButtonElement>("[data-workflow-mode]").forEach((btn) => {
+@@ -19215,14 +19810,19 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+   ) => {
+     if (!files || files.length === 0) return;
+     const maxSize = 50 * 1024 * 1024;
++    const errors: string[] = [];
+     const current = [...(store[key] ?? [])];
+     for (const file of Array.from(files)) {
+-      if (current.length >= 6) {
+-        onError(t("单次最多附加 6 个文件"));
++      if (current.length >= 10) {
++        errors.push(t("单次最多附加 10 个文件，其余文件未附加"));
+         break;
+       }
++      if (file.size === 0) {
++        errors.push(t("文件「{0}」为空，已跳过", file.name));
++        continue;
++      }
+       if (file.size > maxSize) {
+-        onError(
++        errors.push(
+           isMobilePlatform(state.platform)
+             ? t("文件「{0}」超过 {1} 限制", file.name, "50MB")
+             : t("文件「{0}」超过 50MB，请点击「+」选择以本地路径附加", file.name)
+@@ -19258,13 +19858,14 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+           size: file.size,
+           isBinary: true,
+           dataBase64: base64,
+-          previewDataUrl: isImg && file.size <= 12 * 1024 * 1024 ? dataUrl : undefined,
++          previewDataUrl: isImg && file.size <= 4 * 1024 * 1024 ? dataUrl : undefined,
+         });
+-      } catch {
+-        onError(t("读取文件「{0}」失败", file.name));
++      } catch (err) {
++        errors.push(t("读取文件「{0}」失败：{1}", file.name, err instanceof Error ? err.message : String(err)));
+       }
+     }
+     store[key] = current;
++    if (errors.length > 0) onError(errors.join("；"));
+     rerenderPreservingScroll();
+   };
+ 
+@@ -19287,9 +19888,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+       return;
+     }
+     const current = [...(store[key] ?? [])];
+-    const remaining = 6 - current.length;
++    const remaining = 10 - current.length;
+     if (remaining <= 0) {
+-      onError(t("单次最多附加 6 个文件"));
++      onError(t("单次最多附加 10 个文件"));
+       rerenderPreservingScroll();
+       return;
+     }
+@@ -19299,7 +19900,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+       });
+       if (!picked || picked.length === 0) return;
+       for (const item of picked) {
+-        if (current.length >= 6) break;
++        if (current.length >= 10) break;
+         current.push({
+           name: item.name,
+           mimeType: item.mimeType,
+@@ -23074,14 +23675,36 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+   document.querySelector("#check-update-btn")?.addEventListener("click", async () => {
+     if (modal.kind !== "none") return;
+     await setModal({ kind: "update" });
+-    const stale =
+-      !updateState.result ||
+-      (!updateState.result.hasUpdate && Date.now() - updateState.lastCheckedAt > 5 * 60 * 1000);
+-    if (stale && !updateState.checking && !updateState.installing) {
++    // 实时同步: 手动点开检查更新必定实时拉取最新, 不用缓存结果
++    if (!updateState.checking && !updateState.installing) {
+       await runCheckForUpdates(false);
+     }
+   });
+ 
++  // 检查更新弹窗: 点弹窗外(遮罩)关闭。仅限 update 弹窗, 表单类弹窗不外点关防丢数据;
++  // 安装中不关(isModalCloseBlocked); 按下与松手都在遮罩上才关, 防卡内拖选文字拖出误关。
++  const updateOverlay = document.querySelector<HTMLElement>(".update-modal-overlay");
++  if (updateOverlay) {
++    let downOnOverlay = false;
++    updateOverlay.addEventListener("pointerdown", (ev) => {
++      downOnOverlay = ev.target === updateOverlay;
++    });
++    updateOverlay.addEventListener("pointercancel", () => {
++      downOnOverlay = false;
++    });
++    updateOverlay.addEventListener("pointerup", async (ev) => {
++      const shouldClose =
++        downOnOverlay &&
++        ev.target === updateOverlay &&
++        modal.kind === "update" &&
++        !isModalCloseBlocked(modal);
++      downOnOverlay = false;
++      if (shouldClose) {
++        await closeCurrentModal();
++      }
++    });
++  }
++
+   document.querySelector("#update-recheck-btn")?.addEventListener("click", async () => {
+     await runCheckForUpdates(false);
+   });
+@@ -24505,6 +25128,51 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+     });
+   });
+ 
++  document.querySelectorAll<HTMLButtonElement>("[data-remove-group-member]").forEach((btn) => {
++    btn.addEventListener("click", async () => {
++      if (modal.kind !== "group" || modal.saving || !modal.group) return;
++      const currentModal = modal;
++      const pid = btn.dataset.memberProvider;
++      const uuid = btn.dataset.memberUuid;
++      if (!pid || !uuid) return;
++      const key = `${pid}:${uuid}`;
++      if (currentModal.confirmRemoveMemberKey !== key) {
++        currentModal.confirmRemoveMemberKey = key;
++        currentModal.error = undefined;
++        render();
++        return;
++      }
++      const idx = currentModal.selectedMembers.findIndex((m) => m.providerId === pid && m.uuid === uuid);
++      if (idx < 0) return;
++      if (currentModal.selectedMembers.length <= 1) {
++        currentModal.error = t("群聊至少保留 1 个成员");
++        currentModal.confirmRemoveMemberKey = undefined;
++        render();
++        return;
++      }
++      const removed = currentModal.selectedMembers.splice(idx, 1)[0];
++      currentModal.confirmRemoveMemberKey = undefined;
++      currentModal.error = undefined;
++      currentModal.saving = true;
++      render();
++      const saved = await callCommand("update_group_chat", {
++        groupId: currentModal.group!.id,
++        name: currentModal.nameDraft.trim() || currentModal.group!.name,
++        members: currentModal.selectedMembers,
++        avatarDataUrl: currentModal.avatarDraft,
++        muted: currentModal.mutedDraft,
++      });
++      currentModal.saving = false;
++      if (saved) {
++        const fresh = snapshot?.groupChats.find((g) => g.id === currentModal.group!.id);
++        if (fresh) currentModal.group = fresh;
++      } else {
++        currentModal.selectedMembers.splice(idx, 0, removed);
++      }
++      render();
++    });
++  });
++
+   const commitKnowledgeSkillDraft = (
+     kModal: Extract<ModalMode, { kind: "group-knowledge" }>
+   ): boolean => {
+@@ -26578,9 +27246,24 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+     });
+   };
+ 
+-  document.querySelector("#open-dashboard-btn")?.addEventListener("click", () => {
+-    void openDashboardModal();
++  document.querySelectorAll("#open-dashboard-btn").forEach((btn) => {
++    btn.addEventListener("click", (ev) => {
++      ev.stopPropagation();
++      void openDashboardModal();
++    });
+   });
++  document
++    .querySelector<HTMLInputElement>("#status-keepalive-toggle")
++    ?.addEventListener("change", (ev) => {
++      // 开启：立即刷一轮并进入 5 分钟周期；关闭：清掉全部定时器即停
++      setStatusKeepAliveEnabled((ev.currentTarget as HTMLInputElement).checked);
++      refreshStatusKeepAliveDom();
++    });
++  document
++    .querySelector("#status-keepalive-refresh-btn")
++    ?.addEventListener("click", () => {
++      void runStatusKeepAliveRefresh();
++    });
+   document.querySelector("#open-custom-provider-btn")?.addEventListener("click", () => {
+     void openCustomProviderModal();
+   });
+@@ -27091,7 +27774,13 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+     cur.refreshingAll = true;
+     render();
+     try {
+-      snapshot = await invoke<ManagerSnapshot>("trigger_quota_sync");
++      const nextSnap = await Promise.race([
++        invoke<ManagerSnapshot>("trigger_quota_sync"),
++        new Promise<never>((_, reject) =>
++          setTimeout(() => reject(new Error("quota-sync-timeout")), 45000)
++        ),
++      ]);
++      acceptSnapshot(nextSnap);
+     } catch {
+     } finally {
+       dashboardRefreshingAll = false;
+@@ -28210,7 +28899,7 @@ async function bootstrap(): Promise<void> {
+   }, 3000);
+   window.setInterval(() => {
+     void maybeAutoCheckForUpdates();
+-  }, 30 * 60 * 1000);
++  }, 60 * 1000);
+   window.addEventListener("focus", () => {
+     if (clearUnreadForActiveSelection(snapshot)) {
+       rerenderPreservingScroll();
+@@ -28291,6 +28980,23 @@ async function bootstrap(): Promise<void> {
+       void maybeAutoCheckForUpdates();
+     }
+   });
++  // v0.10.7: 单聊(cue-auth)打开时兜底轮询快照, 事件丢失/重载后也能实时出新消息
++  window.setInterval(() => {
++    if (modal.kind !== "cue-auth" || imeComposing || document.visibilityState !== "visible") return;
++    void invoke<ManagerSnapshot>("get_manager_state")
++      .then((nextSnap) => {
++        if (modal.kind !== "cue-auth" || imeComposing) return;
++        const changed =
++          !snapshot ||
++          nextSnap.stateVersion !== snapshot.stateVersion ||
++          JSON.stringify(nextSnap.cueDirectChats ?? []) !== JSON.stringify(snapshot.cueDirectChats ?? []);
++        if (changed && acceptSnapshot(nextSnap)) {
++          syncViewModeFromSnapshot(snapshot!);
++          rerenderPreservingScroll();
++        }
++      })
++      .catch(() => {});
++  }, 3000);
+   } catch (err) {
+     renderFatalBootstrapError(err);
+   }
+diff --git a/src/styles.css b/src/styles.css
+index d7ab995..b7fbc3b 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -15258,9 +15258,9 @@ body.wx-split-dragging {
+     overflow-y: auto;
+     box-sizing: border-box;
+     border-radius: 22px;
+-    background: linear-gradient(160deg, rgba(255,255,255,.82), rgba(240,249,244,.72));
+-    backdrop-filter: blur(18px) saturate(160%);
+-    -webkit-backdrop-filter: blur(18px) saturate(160%);
++    background: linear-gradient(160deg, rgba(255,255,255,.97), rgba(240,249,244,.95));
++    backdrop-filter: none;
++    -webkit-backdrop-filter: none;
+     border: 1px solid rgba(255,255,255,.65);
+     box-shadow: 0 18px 44px rgba(15,60,40,.18);
+   }
+@@ -15277,7 +15277,7 @@ body.wx-split-dragging {
+   .dashboard-modal-card .dash-filter-group { max-width: 100%; }
+   .dashboard-modal-card .dash-filter-group .wx-tool-chip { min-height: 36px; border-radius: 999px; }
+   .dashboard-modal-card .dash-table-wrap {
+-    overflow-x: hidden; overflow-y: auto;
++    overflow: visible;
+     max-height: none; border: none; background: transparent;
+   }
+   .dashboard-modal-card .dash-table,
+@@ -15296,6 +15296,8 @@ body.wx-split-dragging {
+     border: 1px solid rgba(255,255,255,.72);
+     box-shadow: 0 8px 22px rgba(15,60,40,.08);
+     box-sizing: border-box;
++    content-visibility: auto;
++    contain-intrinsic-size: auto 96px;
+   }
+   .dashboard-modal-card .dash-table td {
+     display: block; padding: 0; border-bottom: none; min-width: 0;
+@@ -15324,9 +15326,15 @@ body.wx-split-dragging {
+   .dashboard-modal-card .dash-alert-ops .btn { flex: 1 1 0; min-height: 44px; border-radius: 13px; }
+   .dashboard-modal-card .modal-footer .btn { min-height: 46px; border-radius: 14px; }
+ }
++@media (max-width: 560px) {
++  .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card.dashboard-modal-card {
++    backdrop-filter: none;
++    -webkit-backdrop-filter: none;
++  }
++}
+ @media (prefers-color-scheme: dark) and (max-width: 560px) {
+   .dashboard-modal-card {
+-    background: linear-gradient(160deg, rgba(20,32,28,.86), rgba(12,24,20,.78));
++    background: linear-gradient(160deg, rgba(20,32,28,.98), rgba(12,24,20,.97));
+     border-color: rgba(255,255,255,.16);
+   }
+   .dashboard-modal-card .dash-table tr,
+@@ -15344,3 +15352,936 @@ body.wx-split-dragging {
+ .wx-desktop .group-bubble{border-radius:18px}
+ .wx-desktop .composer,.wx-desktop .wx-composer{border-radius:20px;background:rgba(255,255,255,.72);backdrop-filter:blur(24px)}
+ .wx-desktop .unread-badge,.wx-desktop .wx-unread{background:#ff3b30;color:#fff;border-radius:999px;min-width:18px;height:18px}
++
++/* v0.10.7 紧急修复: iOS WKWebView 多处 backdrop-filter 导致渲染崩溃重载,
++   移动端全局禁用毛玻璃模糊, 改近不透明渐变保留玻璃观感 (桌面不受影响) */
++.wx-mobile, .wx-mobile *, .wx-mobile *::before, .wx-mobile *::after {
++  backdrop-filter: none !important;
++  -webkit-backdrop-filter: none !important;
++}
++.wx-mobile .lg-blobs-mobile .lg-blob { filter: none !important; }
++.wx-mobile { --lehe-glass: rgba(255,255,255,.92); }
++.wx-mobile .modal-card, .wx-mobile .profile-card-modal {
++  background: linear-gradient(160deg, rgba(255,255,255,.97), rgba(240,246,255,.95));
++}
++@media (max-width: 560px) {
++  *, *::before, *::after {
++    backdrop-filter: none !important;
++    -webkit-backdrop-filter: none !important;
++  }
++  .modal-card, .profile-card-modal, .group-avatar-editor, .account-batch-toolbar {
++    background: linear-gradient(160deg, rgba(255,255,255,.97), rgba(240,246,255,.95));
++  }
++}
++@media (prefers-color-scheme: dark) and (max-width: 560px) {
++  .modal-card, .profile-card-modal, .group-avatar-editor, .account-batch-toolbar {
++    background: linear-gradient(160deg, rgba(24,30,44,.97), rgba(14,20,34,.96));
++  }
++}
++:root[data-theme="dark"] .wx-mobile { --lehe-glass: rgba(28,36,54,.92); }
++:root[data-theme="dark"] .wx-mobile .modal-card,
++:root[data-theme="dark"] .wx-mobile .profile-card-modal {
++  background: linear-gradient(160deg, rgba(24,30,44,.97), rgba(14,20,34,.96));
++}
++
++/* v0.10.8: 移动端弹窗完全不透明, 底层文字不可透视 (此前 .72 玻璃面被高优先级选择器压过 .97 修复);
++   看板关闭按钮固定头部右上角实色, 不再随长列表漂移压卡片 */
++.wx-mobile .inline-modal:not(.direct-fullscreen-overlay) {
++  background: rgba(9, 13, 26, 0.48);
++}
++.wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card,
++.wx-mobile .modal-card,
++.wx-mobile .profile-card-modal {
++  background: linear-gradient(160deg, #ffffff, rgba(240, 246, 255, 0.99));
++  opacity: 1;
++}
++:root[data-theme="dark"] .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card,
++:root[data-theme="dark"] .wx-mobile .modal-card,
++:root[data-theme="dark"] .wx-mobile .profile-card-modal {
++  background: linear-gradient(160deg, rgba(24, 30, 44, 0.99), rgba(14, 20, 34, 0.99));
++}
++@media (max-width: 560px) {
++  .modal-card, .profile-card-modal {
++    background: linear-gradient(160deg, #ffffff, rgba(240, 246, 255, 0.99));
++    opacity: 1;
++  }
++  .dashboard-modal-card .dash-table tr,
++  .dashboard-modal-card .dash-kpi-card {
++    background: rgba(255, 255, 255, 0.94);
++    content-visibility: visible;
++    contain-intrinsic-size: none;
++  }
++  .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card.dashboard-modal-card {
++    padding-top: 0;
++  }
++  .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card.dashboard-modal-card::before {
++    display: none;
++  }
++  .dashboard-modal-card .dash-head-row {
++    position: sticky;
++    top: 0;
++    z-index: 6;
++    flex-direction: row;
++    flex-wrap: nowrap;
++    align-items: center;
++    gap: 12px;
++    margin: 0 -16px;
++    padding: 16px 16px 10px;
++    background: #ffffff;
++    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
++  }
++  .dashboard-modal-card .dash-head-row .modal-title {
++    flex: 1 1 auto;
++    min-width: 0;
++    font-size: 16px;
++  }
++  .dashboard-modal-card #dash-refresh-all-btn {
++    width: 100%;
++    min-height: 46px;
++    border-radius: 14px;
++    flex: none;
++  }
++}
++.dashboard-modal-card .dash-close-btn {
++  width: 44px;
++  height: 44px;
++  min-width: 44px;
++  min-height: 44px;
++  flex: none;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  border: none;
++  border-radius: 14px;
++  background: #07c160;
++  color: #ffffff;
++  font-size: 17px;
++  font-weight: 700;
++  line-height: 1;
++  opacity: 1;
++  cursor: pointer;
++  -webkit-tap-highlight-color: transparent;
++}
++@media (prefers-color-scheme: dark) and (max-width: 560px) {
++  .modal-card, .profile-card-modal {
++    background: linear-gradient(160deg, rgba(24, 30, 44, 0.99), rgba(14, 20, 34, 0.99));
++  }
++  .dashboard-modal-card .dash-head-row {
++    background: rgb(22, 28, 42);
++    border-bottom-color: rgba(255, 255, 255, 0.12);
++  }
++  .dashboard-modal-card .dash-table tr,
++  .dashboard-modal-card .dash-kpi-card {
++    background: rgba(255, 255, 255, 0.09);
++  }
++}
++:root[data-theme="dark"] .dashboard-modal-card .dash-head-row {
++  background: rgb(22, 28, 42);
++}
++/* 其他弹窗关闭 X: 移动端实色 44px 触控 */
++.wx-mobile .modal-close-x {
++  width: 44px;
++  height: 44px;
++  min-width: 44px;
++  min-height: 44px;
++  background: rgba(15, 23, 42, 0.08);
++  opacity: 1;
++}
++:root[data-theme="dark"] .wx-mobile .modal-close-x {
++  background: rgba(255, 255, 255, 0.14);
++}
++
++.dashboard-modal-card #dash-refresh-all-btn { align-self: flex-start; }
++@media (max-width: 560px) { .dashboard-modal-card #dash-refresh-all-btn { align-self: stretch; } }
++
++/* v0.10.10: 深色模式全面修复。主题以 data-theme 为准 (system 已解析),
++   此前看板卡片/操作按钮的浅色背景特异性压过深色规则, 且部分深色覆盖只写
++   prefers-color-scheme, 应用内强制深色/浅色时失效 -> 浅灰卡+白字、白底白字。
++   以下全部用 data-theme 高特异性覆盖, 文字对比度 >= 4.5:1, 浅色不回退。 */
++:root[data-theme="dark"] {
++  --text-muted: #93a4bb;
++}
++:root[data-theme="dark"] .wx-mobile {
++  --wx-mob-sub: #a8b6c8;
++  --wx-mob-muted: #93a4bb;
++  --wx-text-sub: #a8b6c8;
++  --wx-text-muted: #93a4bb;
++}
++/* 弹窗本体 (含 iOS, 此前深色仅 android 平台) */
++:root[data-theme="dark"] .inline-modal .modal-card,
++:root[data-theme="dark"] .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card,
++:root[data-theme="dark"] .wx-mobile .modal-card,
++:root[data-theme="dark"] .wx-mobile .profile-card-modal,
++:root[data-theme="dark"] .profile-card-modal,
++:root[data-theme="dark"] .group-avatar-editor,
++:root[data-theme="dark"] .account-batch-toolbar {
++  background: linear-gradient(160deg, rgba(26, 34, 50, 0.99), rgba(15, 21, 35, 0.99));
++  border-color: rgba(255, 255, 255, 0.14);
++  color: #f1f5f9;
++  opacity: 1;
++}
++:root[data-theme="dark"] .modal-title,
++:root[data-theme="dark"] .profile-card-name { color: #f1f5f9; }
++:root[data-theme="dark"] .modal-desc,
++:root[data-theme="dark"] .modal-hint,
++:root[data-theme="dark"] .profile-card-sub { color: #a8b6c8; }
++/* 弹窗内按钮/输入框 */
++:root[data-theme="dark"] .modal-card .btn:not(.primary):not(.danger),
++:root[data-theme="dark"] .modal-card .mini-btn,
++:root[data-theme="dark"] .profile-card-modal .mini-btn {
++  background: #232d42;
++  border-color: rgba(255, 255, 255, 0.22);
++  color: #f1f5f9;
++}
++:root[data-theme="dark"] .modal-card .btn.danger-outline,
++:root[data-theme="dark"] .modal-card .mini-btn.danger-outline {
++  background: rgba(239, 68, 68, 0.14);
++  border-color: rgba(248, 113, 113, 0.55);
++  color: #fca5a5;
++}
++:root[data-theme="dark"] .modal-input,
++:root[data-theme="dark"] .modal-card textarea,
++:root[data-theme="dark"] .modal-card select,
++:root[data-theme="dark"] .modal-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
++  background: #101624;
++  border-color: rgba(255, 255, 255, 0.22);
++  color: #f1f5f9;
++}
++:root[data-theme="dark"] .modal-input::placeholder,
++:root[data-theme="dark"] .modal-card textarea::placeholder { color: #93a4bb; }
++:root[data-theme="dark"] .modal-input:focus,
++:root[data-theme="dark"] .modal-card textarea:focus,
++:root[data-theme="dark"] .modal-card select:focus { background: #0d121d; }
++/* 额度看板: 统计卡/账号卡深色底, 非浅灰 */
++:root[data-theme="dark"] .dashboard-modal-card .dash-kpi-card,
++:root[data-theme="dark"] .dashboard-modal-card .dash-table tr,
++:root[data-theme="dark"] .dashboard-modal-card .dash-alert-item {
++  background: #1e2739;
++  border-color: rgba(255, 255, 255, 0.14);
++  color: #f1f5f9;
++  box-shadow: none;
++}
++:root[data-theme="dark"] .dashboard-modal-card .dash-kpi-label,
++:root[data-theme="dark"] .dashboard-modal-card .dash-sub-note,
++:root[data-theme="dark"] .dashboard-modal-card .dash-alert-msg { color: #a8b6c8; }
++:root[data-theme="dark"] .dashboard-modal-card .dash-kpi-val,
++:root[data-theme="dark"] .dashboard-modal-card .dash-acc-alias,
++:root[data-theme="dark"] .dashboard-modal-card .dash-quota-text,
++:root[data-theme="dark"] .dashboard-modal-card .dash-alert-alias { color: #f1f5f9; }
++:root[data-theme="dark"] .dashboard-modal-card .dash-kpi-card.ok .dash-kpi-val { color: #2ee06f; }
++:root[data-theme="dark"] .dashboard-modal-card .dash-kpi-card.warn .dash-kpi-val { color: #fbbf24; }
++:root[data-theme="dark"] .dashboard-modal-card .dash-kpi-card.danger .dash-kpi-val { color: #f87171; }
++:root[data-theme="dark"] .dashboard-modal-card .dash-table th {
++  background: #1a2233;
++  color: #a8b6c8;
++}
++:root[data-theme="dark"] .dashboard-modal-card .dash-table td { color: #f1f5f9; border-bottom-color: rgba(255, 255, 255, 0.1); }
++:root[data-theme="dark"] .dashboard-modal-card .dash-status-pill,
++:root[data-theme="dark"] .dashboard-modal-card .dash-cookie-pill {
++  background: rgba(255, 255, 255, 0.1);
++  color: #cbd5e1;
++}
++:root[data-theme="dark"] .dashboard-modal-card .dash-status-pill.ok {
++  background: rgba(7, 193, 96, 0.2);
++  color: #4ade80;
++}
++:root[data-theme="dark"] .dashboard-modal-card .dash-status-pill.warn,
++:root[data-theme="dark"] .dashboard-modal-card .dash-cookie-pill.warn {
++  background: rgba(245, 158, 11, 0.2);
++  color: #fcd34d;
++}
++:root[data-theme="dark"] .dashboard-modal-card .dash-status-pill.err,
++:root[data-theme="dark"] .dashboard-modal-card .dash-cookie-pill.critical,
++:root[data-theme="dark"] .dashboard-modal-card .dash-cookie-pill.expired {
++  background: rgba(239, 68, 68, 0.2);
++  color: #fca5a5;
++}
++/* 看板切换/移除按钮: 深底亮字, 杜绝白底白字 */
++:root[data-theme="dark"] .dashboard-modal-card .dash-ops-cell .mini-btn,
++:root[data-theme="dark"] .dashboard-modal-card .dash-alert-ops .btn:not(.primary):not(.danger) {
++  background: #232d42;
++  border: 1px solid rgba(255, 255, 255, 0.24);
++  color: #f1f5f9;
++}
++:root[data-theme="dark"] .dashboard-modal-card .dash-ops-cell .mini-btn.danger-outline,
++:root[data-theme="dark"] .dashboard-modal-card .dash-ops-cell .mini-btn.danger {
++  background: rgba(239, 68, 68, 0.14);
++  border-color: rgba(248, 113, 113, 0.55);
++  color: #fca5a5;
++}
++:root[data-theme="dark"] .dashboard-modal-card .dash-filter-group .wx-tool-chip {
++  background: #1e2739;
++  border-color: rgba(255, 255, 255, 0.18);
++  color: #cbd5e1;
++}
++:root[data-theme="dark"] .dashboard-modal-card .dash-filter-group .wx-tool-chip.active {
++  background: #07c160;
++  border-color: #07c160;
++  color: #ffffff;
++}
++:root[data-theme="dark"] .dashboard-modal-card .dash-head-row {
++  background: rgb(24, 32, 48);
++  border-bottom-color: rgba(255, 255, 255, 0.12);
++}
++/* 资料卡/批量管理等卡片 */
++:root[data-theme="dark"] .profile-info-list { background: rgba(255, 255, 255, 0.06); color: #f1f5f9; }
++:root[data-theme="dark"] .profile-info-row span { color: #a8b6c8; opacity: 1; }
++:root[data-theme="dark"] .account-batch-row {
++  background: #1e2739;
++  border-color: rgba(255, 255, 255, 0.14);
++  color: #f1f5f9;
++}
++:root[data-theme="dark"] .account-batch-meta small { color: #a8b6c8; opacity: 1; }
++:root[data-theme="dark"] .group-avatar-picker-copy small { color: #a8b6c8; opacity: 1; }
++/* 桌面玻璃刷新区深色 (此前只有浅色白玻璃) */
++:root[data-theme="dark"] .wx-desktop .wx-rail,
++:root[data-theme="dark"] .wx-desktop .wx-middle-col,
++:root[data-theme="dark"] .wx-desktop .wx-stage {
++  background: rgba(22, 28, 44, 0.72);
++  border-color: rgba(255, 255, 255, 0.12);
++  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
++}
++:root[data-theme="dark"] .wx-desktop .composer,
++:root[data-theme="dark"] .wx-desktop .wx-composer {
++  background: rgba(26, 34, 50, 0.85);
++  color: #f1f5f9;
++}
++:root[data-theme="dark"] .wx-desktop .social-list-row.active { background: rgba(99, 102, 241, 0.24); }
++/* 强制浅色时防系统深色串扰 (prefers-color-scheme 旧规则) */
++@media (max-width: 560px) {
++  :root[data-theme="light"] .modal-card,
++  :root[data-theme="light"] .profile-card-modal {
++    background: linear-gradient(160deg, #ffffff, rgba(240, 246, 255, 0.99));
++    color: #111111;
++  }
++  :root[data-theme="light"] .dashboard-modal-card .dash-table tr,
++  :root[data-theme="light"] .dashboard-modal-card .dash-kpi-card {
++    background: rgba(255, 255, 255, 0.94);
++    color: #111111;
++  }
++  :root[data-theme="light"] .dashboard-modal-card .dash-head-row {
++    background: #ffffff;
++    border-bottom-color: rgba(15, 23, 42, 0.08);
++  }
++  :root[data-theme="light"] .dashboard-modal-card .dash-ops-cell .mini-btn {
++    background: rgba(255, 255, 255, 0.9);
++    color: #111111;
++  }
++}
++
++/* v0.10.11: 设置页深色选中态修复。appearance-seg-btn.active 底色 var(--wx-card-bg,#fff)
++   移动端未定义该变量回退纯白, 深色字色近白 -> 白底白字 (消息列表排序/主题/密度等)。
++   统一: 深色选中态绿底白字, 未选深底亮灰字; 分段/页签/导航/开关/下拉全覆盖。 */
++:root[data-theme="dark"] .appearance-seg,
++:root[data-theme="dark"] .settings-tabs,
++:root[data-theme="dark"] .sync-tabs {
++  background: #101624;
++  border-color: rgba(255, 255, 255, 0.16);
++}
++:root[data-theme="dark"] .appearance-seg-btn,
++:root[data-theme="dark"] .settings-tab-btn,
++:root[data-theme="dark"] .sync-tab-btn,
++:root[data-theme="dark"] .settings-nav-item,
++:root[data-theme="dark"] .settings-nav-link {
++  background: transparent;
++  color: #a8b6c8;
++}
++:root[data-theme="dark"] .appearance-seg-btn:hover:not(:disabled),
++:root[data-theme="dark"] .settings-tab-btn:hover:not(:disabled),
++:root[data-theme="dark"] .sync-tab-btn:hover:not(:disabled),
++:root[data-theme="dark"] .settings-nav-item:hover:not(:disabled),
++:root[data-theme="dark"] .settings-nav-link:hover {
++  background: rgba(255, 255, 255, 0.08);
++  color: #f1f5f9;
++}
++:root[data-theme="dark"] .appearance-seg-btn.active,
++:root[data-theme="dark"] .settings-tab-btn.active,
++:root[data-theme="dark"] .sync-tab-btn.active,
++:root[data-theme="dark"] .settings-nav-item.active {
++  background: #07c160;
++  border-color: #07c160;
++  color: #ffffff;
++  box-shadow: 0 2px 8px rgba(7, 193, 96, 0.35);
++}
++:root[data-theme="dark"] .settings-nav-item.active .settings-nav-dot { background: #ffffff; }
++:root[data-theme="dark"] .settings-nav-badge {
++  background: rgba(7, 193, 96, 0.22);
++  color: #4ade80;
++}
++:root[data-theme="dark"] .glass-seg-btn.active,
++:root[data-theme="dark"] .wx-pane-toggle-btn.active {
++  background: #07c160;
++  color: #ffffff;
++}
++:root[data-theme="dark"] .appearance-swatch.active {
++  box-shadow: 0 0 0 2px #151b28, 0 0 0 4px #07c160;
++}
++/* 设置页 chips / 预设选中与悬停 */
++:root[data-theme="dark"] .preset-chip,
++:root[data-theme="dark"] .skill-preset-chip {
++  background: #1e2739;
++  border-color: rgba(255, 255, 255, 0.2);
++  color: #e2e8f0;
++}
++:root[data-theme="dark"] .preset-chip:hover:not(:disabled),
++:root[data-theme="dark"] .skill-preset-chip:hover:not(:disabled),
++:root[data-theme="dark"] .skill-preset-chip.active {
++  background: #07c160;
++  border-color: #07c160;
++  color: #ffffff;
++}
++:root[data-theme="dark"] .ext-cap-badge { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
++:root[data-theme="dark"] .ext-cap-badge.cu { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
++:root[data-theme="dark"] .cu-perm-pill.ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
++:root[data-theme="dark"] .cu-perm-pill.warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
++/* 开关/复选/单选: 深色下绿色勾选可见 */
++:root[data-theme="dark"] input[type="checkbox"],
++:root[data-theme="dark"] input[type="radio"] {
++  accent-color: #07c160;
++  color-scheme: dark;
++}
++:root[data-theme="dark"] .setting-row,
++:root[data-theme="dark"] .ai-note-toggle-row,
++:root[data-theme="dark"] .notify-sound-panel,
++:root[data-theme="dark"] .appearance-section {
++  background: #161e2e;
++  border-color: rgba(255, 255, 255, 0.14);
++  color: #f1f5f9;
++}
++:root[data-theme="dark"] .ai-note-toggle-row.is-on {
++  background: rgba(7, 193, 96, 0.14);
++  border-color: rgba(7, 193, 96, 0.55);
++}
++:root[data-theme="dark"] .setting-label,
++:root[data-theme="dark"] .appearance-title,
++:root[data-theme="dark"] .sync-section-title,
++:root[data-theme="dark"] .settings-nav-title,
++:root[data-theme="dark"] .settings-content-head { color: #f1f5f9; }
++:root[data-theme="dark"] .appearance-sub,
++:root[data-theme="dark"] .ai-note-toggle-text small { color: #a8b6c8; }
++/* 下拉: 深底亮字 + 原生选项深色 */
++:root[data-theme="dark"] select,
++:root[data-theme="dark"] .setting-select,
++:root[data-theme="dark"] .ext-model-select {
++  background: #101624;
++  border-color: rgba(255, 255, 255, 0.22);
++  color: #f1f5f9;
++  color-scheme: dark;
++}
++:root[data-theme="dark"] select option {
++  background: #151b28;
++  color: #f1f5f9;
++}
++
++/* iOS WebView: transparent covering file input (hidden input click fails) */
++.composer-attach-wrap{position:relative;display:inline-flex;flex:none}
++.composer-file-input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:.01;cursor:pointer;font-size:16px;-webkit-appearance:none;appearance:none}
++
++/* 群成员移除 */
++.group-current-members { margin: 10px 0; }
++.group-current-member-row { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:8px; border:1px solid var(--border); background:var(--list-bg); }
++.group-remove-member-btn { min-height:44px; min-width:64px; flex-shrink:0; }
++.group-remove-member-btn.confirming { background:rgba(220,38,38,.16); border-color:rgba(220,38,38,.5); }
++
++/* v0.10.15: 编辑群等移动端弹窗滑动重影/乱飘修复。
++   根因: modal-card 本身是滚动容器, 却带 backdrop-filter blur + 半透明玻璃底
++   + translate3d 入场动画, 内层 .group-member-picker 又独立滚动 (双层滚动),
++   iOS WKWebView 滚动重绘残留多层影子。改为不透明渐变底 (保留玻璃观感:
++   渐变/高光边框/阴影)、无 blur、无 transform 动画、单层滚动。 */
++.wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card {
++  background: linear-gradient(165deg, #f7f9ff 0%, #eef2fb 55%, #e9eef9 100%) !important;
++  backdrop-filter: none !important;
++  -webkit-backdrop-filter: none !important;
++  animation: none !important;
++  transform: none !important;
++  will-change: auto !important;
++  overflow-y: auto;
++  overflow-x: hidden;
++  -webkit-overflow-scrolling: touch;
++  overscroll-behavior: contain;
++  touch-action: pan-y;
++  max-height: 92dvh;
++  isolation: isolate;
++}
++:root[data-theme="dark"] .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card {
++  background: linear-gradient(165deg, #182136 0%, #121a2c 55%, #0f1626 100%) !important;
++}
++.wx-mobile .inline-modal.animate-in:not(.direct-fullscreen-overlay) .modal-card {
++  animation: none !important;
++  transform: none !important;
++}
++/* 拖拽把手在滚动容器内 absolute 会随滚重绘漂移, 移动端隐藏 */
++.wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card::before {
++  content: none !important;
++}
++/* 单层滚动: 弹窗内成员列表不再独立滚动 */
++.wx-mobile .inline-modal .group-member-picker,
++.wx-mobile .inline-modal .group-current-members {
++  max-height: none !important;
++  overflow: visible !important;
++  overscroll-behavior: auto;
++}
++/* 弹窗内行/按钮去掉 transition:all 与 transform, 防滑动残影 */
++.wx-mobile .inline-modal .group-member-option,
++.wx-mobile .inline-modal .group-current-member-row,
++.wx-mobile .inline-modal .btn,
++.wx-mobile .inline-modal img {
++  transition: none !important;
++  transform: none !important;
++  will-change: auto !important;
++}
++
++/* v0.10.15 滑动反馈: 界面本体稳定不平移, 只给边缘指示 + 按压态。
++   按压态只改背景/透明度/内描边, 不用 transform/transition, 防滑动重影复发。 */
++.wx-mobile {
++  -webkit-tap-highlight-color: transparent;
++}
++.wx-mobile .btn:active:not(:disabled),
++.wx-mobile .mini-btn:active:not(:disabled),
++.wx-mobile .ghost-icon-btn:active:not(:disabled),
++.wx-mobile .mobile-nav-item:active,
++.wx-mobile .mobile-quick-item:active,
++.wx-mobile .wx-chat-filter-pill:active {
++  opacity: 0.72;
++}
++.wx-mobile .wx-mob-chat-row:active,
++.wx-mobile .me-cell:active,
++.wx-mobile .account-row:active,
++.wx-mobile .group-member-option:active,
++.wx-mobile .group-current-member-row:active {
++  background: var(--lg-mob-card-hover, var(--card-hover));
++  box-shadow: inset 0 0 0 1px var(--glass-border, var(--border));
++}
++
++/* 左边缘右滑返回指示: 固定在安全区内, 拖动中 transition:none 跟手更新
++   进度 (JS 内联), 回弹/完成时才带 transition 收回。390/430 宽度均不溢出。 */
++.edge-back-indicator {
++  position: fixed;
++  left: calc(env(safe-area-inset-left, 0px) + 10px);
++  top: 0;
++  z-index: 220;
++  display: flex;
++  align-items: center;
++  gap: 7px;
++  height: 44px;
++  min-width: 44px;
++  max-width: calc(
++    100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 20px
++  );
++  padding: 0 13px 0 11px;
++  border-radius: 999px;
++  background: linear-gradient(165deg, #ffffff 0%, #eef2fb 100%);
++  border: 1px solid var(--glass-border, var(--border));
++  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
++  color: var(--text-main);
++  font-size: 13px;
++  font-weight: 600;
++  line-height: 1;
++  opacity: 0;
++  pointer-events: none;
++  user-select: none;
++  -webkit-user-select: none;
++}
++:root[data-theme="dark"] .edge-back-indicator {
++  background: linear-gradient(165deg, #1d2942 0%, #121a2c 100%);
++  color: #f1f5f9;
++}
++.edge-back-arrow {
++  font-size: 18px;
++  font-weight: 700;
++  flex: none;
++}
++.edge-back-track {
++  width: 38px;
++  height: 4px;
++  border-radius: 999px;
++  background: rgba(100, 116, 139, 0.28);
++  overflow: hidden;
++  flex: none;
++}
++.edge-back-fill {
++  display: block;
++  height: 100%;
++  width: 0;
++  border-radius: 999px;
++  background: var(--primary);
++}
++.edge-back-label {
++  display: none;
++  white-space: nowrap;
++}
++.edge-back-indicator.is-ready {
++  background: var(--primary);
++  border-color: var(--primary);
++  color: #ffffff;
++}
++.edge-back-indicator.is-ready .edge-back-track {
++  background: rgba(255, 255, 255, 0.35);
++}
++.edge-back-indicator.is-ready .edge-back-fill {
++  background: #ffffff;
++}
++.edge-back-indicator.is-ready .edge-back-label {
++  display: inline;
++}
++
++/* v0.10.15 尺寸适配 (iPhone 14 Pro Max 430 / 390 宽度):
++   弹窗左右贴安全区, 顶部避开灵动岛, 底部避开 Home 条;
++   键盘弹出时弹窗收进可视区, 输入框 16px 防 iOS 自动放大错位。 */
++.wx-mobile .inline-modal:not(.direct-fullscreen-overlay) {
++  padding-left: env(safe-area-inset-left, 0px);
++  padding-right: env(safe-area-inset-right, 0px);
++}
++.wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card {
++  width: 100%;
++  max-width: 100%;
++  max-height: min(
++    92dvh,
++    calc(100dvh - env(safe-area-inset-top, 0px) - 12px)
++  );
++  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
++}
++.wx-mobile .inline-modal .modal-card > *,
++.wx-mobile .inline-modal .modal-footer {
++  min-width: 0;
++  max-width: 100%;
++}
++.wx-mobile .inline-modal .modal-footer {
++  flex-wrap: wrap;
++}
++.wx-mobile .inline-modal img,
++.wx-mobile .inline-modal video {
++  max-width: 100%;
++}
++:root.ios-kb-open .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) {
++  top: var(--ios-vv-top, 0px);
++  bottom: auto;
++  height: var(--ios-vv-height, 100dvh);
++}
++:root.ios-kb-open
++  .wx-mobile
++  .inline-modal:not(.direct-fullscreen-overlay)
++  .modal-card {
++  max-height: calc(100% - 12px);
++  padding-bottom: 16px;
++}
++.wx-mobile
++  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
++    [type="file"]
++  ),
++.wx-mobile textarea,
++.wx-mobile select {
++  font-size: 16px;
++}
++
++/* 状态刷新保活（「我」页）：390/430 宽与安全区适配，深浅色均用主题变量 */
++.keepalive-panel {
++  padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px
++    max(16px, env(safe-area-inset-left, 0px));
++  color: var(--text-main);
++  min-width: 0;
++}
++.keepalive-head {
++  display: flex;
++  align-items: center;
++  gap: 11px;
++  min-width: 0;
++}
++.keepalive-sub {
++  overflow-wrap: anywhere;
++}
++.keepalive-switch {
++  flex: 0 0 auto;
++  display: inline-flex;
++  align-items: center;
++  min-height: 44px;
++  padding: 6px 0 6px 6px;
++  cursor: pointer;
++  -webkit-tap-highlight-color: transparent;
++}
++.keepalive-switch input {
++  position: absolute;
++  opacity: 0;
++  width: 1px;
++  height: 1px;
++  pointer-events: none;
++}
++.keepalive-switch-track {
++  position: relative;
++  width: 51px;
++  height: 31px;
++  border-radius: 999px;
++  background: var(--border-strong, #cbd5e1);
++  transition: background 0.2s ease;
++}
++.keepalive-switch-track::after {
++  content: "";
++  position: absolute;
++  top: 2px;
++  left: 2px;
++  width: 27px;
++  height: 27px;
++  border-radius: 50%;
++  background: #fff;
++  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
++  transition: transform 0.2s ease;
++}
++.keepalive-switch input:checked + .keepalive-switch-track {
++  background: var(--online, #10b981);
++}
++.keepalive-switch input:checked + .keepalive-switch-track::after {
++  transform: translateX(20px);
++}
++.keepalive-switch input:focus-visible + .keepalive-switch-track {
++  outline: 2px solid var(--primary);
++  outline-offset: 2px;
++}
++.keepalive-actions {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  margin-top: 10px;
++}
++.keepalive-refresh-btn {
++  min-height: 40px;
++  padding: 8px 18px;
++  border-radius: 10px;
++  font-size: 13.5px;
++}
++.keepalive-refresh-btn:disabled {
++  opacity: 0.55;
++}
++.keepalive-count {
++  font-size: 12px;
++  color: var(--text-sub);
++}
++.keepalive-empty {
++  margin-top: 10px;
++  font-size: 12.5px;
++  line-height: 1.5;
++  color: var(--text-sub);
++}
++.keepalive-list {
++  margin-top: 8px;
++  max-height: 336px;
++  overflow-y: auto;
++  -webkit-overflow-scrolling: touch;
++  overscroll-behavior: contain;
++}
++.keepalive-row {
++  padding: 9px 0;
++  border-top: 1px solid var(--border);
++  min-width: 0;
++}
++.keepalive-row-top {
++  display: flex;
++  align-items: center;
++  gap: 7px;
++  min-width: 0;
++}
++.keepalive-name {
++  flex: 1 1 auto;
++  min-width: 0;
++  font-size: 13.5px;
++  font-weight: 580;
++  color: var(--text-main);
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++.keepalive-row .dash-status-pill {
++  flex: 0 0 auto;
++  border-radius: 999px;
++  padding: 2px 8px;
++  font-weight: 600;
++}
++.keepalive-row-meta {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 2px 12px;
++  margin-top: 4px;
++  font-size: 12px;
++  line-height: 1.45;
++  color: var(--text-sub);
++  min-width: 0;
++}
++.keepalive-quota {
++  flex: 1 1 180px;
++  min-width: 0;
++  overflow-wrap: anywhere;
++}
++.keepalive-time {
++  flex: 0 0 auto;
++  color: var(--text-muted);
++  font-variant-numeric: tabular-nums;
++}
++:root[data-theme="dark"] .keepalive-row .dash-status-pill.ok {
++  color: #4ade80;
++}
++:root[data-theme="dark"] .keepalive-row .dash-status-pill.warn {
++  color: #fbbf24;
++}
++:root[data-theme="dark"] .keepalive-row .dash-status-pill.err {
++  color: #f87171;
++}
++
++/* v0.10.16: 小一号系统字号(全机型) + 定版玻璃弹窗 + 性能 */
++:root{font-size:12.5px}
++.wx-top-toast-icon{width:20px;height:20px;border-radius:6px;object-fit:cover;flex-shrink:0}
++.wx-desktop>.wx-top-toast,.wx-mobile>.wx-top-toast{height:auto;min-height:38px;max-width:min(480px,calc(100vw - 24px));padding:7px 10px 7px 8px;border-radius:16px;background:rgba(255,255,255,.78);border:.5px solid rgba(255,255,255,.9);box-shadow:0 14px 34px rgba(30,60,110,.18),inset 0 1px 0 #fff;backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);font-size:12.5px}
++.download-toast{border-radius:16px;background:rgba(255,255,255,.82);border:.5px solid rgba(255,255,255,.9);box-shadow:0 14px 34px rgba(30,60,110,.18);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6)}
++.wx-chat-row,.wx-contact-row,.account-card{content-visibility:auto;contain-intrinsic-size:auto 64px}
++img{decoding:async}
++@media (max-width:430px){:root{font-size:12.5px}.wx-mobile{font-size:12.5px}}
++@media (max-width:380px){:root{font-size:12px}.wx-mobile{font-size:12px}}
++@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
++
++/* v0.10.16 检查更新弹窗: 点遮罩(弹窗外)关闭 + 各尺寸 UI 适配。
++   手机竖屏底栏式(上方遮罩可点关), 平板/折叠/桌面居中卡片;
++   320~430 小屏、横屏矮屏、桌面小窗均不溢出, 按钮可换行。 */
++.update-modal-overlay {
++  touch-action: manipulation;
++}
++.update-modal-overlay .update-modal-card {
++  width: min(500px, 100%);
++  margin-inline: auto;
++  min-width: 0;
++  overflow-x: hidden;
++  overflow-y: auto;
++  overscroll-behavior: contain;
++  -webkit-overflow-scrolling: touch;
++}
++.update-modal-card > * {
++  min-width: 0;
++  max-width: 100%;
++}
++.update-modal-card .modal-title,
++.update-modal-card .modal-desc,
++.update-modal-card .update-outcome-box {
++  overflow-wrap: anywhere;
++}
++.update-modal-card .update-version-pill {
++  max-width: 100%;
++  overflow-wrap: anywhere;
++}
++.update-modal-card .update-notes {
++  max-height: min(136px, 32dvh);
++  overflow-wrap: anywhere;
++}
++.update-modal-card .update-progress-meta {
++  flex-wrap: wrap;
++}
++.update-modal-card #update-progress-text {
++  min-width: 0;
++  overflow-wrap: anywhere;
++}
++.update-modal-footer {
++  flex-wrap: wrap;
++}
++.update-modal-footer .btn {
++  min-width: 0;
++  height: auto;
++  min-height: 36px;
++  padding-top: 6px;
++  padding-bottom: 6px;
++  white-space: normal;
++  line-height: 1.25;
++}
++/* 桌面: 居中, 小窗收边距, 卡片不超视口 */
++.wx-desktop > .inline-modal.update-modal-overlay {
++  padding: clamp(12px, 3vw, 24px);
++}
++.wx-desktop > .inline-modal.update-modal-overlay .update-modal-card {
++  width: min(500px, 100%);
++  max-height: calc(100dvh - 24px);
++}
++@media (max-width: 560px) {
++  .wx-desktop > .inline-modal.update-modal-overlay {
++    padding: 12px;
++  }
++  .update-modal-footer .btn {
++    flex: 1 1 96px;
++  }
++  .update-modal-footer .btn.primary {
++    flex: 1.6 1 140px;
++  }
++}
++/* 手机竖屏: 底栏式, 顶部留足遮罩点按区, 安全区内边距 */
++.wx-mobile .inline-modal.update-modal-overlay:not(.direct-fullscreen-overlay) .update-modal-card {
++  width: 100%;
++  max-height: min(86dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 12px));
++  padding-left: max(16px, env(safe-area-inset-left, 0px));
++  padding-right: max(16px, env(safe-area-inset-right, 0px));
++}
++.wx-mobile .update-modal-footer .btn {
++  flex: 1 1 96px;
++  min-height: 44px;
++}
++.wx-mobile .update-modal-footer .btn.primary {
++  flex: 1.6 1 140px;
++}
++@media (max-width: 380px) {
++  .wx-mobile .inline-modal.update-modal-overlay:not(.direct-fullscreen-overlay) .update-modal-card {
++    padding-left: max(14px, env(safe-area-inset-left, 0px));
++    padding-right: max(14px, env(safe-area-inset-right, 0px));
++    gap: 9px;
++  }
++  .update-modal-card .update-size-label {
++    margin-left: 0;
++  }
++}
++@media (max-width: 340px) {
++  .update-modal-footer .btn {
++    flex: 1 1 80px;
++    padding-left: 8px;
++    padding-right: 8px;
++  }
++  .update-modal-footer .btn.primary {
++    flex: 1 1 100%;
++  }
++}
++/* 平板/折叠屏/大屏手机横屏: 不再拉满底栏, 改居中卡片 */
++@media (min-width: 601px) {
++  .wx-mobile .inline-modal.update-modal-overlay:not(.direct-fullscreen-overlay) {
++    align-items: center;
++    justify-content: center;
++    padding: 24px;
++  }
++  .wx-mobile .inline-modal.update-modal-overlay:not(.direct-fullscreen-overlay) .update-modal-card {
++    width: min(520px, 100%);
++    max-height: calc(100dvh - 48px);
++    border-radius: 24px;
++    border-bottom: 1px solid var(--glass-border);
++    padding-bottom: 16px;
++  }
++}
++/* 横屏矮屏(手机横屏/桌面矮窗): 压缩说明区与内边距, 按钮不被挤出 */
++@media (max-height: 500px) {
++  .update-modal-overlay .update-modal-card {
++    max-height: calc(100dvh - 16px);
++    gap: 8px;
++  }
++  .wx-mobile .inline-modal.update-modal-overlay:not(.direct-fullscreen-overlay) .update-modal-card {
++    max-height: calc(100dvh - 16px);
++    padding-top: 14px;
++    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
++  }
++  .update-modal-card .update-notes {
++    max-height: 24dvh;
++  }
++  .wx-mobile .update-modal-footer .btn {
++    min-height: 40px;
++  }
++}
++
++/* v0.10.17 批量修复: 头像大图盖屏/滑动溢出/底栏遮内容/弹窗图标 */
++.chat-user-avatar{overflow:hidden;flex-shrink:0}
++.chat-user-avatar img,.avatar img,.wx-contact-avatar img,.wx-chat-avatar img,.group-msg-avatar img,.avatar-wrap img,.wx-drawer-grid-avatar img,.account-batch-avatar img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;display:block}
++.group-messages,.mobile-im-scroll,.wx-mobile{overflow-x:hidden;max-width:100vw}
++.group-msg img{max-width:100%}
++.wx-mobile .mobile-bottom-nav{position:relative;left:auto;right:auto;bottom:auto;margin:0 12px calc(env(safe-area-inset-bottom,0px) + 10px);flex-shrink:0}
++.wx-mobile .mobile-im-scroll{padding-bottom:12px}
++.mobile-im-body{flex:1;min-height:0;display:flex;flex-direction:column}
++.download-toast{display:flex;align-items:center;gap:8px}
++.wx-top-toast-icon{width:22px;height:22px;border-radius:7px;object-fit:cover;flex-shrink:0}
++[data-switch-uuid] .avatar-wrap,[data-switch-uuid] .wx-contact-avatar,[data-switch-uuid] .wx-chat-avatar{cursor:pointer}
