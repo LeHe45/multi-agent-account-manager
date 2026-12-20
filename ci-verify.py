@@ -44,15 +44,15 @@ markers = [
     ('弹窗-css', 'src/styles.css', '.update-modal-overlay .update-modal-card'),
     ('弹窗-移动端', 'src/styles.css', '.wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card'),
     ('头像-提示', 'src/main.ts', 'profile-change-hint'),
-    ('头像-文案', 'src/main.ts', '点击头像可更换头像'),
+    ('头像-文案', 'src/main.ts', '点击头像更换'),
     ('头像大图-批量修复', 'src/styles.css', 'v0.10.17 批量修复: 头像大图盖屏/滑动溢出/底栏遮内容/弹窗图标'),
-    ('背景-浅色', 'src/styles.css', 'linear-gradient(165deg, #f7f9ff 0%, #edf3ff 55%, #e8eefb 100%)'),
-    ('背景-深色', 'src/styles.css', '#0a0f1c'),
+    ('背景-浅色', 'src/styles.css', 'linear-gradient(165deg,#f7f9ff 0%,#eef2fb 55%,#e9eef9 100%)'),
+    ('背景-深色', 'src/styles.css', 'linear-gradient(165deg,#0b1220 0%,#0d1628 55%,#111a2e 100%)'),
     ('底栏-css', 'src/styles.css', '.wx-mobile .mobile-bottom-nav{position:relative'),
     ('底栏-安全区', 'src/styles.css', 'env(safe-area-inset-bottom,0px) + 10px'),
     ('版本号-package', 'package.json', '0.10.17'),
     ('版本号-cargo', 'src-tauri/Cargo.toml', '0.10.17'),
-    ('版本号-tauri', 'src-tauri/tauri.conf.json', '0.10.17'),
+    ('版本号-tauri', 'src-tauri/tauri.conf.json', '0.10.17'),    ('弹窗-外点关闭', 'src/main.ts', 'const updateOverlay'),    ('头像-isSelf', 'src/main.ts', 'isSelf ? "" :'),    ('版本号-cargolock', 'src-tauri/Cargo.lock', 'name = "yunlan-muse"'),
 ]
 failed = []
 for label, path, needle in markers:
