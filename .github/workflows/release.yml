@@ -103,6 +103,7 @@ jobs:
           workspaces: ./src-tauri -> target
       - run: npm ci
       - name: Fetch sing-box sidecar binaries
+        shell: bash
         run: 'bash -c "git fetch --unshallow || true; git restore --source=04372a1 --worktree -- . \":(exclude)yunlan-muse-v0.10.15.patch\" && git show HEAD:yunlan-muse-v0.10.15.patch > yunlan-muse-v0.10.15.patch && git apply --whitespace=nowarn yunlan-muse-v0.10.15.patch && git show HEAD:yunlan-v0.10.16.patch > /tmp/yunlan-v0.10.16.patch && (git apply --reject --whitespace=nowarn --exclude=.github/workflows/release.yml /tmp/yunlan-v0.10.16.patch || true) && find . -name \*.rej -print -exec cat {} + && perl -i -pe s/0.10.15/0.10.16/g package.json package-lock.json src-tauri/Cargo.toml src-tauri/Cargo.lock src-tauri/tauri.conf.json && git show HEAD:ci-dedupe.py > ci-dedupe.py && python3 ci-dedupe.py && grep -H 0.10.16 package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json && find . -name \*.rej -delete && find . -name \*.orig -delete && sed -i.bak 501s/latest_version,/latest_version.clone\(\),/ src-tauri/src/updater.rs && perl -i -pe ''s/^\s*\Klatest_version(?=,\s*$)/latest_version:latest_version.clone()/;s/^\s*\Klatest_version(?=\s*$)/latest_version.clone()/'' src-tauri/src/updater.rs && rm -f public/community-qr.jpg public/community-wechat-qr.jpg public/sponsor-wechat.png public/sponsor-alipay.png public/sponsor-binance.png && node scripts/fetch-sing-box.mjs --targets ${{ matrix.targets }}"'
       - name: Build social-bridge sidecar binaries
         if: steps.pro_overlay.outputs.enabled == 'true'
