@@ -344,7 +344,7 @@ index 129ab4a..ca1195d 100644
    "API / CLI 智能体": "API / CLI agents",
    "管理 API / CLI": "Manage API / CLI",
 diff --git a/src/main.ts b/src/main.ts
-index 940024b..f7f6f96 100644
+index 940024b..ccc33d6 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -465,6 +465,7 @@ type ModalMode =
@@ -596,7 +596,18 @@ index 940024b..f7f6f96 100644
  }
  
  async function openSelfProfile(): Promise<void> {
-@@ -7416,7 +7590,7 @@ async function maybeAutoCheckForUpdates(): Promise<void> {
+@@ -6767,6 +6941,10 @@ function resolveQuotaState(acc: AccountRecord): {
+   label: string;
+   extraDepleted: boolean;
+ } {
++  const quotaErr = /异常|失败|错误|无法|失效|超时|拒绝|error|failed|invalid|expired|timeout|forbidden|denied/i;
++  if (quotaErr.test(acc.quotaText || "") || quotaErr.test(acc.quotaDetail?.planValue || "") || quotaErr.test(acc.quotaDetail?.planSubtext || "")) {
++    return { status: "critical", label: t("异常"), extraDepleted: false };
++  }
+   if (acc.quotaDetail) {
+     const d = acc.quotaDetail;
+     const planUsed = d.planUsedPercent;
+@@ -7416,7 +7594,7 @@ async function maybeAutoCheckForUpdates(): Promise<void> {
      }
      return;
    }
@@ -605,7 +616,7 @@ index 940024b..f7f6f96 100644
    if (now - updateState.lastCheckedAt >= interval) {
      await runCheckForUpdates(true);
    }
-@@ -7531,6 +7705,232 @@ async function closeCurrentModal(): Promise<void> {
+@@ -7531,6 +7709,232 @@ async function closeCurrentModal(): Promise<void> {
    await setModal({ kind: "none" });
  }
  
@@ -838,7 +849,7 @@ index 940024b..f7f6f96 100644
  async function setModal(
    next: ModalMode,
    opts?: { preserveReturnStack?: boolean }
-@@ -7967,16 +8367,16 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -7967,16 +8371,16 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          <div class="modal-card profile-card-modal">
            <div class="modal-title">${isSelf ? tHtml("我的资料") : tHtml("成员资料")}</div>
            <div class="profile-card-head">
@@ -859,7 +870,7 @@ index 940024b..f7f6f96 100644
                </div>
              </div>
            </div>
-@@ -8380,7 +8780,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -8380,7 +8784,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                <div class="self-hosted-status-head">
                  <div>
                    <div class="self-hosted-account-label">${tHtml("已登录：{0}", escapeHtml(state.settings.webdav?.username || "-"))}</div>
@@ -868,7 +879,7 @@ index 940024b..f7f6f96 100644
                  </div>
                  <span class="self-hosted-badge ${badgeClass}">${escapeHtml(badgeLabel)} · seq #${seqVal}</span>
                </div>
-@@ -9648,6 +10048,28 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9648,6 +10052,28 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        Boolean(pickerContent)
      );
  
@@ -897,7 +908,7 @@ index 940024b..f7f6f96 100644
      return `
        <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
          <div class="modal-card group-modal-card">
-@@ -9668,6 +10090,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9668,6 +10094,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                <label class="group-muted-toggle"><input id="modal-group-muted-input" type="checkbox" ${gModal.mutedDraft ? "checked" : ""} ${saving ? "disabled" : ""} /> ${tHtml("消息免打扰（只显示红点）")}</label>
              </div>
            </div>
@@ -905,7 +916,7 @@ index 940024b..f7f6f96 100644
            <div class="group-picker-head-row">
              <div class="modal-desc">${tHtml("选择参与群聊的网页账号或 API / CLI 成员")}</div>
              <button id="open-external-agents-from-group-btn" class="mini-btn primary-text" type="button" ${saving ? "disabled" : ""}>${tHtml("+ 管理 API/CLI")}</button>
-@@ -11384,12 +11807,11 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -11384,12 +11811,11 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
          <div class="modal-card dashboard-modal-card">
            <div class="dash-head-row">
@@ -922,7 +933,7 @@ index 940024b..f7f6f96 100644
            <div class="dash-kpi-grid">
              <div class="dash-kpi-card">
                <div class="dash-kpi-label">${tHtml("总账号")}</div>
-@@ -11522,9 +11944,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -11522,9 +11948,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                    </table>`
              }
            </div>
@@ -932,7 +943,7 @@ index 940024b..f7f6f96 100644
          </div>
        </div>
      `;
-@@ -12683,6 +13102,90 @@ function renderMobileContactsTab(state: ManagerSnapshot): string {
+@@ -12683,6 +13106,90 @@ function renderMobileContactsTab(state: ManagerSnapshot): string {
    `;
  }
  
@@ -1023,7 +1034,7 @@ index 940024b..f7f6f96 100644
  function renderMobileMeTab(state: ManagerSnapshot): string {
    const hasUpdate = Boolean(updateState.result?.hasUpdate);
    const supportsPool = supportsAccountProxy(state.platform);
-@@ -12699,7 +13202,6 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+@@ -12699,7 +13206,6 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
            const acct = state.cloudAccount;
            const loggedIn = Boolean(acct?.loggedIn);
            const acctName = acct?.username?.trim() || "";
@@ -1031,7 +1042,7 @@ index 940024b..f7f6f96 100644
            const isPro = isEffectiveAccountPro(state);
            const showProUi = shouldShowProAccountUi(state);
            const expMs = acct?.planExpiresAtMs || proLicenseStatus?.expiresAtMs || 0;
-@@ -12707,7 +13209,7 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+@@ -12707,7 +13213,7 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
            if (!loggedIn) {
              return `
                <button id="open-account-btn" class="me-profile-card is-clickable" type="button">
@@ -1040,7 +1051,7 @@ index 940024b..f7f6f96 100644
                  <div class="me-profile-meta">
                    <div class="me-profile-name">${tHtml("登录 / 注册云澜 Muse账号")}</div>
                    <div class="me-profile-sub">${tHtml(showProUi ? "{0} 个账号 · {1} 个群聊 · 多端同步与会员权益" : "{0} 个账号 · {1} 个群聊 · 多端云同步与设备管理", state.accounts.length, state.groupChats.length)}</div>
-@@ -12718,7 +13220,7 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+@@ -12718,7 +13224,7 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
            }
            return `
              <button id="open-account-btn" class="me-profile-card is-clickable" type="button">
@@ -1049,7 +1060,7 @@ index 940024b..f7f6f96 100644
                <div class="me-profile-meta">
                  <div class="me-profile-title-row">
                    <span class="me-profile-name">${escapeHtml(acctName)}</span>
-@@ -12843,6 +13345,11 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+@@ -12843,6 +13349,11 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
            }
          </div>
  
@@ -1061,7 +1072,7 @@ index 940024b..f7f6f96 100644
          <div class="me-section-title">${tHtml("偏好与系统")}</div>
          <div class="me-section">
            <button id="settings-btn" class="me-cell" type="button">
-@@ -13466,8 +13973,8 @@ function renderDirectChatShell(state: ManagerSnapshot, cfg: DirectShellConfig):
+@@ -13466,8 +13977,8 @@ function renderDirectChatShell(state: ManagerSnapshot, cfg: DirectShellConfig):
      : "group-chat-stage cue-direct-stage";
    const attachTrayHtml = renderComposerAttachTray(attached, "data-remove-attach-idx");
    const attachTitle = isMobile
@@ -1072,7 +1083,7 @@ index 940024b..f7f6f96 100644
    const inputPlaceholder = isMobile
      ? t("给 {0} 发消息…", cfg.displayName)
      : t("给 {0} 发消息（支持图片/文件拖入或粘贴，Enter 发送，Shift+Enter 换行）", cfg.displayName);
-@@ -13571,10 +14078,9 @@ function renderDirectChatShell(state: ManagerSnapshot, cfg: DirectShellConfig):
+@@ -13571,10 +14082,9 @@ function renderDirectChatShell(state: ManagerSnapshot, cfg: DirectShellConfig):
        ${cueStageError ? `<div class="update-error-box cue-direct-err" role="alert">${escapeHtml(tBackend(cueStageError))}</div>` : ""}
        <div class="group-messages" data-chat-scroll-key="direct:${escapeHtml(cfg.providerId)}:${escapeHtml(cfg.uuid)}">${renderHistory(page)}${msgsHtml}</div>
        <div class="group-composer cue-direct-composer">
@@ -1085,7 +1096,7 @@ index 940024b..f7f6f96 100644
            <button id="direct-template-btn" class="btn direct-attach-btn" type="button" title="${tHtml("管理 / 插入 Prompt 模板（输入 / 也可呼出）")}">${ICON_TEMPLATE}</button>
            <button id="direct-note-btn" class="btn direct-attach-btn" type="button" title="${tHtml("从笔记本引用内容")}">${ICON_NOTEBOOK_SM}</button>
            <div class="composer-input-box">
-@@ -16021,9 +16527,8 @@ function renderGroupRightStage(state: ManagerSnapshot): string {
+@@ -16021,9 +16531,8 @@ function renderGroupRightStage(state: ManagerSnapshot): string {
          <div class="group-input-wrap">
            <div id="group-mention-menu" class="group-mention-menu" hidden></div>
            <div id="group-slash-menu" class="group-mention-menu slash-menu" hidden></div>
@@ -1097,7 +1108,7 @@ index 940024b..f7f6f96 100644
              <button id="group-template-btn" class="btn direct-attach-btn" type="button" title="${tHtml("Prompt 快捷指令模板（输入 / 呼出）")}">${ICON_TEMPLATE}</button>
              <button id="group-note-btn" class="btn direct-attach-btn" type="button" title="${tHtml("从笔记本引用内容")}">${ICON_NOTEBOOK_SM}</button>
              <div class="composer-input-box">
-@@ -19215,14 +19720,19 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -19215,14 +19724,19 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
    ) => {
      if (!files || files.length === 0) return;
      const maxSize = 50 * 1024 * 1024;
@@ -1120,7 +1131,7 @@ index 940024b..f7f6f96 100644
            isMobilePlatform(state.platform)
              ? t("文件「{0}」超过 {1} 限制", file.name, "50MB")
              : t("文件「{0}」超过 50MB，请点击「+」选择以本地路径附加", file.name)
-@@ -19258,13 +19768,14 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -19258,13 +19772,14 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
            size: file.size,
            isBinary: true,
            dataBase64: base64,
@@ -1138,7 +1149,7 @@ index 940024b..f7f6f96 100644
      rerenderPreservingScroll();
    };
  
-@@ -19287,9 +19798,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -19287,9 +19802,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        return;
      }
      const current = [...(store[key] ?? [])];
@@ -1150,7 +1161,7 @@ index 940024b..f7f6f96 100644
        rerenderPreservingScroll();
        return;
      }
-@@ -19299,7 +19810,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -19299,7 +19814,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        });
        if (!picked || picked.length === 0) return;
        for (const item of picked) {
@@ -1159,7 +1170,7 @@ index 940024b..f7f6f96 100644
          current.push({
            name: item.name,
            mimeType: item.mimeType,
-@@ -23074,10 +23585,8 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -23074,10 +23589,8 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
    document.querySelector("#check-update-btn")?.addEventListener("click", async () => {
      if (modal.kind !== "none") return;
      await setModal({ kind: "update" });
@@ -1172,7 +1183,7 @@ index 940024b..f7f6f96 100644
        await runCheckForUpdates(false);
      }
    });
-@@ -24505,6 +25014,51 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -24505,6 +25018,51 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      });
    });
  
@@ -1224,7 +1235,7 @@ index 940024b..f7f6f96 100644
    const commitKnowledgeSkillDraft = (
      kModal: Extract<ModalMode, { kind: "group-knowledge" }>
    ): boolean => {
-@@ -26578,9 +27132,24 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -26578,9 +27136,24 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      });
    };
  
@@ -1251,7 +1262,7 @@ index 940024b..f7f6f96 100644
    document.querySelector("#open-custom-provider-btn")?.addEventListener("click", () => {
      void openCustomProviderModal();
    });
-@@ -27091,7 +27660,13 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -27091,7 +27664,13 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      cur.refreshingAll = true;
      render();
      try {
@@ -1266,7 +1277,7 @@ index 940024b..f7f6f96 100644
      } catch {
      } finally {
        dashboardRefreshingAll = false;
-@@ -28210,7 +28785,7 @@ async function bootstrap(): Promise<void> {
+@@ -28210,7 +28789,7 @@ async function bootstrap(): Promise<void> {
    }, 3000);
    window.setInterval(() => {
      void maybeAutoCheckForUpdates();
@@ -1275,7 +1286,7 @@ index 940024b..f7f6f96 100644
    window.addEventListener("focus", () => {
      if (clearUnreadForActiveSelection(snapshot)) {
        rerenderPreservingScroll();
-@@ -28291,6 +28866,23 @@ async function bootstrap(): Promise<void> {
+@@ -28291,6 +28870,23 @@ async function bootstrap(): Promise<void> {
        void maybeAutoCheckForUpdates();
      }
    });
