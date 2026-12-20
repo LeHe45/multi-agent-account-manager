@@ -10,28 +10,23 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Try patch strategies and verify rejects
+      - name: Apply patch chain and verify rejects
         shell: bash
         run: |
           git fetch --unshallow || true
+          git restore --source=04372a1 --worktree -- . ":(exclude)yunlan-muse-v0.10.15.patch"
           git show HEAD:yunlan-muse-v0.10.15.patch > /tmp/yunlan-muse-v0.10.15.patch
+          git apply --whitespace=nowarn /tmp/yunlan-muse-v0.10.15.patch
           git show HEAD:yunlan-v0.10.17.patch > /tmp/yunlan-v0.10.17.patch
-          for strat in c1 c0 ignorews threeway patchfuzz; do
-            echo "=== STRATEGY $strat ==="
-            git clean -fd >/dev/null 2>&1 || true
-            git restore --source=04372a1 --worktree -- . ":(exclude)yunlan-muse-v0.10.15.patch"
-            git apply --whitespace=nowarn /tmp/yunlan-muse-v0.10.15.patch || echo APPLY15_FAIL
-            case $strat in
-              c1) git apply --reject -C1 --whitespace=nowarn --exclude=.github/workflows/release.yml /tmp/yunlan-v0.10.17.patch || true ;;
-              c0) git apply --reject -C0 --whitespace=nowarn --exclude=.github/workflows/release.yml /tmp/yunlan-v0.10.17.patch || true ;;
-              ignorews) git apply --reject --ignore-whitespace --exclude=.github/workflows/release.yml /tmp/yunlan-v0.10.17.patch || true ;;
-              threeway) git apply --3way --exclude=.github/workflows/release.yml /tmp/yunlan-v0.10.17.patch || true ;;
-              patchfuzz) patch -p1 --fuzz=3 --ignore-whitespace -i /tmp/yunlan-v0.10.17.patch || true ;;
-            esac
-            perl -i -pe 's/0\.10\.15/0.10.17/g' package.json package-lock.json src-tauri/Cargo.toml src-tauri/Cargo.lock src-tauri/tauri.conf.json
-            git show HEAD:ci-dedupe.py > ci-dedupe.py
-            python3 ci-dedupe.py
-            git show HEAD:ci-verify.py > ci-verify.py
-            python3 ci-verify.py || echo "VERIFY_FAIL $strat"
-            echo "=== END $strat ==="
-          done
+          git apply --reject -C1 --whitespace=nowarn --exclude=.github/workflows/release.yml /tmp/yunlan-v0.10.17.patch || true
+          perl -i -pe 's/0\.10\.15/0.10.17/g' package.json package-lock.json src-tauri/Cargo.toml src-tauri/Cargo.lock src-tauri/tauri.conf.json
+          git show HEAD:ci-dedupe.py > ci-dedupe.py
+          python3 ci-dedupe.py
+          git show HEAD:ci-verify.py > ci-verify.py
+          python3 ci-verify.py
+      - name: Typecheck and build frontend
+        shell: bash
+        run: |
+          npm ci --ignore-scripts
+          npx tsc --noEmit
+          npx vite build
