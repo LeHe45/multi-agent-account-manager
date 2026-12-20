@@ -1,15 +1,14 @@
 import pathlib, re
 p = pathlib.Path('src/main.ts')
 lines = p.read_text(encoding='utf-8').splitlines(True)
-out = []
-seen = set()
-i = 0
-while i < len(lines):
-    m = re.match(r'(?:export )?(?:async )?function ([A-Za-z_$][A-Za-z0-9_$]*)\s*\(', lines[i])
-    if m:
+names = ['quotaWindowGroupKey']
+for name in names:
+    starts = [i for i, l in enumerate(lines) if re.match(r'\s*(?:export )?(?:async )?function ' + name + r'\s*\(', l)]
+    print(name, starts)
+    for start in reversed(starts[1:]):
         depth = 0
         started = False
-        j = i
+        j = start
         while j < len(lines):
             depth += lines[j].count('{') - lines[j].count('}')
             if '{' in lines[j]:
@@ -17,14 +16,6 @@ while i < len(lines):
             j += 1
             if started and depth <= 0:
                 break
-        if m.group(1) in seen:
-            print('dedupe', m.group(1))
-            i = j
-            continue
-        seen.add(m.group(1))
-        out.extend(lines[i:j])
-        i = j
-        continue
-    out.append(lines[i])
-    i += 1
-p.write_text(''.join(out), encoding='utf-8')
+        print('dedupe', name, start, j)
+        del lines[start:j]
+p.write_text(''.join(lines), encoding='utf-8')
