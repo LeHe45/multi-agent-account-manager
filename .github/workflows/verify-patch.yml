@@ -1,29 +1,28 @@
 name: Verify patch
 on:
+  push:
+    branches: ["main"]
+    paths: ["yunlan-v0.10.18.patch.part*", ".github/workflows/verify-patch.yml"]
   workflow_dispatch:
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
-      - name: Apply patch chain and verify rejects
+      - name: Apply v0.10.18 patch on baseline
         shell: bash
         run: |
-          git fetch --unshallow || true
-          git restore --source=04372a1 --worktree -- . ":(exclude)yunlan-muse-v0.10.15.patch"
-          git show HEAD:yunlan-muse-v0.10.15.patch > /tmp/yunlan-muse-v0.10.15.patch
-          git apply --whitespace=nowarn /tmp/yunlan-muse-v0.10.15.patch
-          git show HEAD:yunlan-v0.10.17.patch > /tmp/yunlan-v0.10.17.patch
-          git apply --reject --whitespace=nowarn --exclude=.github/workflows/release.yml /tmp/yunlan-v0.10.17.patch || true
-          perl -i -pe 's/0\.10\.15/0.10.17/g' package.json package-lock.json src-tauri/Cargo.toml src-tauri/Cargo.lock src-tauri/tauri.conf.json
-          git show HEAD:ci-dedupe.py > ci-dedupe.py
-          python3 ci-dedupe.py
-          git show HEAD:ci-verify.py > ci-verify.py
-          python3 ci-verify.py
+          for i in 1 2 3; do git show HEAD:yunlan-v0.10.18.patch.part$i; done > /tmp/yunlan-v0.10.18.patch
+          git reset --hard 04372a1
+          git apply --whitespace=nowarn /tmp/yunlan-v0.10.18.patch
+          grep -H '0.10.18' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
+          ! grep -RIn 'sync.lehe\|/v1/telemetry' src src-tauri/src
       - name: Typecheck and build frontend
         shell: bash
         run: |
