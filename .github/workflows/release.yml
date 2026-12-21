@@ -117,8 +117,7 @@ jobs:
       - name: Build social-bridge sidecar binaries
         if: steps.pro_overlay.outputs.enabled == 'true'
         run: node .pro-overlay/scripts/build-social-bridge.mjs --targets ${{ matrix.targets }} --out-dir src-tauri/binaries
-      - env:
-        run: npm run tauri -- build ${{ matrix.build }} --config ${{ steps.pro_overlay.outputs.enabled == 'true' && 'src-tauri/tauri.desktop.pro.conf.json' || 'src-tauri/tauri.desktop.conf.json' }} --ci
+      - run: npm run tauri -- build ${{ matrix.build }} --config ${{ steps.pro_overlay.outputs.enabled == 'true' && 'src-tauri/tauri.desktop.pro.conf.json' || 'src-tauri/tauri.desktop.conf.json' }} --ci
       - name: Pack macOS DMG and update archive
         if: matrix.name == 'macOS'
         run: |
@@ -296,7 +295,6 @@ jobs:
           PY
       - name: Build test APK
         if: env.APK_VARIANT == 'debug'
-        env:
         run: |
           ok=0
           for attempt in 1 2 3; do
@@ -315,7 +313,6 @@ jobs:
           cp "$debug_apk" "$RUNNER_TEMP/account-manager-debug.apk"
       - name: Build release APK
         if: env.APK_VARIANT == 'release'
-        env:
         run: |
           ok=0
           for attempt in 1 2 3; do
@@ -451,7 +448,6 @@ jobs:
           done
       - run: npm ci
       - name: Build unsigned iOS IPA
-        env:
         run: bash scripts/build-ios-ipa.sh
       - uses: actions/upload-artifact@v7
         with:
