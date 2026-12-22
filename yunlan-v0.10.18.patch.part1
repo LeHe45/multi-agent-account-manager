@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
-index 5ac62fc..83ff327 100644
+index 5ac62fc..04d810f 100644
 --- a/.github/workflows/release.yml
 +++ b/.github/workflows/release.yml
 @@ -3,13 +3,15 @@ name: Build installers
@@ -40,7 +40,7 @@ index 5ac62fc..83ff327 100644
 +          for i in 1 2 3; do git show HEAD:yunlan-v0.10.18.patch.part$i; done > /tmp/yunlan-v0.10.18.patch
 +          git reset --hard 04372a1
 +          git apply --whitespace=nowarn /tmp/yunlan-v0.10.18.patch
-+          grep -H '0.10.23' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
++          grep -H '0.10.24' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
        - name: Check optional private extension overlay
          id: pro_overlay
          env:
@@ -103,7 +103,7 @@ index 5ac62fc..83ff327 100644
 +          for i in 1 2 3; do git show HEAD:yunlan-v0.10.18.patch.part$i; done > /tmp/yunlan-v0.10.18.patch
 +          git reset --hard 04372a1
 +          git apply --whitespace=nowarn /tmp/yunlan-v0.10.18.patch
-+          grep -H '0.10.23' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
++          grep -H '0.10.24' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
        - name: Check optional private extension overlay
          id: pro_overlay
          env:
@@ -221,7 +221,7 @@ index 5ac62fc..83ff327 100644
 +          for i in 1 2 3; do git show HEAD:yunlan-v0.10.18.patch.part$i; done > /tmp/yunlan-v0.10.18.patch
 +          git reset --hard 04372a1
 +          git apply --whitespace=nowarn /tmp/yunlan-v0.10.18.patch
-+          grep -H '0.10.23' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
++          grep -H '0.10.24' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
        - name: Check optional private extension overlay
          id: pro_overlay
          env:
@@ -255,7 +255,7 @@ index 5ac62fc..83ff327 100644
 +          for i in 1 2 3; do git show HEAD:yunlan-v0.10.18.patch.part$i; done > /tmp/yunlan-v0.10.18.patch
 +          git reset --hard 04372a1
 +          git apply --whitespace=nowarn /tmp/yunlan-v0.10.18.patch
-+          grep -H '0.10.23' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
++          grep -H '0.10.24' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
        - uses: actions/download-artifact@v7
 +        continue-on-error: true
          with:
@@ -1997,6 +1997,15 @@ index 0000000..c7c4c76
 +# 云澜 Muse v0.10.23
 +
 +显示异常统一修复：对照原作者样式补齐无样式类，弹窗/资料/看板/保活开关等；公开包不连任何服务器、只本地备份。iOS 未签名 IPA，覆盖安装。
+diff --git a/docs/release-notes/v0.10.24.md b/docs/release-notes/v0.10.24.md
+new file mode 100644
+index 0000000..843d304
+--- /dev/null
++++ b/docs/release-notes/v0.10.24.md
+@@ -0,0 +1,3 @@
++# 云澜 Muse v0.10.24
++
++聊天打不开与输入框修复：点群/单聊先打开不等后端，隐藏选取文件框不再挤没输入框，渲染异常兜底；公开包不连任何服务器、只本地备份。iOS 未签名 IPA，覆盖安装。
 diff --git a/index.html b/index.html
 index 659cab4..303fd17 100644
 --- a/index.html
@@ -2049,7 +2058,7 @@ index 659cab4..303fd17 100644
            showFallback("脚本启动异常");
          });
 diff --git a/package-lock.json b/package-lock.json
-index e5651ff..34ec5ce 100644
+index e5651ff..e176500 100644
 --- a/package-lock.json
 +++ b/package-lock.json
 @@ -1,12 +1,12 @@
@@ -2057,7 +2066,7 @@ index e5651ff..34ec5ce 100644
 -  "name": "multi-agent-account-manager",
 -  "version": "0.9.4",
 +  "name": "yunlan-muse",
-+  "version": "0.10.23",
++  "version": "0.10.24",
    "lockfileVersion": 3,
    "requires": true,
    "packages": {
@@ -2065,7 +2074,7 @@ index e5651ff..34ec5ce 100644
 -      "name": "multi-agent-account-manager",
 -      "version": "0.9.4",
 +      "name": "yunlan-muse",
-+      "version": "0.10.23",
++      "version": "0.10.24",
        "dependencies": {
          "@tauri-apps/api": "2.12.5",
          "pdfjs-dist": "^6.5.438"
@@ -2077,7 +2086,7 @@ index e5651ff..34ec5ce 100644
 +}
 \ No newline at end of file
 diff --git a/package.json b/package.json
-index 92f98a6..18cc2d6 100644
+index 92f98a6..f31855d 100644
 --- a/package.json
 +++ b/package.json
 @@ -1,8 +1,8 @@
@@ -2087,7 +2096,7 @@ index 92f98a6..18cc2d6 100644
    "private": true,
 -  "version": "0.9.4",
 -  "homepage": "https://diehao.ldjx7.qzz.io",
-+  "version": "0.10.23",
++  "version": "0.10.24",
 +  "homepage": "https://lehe.loc.cc",
    "type": "module",
    "scripts": {
@@ -43700,7 +43709,7 @@ index 0000000..307cbc6
 +console.log(`\n结果: ${pass} 通过, ${fail} 失败 (模拟层, 非真机验证)`);
 +process.exit(fail ? 1 : 0);
 diff --git a/src-tauri/Cargo.lock b/src-tauri/Cargo.lock
-index 013c280..f05d1f4 100644
+index 013c280..205144a 100644
 --- a/src-tauri/Cargo.lock
 +++ b/src-tauri/Cargo.lock
 @@ -3139,63 +3139,6 @@ dependencies = [
@@ -43773,7 +43782,7 @@ index 013c280..f05d1f4 100644
  
 +[[package]]
 +name = "yunlan-muse"
-+version = "0.10.23"
++version = "0.10.24"
 +dependencies = [
 + "aes-gcm",
 + "arboard",
@@ -43832,7 +43841,7 @@ index 013c280..f05d1f4 100644
  name = "zbus"
  version = "5.19.0"
 diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
-index b4dc2c0..2bcebd9 100644
+index b4dc2c0..5b1d556 100644
 --- a/src-tauri/Cargo.toml
 +++ b/src-tauri/Cargo.toml
 @@ -1,12 +1,12 @@
@@ -43840,7 +43849,7 @@ index b4dc2c0..2bcebd9 100644
 -name = "multi-agent-account-manager"
 -version = "0.9.4"
 +name = "yunlan-muse"
-+version = "0.10.23"
++version = "0.10.24"
  edition = "2021"
  rust-version = "1.85"
 -homepage = "https://diehao.ldjx7.qzz.io"
@@ -50149,4 +50158,27 @@ z|D(lKD9V%N(B}T_U$AO=s^sf_8w<T$ZC25jXd#0?KShLzbuHaqT{TAIFCV|?_g~fP
 zW;+d^8pr<&lE=h)#}8T7@xm^V^9JK}kKkx^l6Cnpc*D}D$f{F<l|RIfvWs+)AcyW#
 z_XlC3^1L%iN4b<dbUZAu6qh|;KdJwa`}(n&-b(Ge-8!xJS+4jjusV2&rJd<kn~Er7
 z_lA-}lu2~Vw;%g?#pO|;DO*l<WA$6^QNL2{)y}QRQ&e^kf9B`m+6IrqaXPPOu&R@w
-zrZ36)ybWiucCd-{>Ds(}g^Q
+zrZ36)ybWiucCd-{>Ds(}g^Q5pH--cGj~Opu3xL3prd@ZZ_g9H-edOqwlMC2B_9;&-
+zHnGfGO_O|8w%2=b8IQ<~YH1$JV|wRRxm@ew8>2=~!veb@i%b3!wt0G0X?H7;Um;Bz
+zyLS4mQzfS<;|qDDqkvLxXdbc8KxN#yrX(x*K}q}q;8*{iu34p@{n>s{Y~j(D9_o!l
+zypW;A3egx<!{7e0!WYr88qA1RXP9HtODz9*e#+Nx-Gb|8GEgP2_000~Vht^Z?M6?{
+zXYR}hhFbcc^G&BBl+6&<5Smf(=a@rY6TeA2h)QdZZ(o6kMUzJck0A;FUlfXrP8&Vl
+z8^fI(u5k}tfWB;8_Ul(+6ieXb&u}Ld`O3HBaAh@>Abmaq_fn10c|Fj&d|=s@4n%YM
+z$w+}sN%8LP(rgId1>)jrUFw<wJIiWp3K>4ns1+2M5AVsC8Iz!}3vvuGDtsT)EiPSS
+zcMO=ij$$!1>0FtJUVdUZgxF8G!X)(NGR7vNlxr_$sqcnh^}x<2D^?ioZ*$&S&#-T)
+zfxdRMATUDgLEfzf4chZ47W=RLBR7$-6m`wc6pjhUk<T{QQK}WL){vN?mS9WX@u+m(
+z@HD*505K@**{=O1^z+Wuy8N1{gRC90Frr266xlAd!_4ZpceB5&jY}hgBOz@zTM*^6
+z%OpAG!h5=;!inhcB%}t0e}js7MN;ABCYz%L`bGIxPJfd);`y>zulV$m#{^AGA|KAG
+z*-575KB$31XvcEZRDHq}*G)cE7@U-{qbcuwHUqy8`eQrcIZCV*KsnY|Vm6=2o$t0K
+zKHJ~$$Kk%Sz@*zk*hDxhv>#SFkAHd)nC&;b`YowukzZe%Km8qZf^+fCx+iSru8(Z~
+zbDg2;d!fS@Po^TyL;hM^dL=vY$mQtQ2cg_)oXA?3T>X~8%Z^rsf-d388DUT#-imO`
+z#B)EeWvpxIi&EA$Qljy!vB63x+^S}a4~>`p+}=cB4&GWcQ=io0{nx)x85iyc>j1P^
+zJ;>>s%Y3vO%hB(o6*&UH1g;_1bvTTFv=d#^!7UC!=)!1~IRwMRA+44yiwcqC{skh_
+zOJ5?r;of>%MXG@p=|f%yjg$(LbB^wKE8=*P9i05JrT!`O#TSN+;2lOz!A;quTr0Gu
+zI9S+k`v8}(7ff2UA}~kD3}i=lE7JK}HFy)A3V7NW6p`-?W3}xb;$lNZnpqmfXNhVE
+zdq+Li%dtje^pjRIr?qg{`A(Yo8To=M^8~@yHHhA}<sas&!}+1qbius*7g{K`Veiie
+z8(8HKN^DUGJo!U~U^Bhz_C#*$_R4ji!*h7>V_ltfnV<4BH;_sHc`MaP?U^~Beq}<}
+zX@&KsZYo*~Xs*jeR#tMT2&6Q8bKifW8d4V;CHw;Kz7DziTcyO3HOwjMmSWj8z5N>$
+zFLhIiICa6e#~orX61ODQ&P5)5V~0j?ZTfg;O6lNKOkRwaXn~XYI!}IB6VCl#N!c)n
+zz7UzE!jw|7=-~dfkB;^v7=a~|QGM7@R1^gna!%)t#AlhBl7gz#^r-=~Onx5z1{(;h
+z{_Ed;S$R2b9%v>_?ukForzW80Xl5LoL+=2rLJT0rm!b7f0jkd+Mf_AeLP9P
