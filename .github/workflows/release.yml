@@ -10,8 +10,8 @@ on:
       android_variant:
         description: Android build type
         type: choice
-        options: [release, debug]
-        default: release
+        options: [debug]
+        default: debug
         required: true
       publish_release:
         description: Publish GitHub Release
@@ -134,7 +134,9 @@ jobs:
           dmg_stage="$RUNNER_TEMP/dmg-stage"
           rm -rf "$dmg_stage" "$dmg_dir"
           mkdir -p "$dmg_stage" "$dmg_dir"
-          cp -R "$app_path" "$dmg_stage/$app_name"
+          ditto "$app_path" "$dmg_stage/$app_name"
+          echo "app size:"; du -sh "$dmg_stage/$app_name"; test -d "$dmg_stage/$app_name/Contents/MacOS"
+          app_kb=$(du -sk "$dmg_stage/$app_name" | awk '{print $1}'); if [ "$app_kb" -lt 1024 ]; then echo ".app too small: ${app_kb}KB" >&2; ls -laR "$dmg_stage/$app_name" | head -50; exit 1; fi
           ln -s /Applications "$dmg_stage/Applications"
           touch "$dmg_stage/.metadata_never_index"
 
@@ -152,6 +154,9 @@ jobs:
             echo "Failed to create macOS DMG after 5 attempts" >&2
             exit 1
           fi
+          ls -lh "$dmg_out"
+          dmg_kb=$(du -k "$dmg_out" | awk '{print $1}'); if [ "$dmg_kb" -lt 1024 ]; then echo "DMG too small: ${dmg_kb}KB, .app not included" >&2; exit 1; fi
+          hdiutil verify "$dmg_out"
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
@@ -171,7 +176,7 @@ jobs:
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "1"
       CARGO_PROFILE_RELEASE_PANIC: abort
       CARGO_PROFILE_RELEASE_STRIP: "true"
-      APK_VARIANT: ${{ (github.ref_type == 'tag' || github.event_name == 'push') && 'release' || inputs.android_variant }}
+      APK_VARIANT: debug
     steps:
       - uses: actions/checkout@v7
         with:
@@ -311,59 +316,11 @@ jobs:
           debug_apk=$(find src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*.apk' | head -n 1)
           : "${debug_apk:?Missing debug APK}"
           cp "$debug_apk" "$RUNNER_TEMP/account-manager-debug.apk"
-      - name: Build release APK
-        if: env.APK_VARIANT == 'release'
-        run: |
-          ok=0
-          for attempt in 1 2 3; do
-            if npm run tauri -- android build --apk --target aarch64 --ci; then
-              ok=1
-              break
-            fi
-            echo "Android release APK build failed on attempt $attempt, retrying..." >&2
-            sleep 20
-          done
-          if [ "$ok" -ne 1 ]; then
-            exit 1
-          fi
-      - name: Sign release APK
-        if: env.APK_VARIANT == 'release'
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          umask 077
-          : "${ANDROID_KEYSTORE_BASE64:?Missing release keystore}"
-          keystore="$RUNNER_TEMP/android-release.keystore"
-          aligned="$RUNNER_TEMP/account-manager-aligned.apk"
-          trap 'rm -f "$keystore" "$aligned"' EXIT
-          printf %s "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
-          unsigned=$(find src-tauri/gen/android/app/build/outputs/apk -path '*/release/*-unsigned.apk' | head -n 1)
-          : "${unsigned:?Missing unsigned APK}"
-          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/zipalign" -P 16 -f 4 "$unsigned" "$aligned"
-          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" sign \
-            --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" \
-            --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
-            --v1-signing-enabled true \
-            --v2-signing-enabled true \
-            --v3-signing-enabled true \
-            --out "$RUNNER_TEMP/account-manager-release.apk" \
-            "$aligned"
       - name: Verify APK signature
         run: |
           apk=$(find "$RUNNER_TEMP" -maxdepth 1 -name 'account-manager-*.apk' | head -n 1)
           : "${apk:?Missing built APK}"
-          if [ "$APK_VARIANT" = "release" ]; then
-            verify_out=$("$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --min-sdk-version 23 --verbose "$apk")
-            echo "$verify_out"
-            echo "$verify_out" | grep -q "Verified using v1 scheme (JAR signing): true"
-            echo "$verify_out" | grep -q "Verified using v2 scheme (APK Signature Scheme v2): true"
-            echo "$verify_out" | grep -q "Verified using v3 scheme (APK Signature Scheme v3): true"
-          else
-            "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --verbose "$apk"
-          fi
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --verbose "$apk"
       - uses: actions/upload-artifact@v7
         with:
           name: android-universal-${{ env.APK_VARIANT }}
@@ -458,7 +415,7 @@ jobs:
   publish:
     name: Publish Release
     needs: [desktop, android, ios]
-    if: github.ref_type == 'tag' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true && inputs.android_variant == 'release')
+    if: ${{ always() && (github.ref_type == 'tag' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)) && (needs.ios.result == 'success' || needs.desktop.result == 'success' || needs.android.result == 'success') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -475,143 +432,69 @@ jobs:
           git apply --whitespace=nowarn /tmp/yunlan-v0.10.18.patch
           grep -H '0.10.18' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
       - uses: actions/download-artifact@v7
+        continue-on-error: true
         with:
           name: macos-universal-dmg
           path: ${{ runner.temp }}/artifacts/macos
       - uses: actions/download-artifact@v7
+        continue-on-error: true
         with:
           name: windows-x64-nsis
           path: ${{ runner.temp }}/artifacts/windows
       - uses: actions/download-artifact@v7
+        continue-on-error: true
         with:
-          name: android-universal-release
+          name: android-universal-debug
           path: ${{ runner.temp }}/artifacts/android
       - uses: actions/download-artifact@v7
+        continue-on-error: true
         with:
           name: ios-unsigned-ipa
           path: ${{ runner.temp }}/artifacts/ios
       - name: Prepare release assets and latest.json
         run: |
-          pub_dir="$RUNNER_TEMP/publish"
-          mkdir -p "$pub_dir"
-
-          mac_tar=$(find "$RUNNER_TEMP/artifacts/macos" -name '*.app.tar.gz' -type f | head -n 1)
-          mac_dmg=$(find "$RUNNER_TEMP/artifacts/macos" -name '*.dmg' -type f | head -n 1)
-          win_exe=$(find "$RUNNER_TEMP/artifacts/windows" -name '*-setup.exe' -type f | head -n 1)
-          android_apk=$(find "$RUNNER_TEMP/artifacts/android" -name '*-release.apk' -type f | head -n 1)
-          ios_ipa=$(find "$RUNNER_TEMP/artifacts/ios" -name '*.ipa' -type f | head -n 1)
-
-          if [ -z "$mac_tar" ] || [ -z "$mac_dmg" ] || [ -z "$win_exe" ] || [ -z "$android_apk" ] || [ -z "$ios_ipa" ]; then
-            echo "Missing required build artifact(s)" >&2
-            exit 1
-          fi
-
-          cp "$mac_tar" "$pub_dir/account-manager-macos-universal.app.tar.gz"
-          cp "$mac_dmg" "$pub_dir/account-manager-macos-universal.dmg"
-          cp "$win_exe" "$pub_dir/account-manager-windows-x64-setup.exe"
-          cp "$android_apk" "$pub_dir/account-manager-android-universal-release.apk"
-          cp "$ios_ipa" "$pub_dir/account-manager-ios-unsigned.ipa"
-
-          if [ ! -f browser-extension/manifest.json ]; then
-            echo "Missing browser-extension/manifest.json" >&2
-            exit 1
-          fi
-          zip -r "$pub_dir/account-manager-browser-extension.zip" browser-extension \
-            -x '*.DS_Store' '*__MACOSX*' '*.map'
-
+          pub_dir="$RUNNER_TEMP/publish"; mkdir -p "$pub_dir"
+          find1(){ find "$1" -name "$2" -type f 2>/dev/null | head -n 1; }
+          mac_tar=$(find1 "$RUNNER_TEMP/artifacts/macos" '*.app.tar.gz')
+          mac_dmg=$(find1 "$RUNNER_TEMP/artifacts/macos" '*.dmg')
+          win_exe=$(find1 "$RUNNER_TEMP/artifacts/windows" '*-setup.exe')
+          android_apk=$(find1 "$RUNNER_TEMP/artifacts/android" '*.apk')
+          ios_ipa=$(find1 "$RUNNER_TEMP/artifacts/ios" '*.ipa')
+          # 部分发布: 至少 iOS 或 Windows 有一个才发, 缺的平台后补
+          if [ -z "$ios_ipa" ] && [ -z "$win_exe" ]; then echo "No iOS/Windows artifact, skip publish" >&2; exit 1; fi
+          [ -n "$mac_tar" ] && cp "$mac_tar" "$pub_dir/account-manager-macos-universal.app.tar.gz"
+          # dmg 小于 1MB 视为坏包不发布
+          if [ -n "$mac_dmg" ] && [ "$(stat -c%s "$mac_dmg")" -gt 1048576 ]; then cp "$mac_dmg" "$pub_dir/account-manager-macos-universal.dmg"; else echo "skip missing/tiny dmg"; fi
+          [ -n "$win_exe" ] && cp "$win_exe" "$pub_dir/account-manager-windows-x64-setup.exe"
+          [ -n "$android_apk" ] && cp "$android_apk" "$pub_dir/account-manager-android-universal-debug.apk"
+          [ -n "$ios_ipa" ] && cp "$ios_ipa" "$pub_dir/account-manager-ios-unsigned.ipa"
+          if [ -f browser-extension/manifest.json ]; then zip -r "$pub_dir/account-manager-browser-extension.zip" browser-extension -x '*.DS_Store' '*__MACOSX*' '*.map'; fi
           cfg_version=$(jq -r '.version' src-tauri/tauri.conf.json)
-          if [ "${{ github.ref_type }}" = "tag" ]; then
-            tag="${GITHUB_REF_NAME}"
-            version=$(printf '%s' "$tag" | sed 's/^[vV]//')
-          else
-            version="$cfg_version"
-            tag="v${version}"
-          fi
-
-          mac_sha=$(sha256sum "$pub_dir/account-manager-macos-universal.app.tar.gz" | awk '{print $1}')
-          mac_size=$(stat -c%s "$pub_dir/account-manager-macos-universal.app.tar.gz")
-          win_sha=$(sha256sum "$pub_dir/account-manager-windows-x64-setup.exe" | awk '{print $1}')
-          win_size=$(stat -c%s "$pub_dir/account-manager-windows-x64-setup.exe")
-          apk_sha=$(sha256sum "$pub_dir/account-manager-android-universal-release.apk" | awk '{print $1}')
-          apk_size=$(stat -c%s "$pub_dir/account-manager-android-universal-release.apk")
-          ipa_sha=$(sha256sum "$pub_dir/account-manager-ios-unsigned.ipa" | awk '{print $1}')
-          ipa_size=$(stat -c%s "$pub_dir/account-manager-ios-unsigned.ipa")
-
-          base_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}"
-          pub_date=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          if [ "${{ github.ref_type }}" = "tag" ]; then tag="${GITHUB_REF_NAME}"; version=$(printf '%s' "$tag" | sed 's/^[vV]//'); else version="$cfg_version"; tag="v${version}"; fi
           notes_file="docs/release-notes/${tag}.md"
-          if [ -s "$notes_file" ]; then
-            notes=$(cat "$notes_file")
-          else
-            notes="本次更新修复已知问题，提升稳定性。下载后通过自签工具覆盖安装。"
-          fi
-
-          jq -n \
-            --arg version "$version" \
-            --arg notes "$notes" \
-            --arg pub_date "$pub_date" \
-            --arg release_page_url "https://github.com/${GITHUB_REPOSITORY}/releases/tag/${tag}" \
-            --arg mac_url "${base_url}/account-manager-macos-universal.app.tar.gz" \
-            --arg mac_sha "$mac_sha" \
-            --argjson mac_size "$mac_size" \
-            --arg win_url "${base_url}/account-manager-windows-x64-setup.exe" \
-            --arg win_sha "$win_sha" \
-            --argjson win_size "$win_size" \
-            --arg apk_url "${base_url}/account-manager-android-universal-release.apk" \
-            --arg apk_sha "$apk_sha" \
-            --argjson apk_size "$apk_size" \
-            --arg ipa_url "${base_url}/account-manager-ios-unsigned.ipa" \
-            --arg ipa_sha "$ipa_sha" \
-            --argjson ipa_size "$ipa_size" \
-            '{
-              version: $version,
-              notes: $notes,
-              pub_date: $pub_date,
-              release_page_url: $release_page_url,
-              platforms: {
-                macos: {
-                  url: $mac_url,
-                  sha256: $mac_sha,
-                  filename: "account-manager-macos-universal.app.tar.gz",
-                  size: $mac_size
-                },
-                windows: {
-                  url: $win_url,
-                  sha256: $win_sha,
-                  filename: "account-manager-windows-x64-setup.exe",
-                  size: $win_size
-                },
-                android: {
-                  url: $apk_url,
-                  sha256: $apk_sha,
-                  filename: "account-manager-android-universal-release.apk",
-                  size: $apk_size
-                },
-                ios: {
-                  url: $ipa_url,
-                  sha256: $ipa_sha,
-                  filename: "account-manager-ios-unsigned.ipa",
-                  size: $ipa_size
-                }
-              }
-            }' > "$pub_dir/latest.json"
-
+          if [ -s "$notes_file" ]; then notes=$(cat "$notes_file"); else notes="本次更新修复已知问题，提升稳定性。下载后通过自签工具覆盖安装。"; fi
+          PUB_DIR="$pub_dir" VERSION="$version" TAG="$tag" NOTES="$notes" python3 - <<'PYEOF'
+          import os,json,hashlib,pathlib,datetime
+          pub=pathlib.Path(os.environ["PUB_DIR"]); tag=os.environ["TAG"]
+          base=f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{tag}"
+          plats={}
+          for key,fn in [("macos","account-manager-macos-universal.app.tar.gz"),("windows","account-manager-windows-x64-setup.exe"),("android","account-manager-android-universal-debug.apk"),("ios","account-manager-ios-unsigned.ipa")]:
+              f=pub/fn
+              if f.exists(): plats[key]={"url":f"{base}/{fn}","sha256":hashlib.sha256(f.read_bytes()).hexdigest(),"filename":fn,"size":f.stat().st_size}
+          data={"version":os.environ["VERSION"],"notes":os.environ["NOTES"],"pub_date":datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),"release_page_url":f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/tag/{tag}","platforms":plats}
+          (pub/"latest.json").write_text(json.dumps(data,ensure_ascii=False,indent=2))
+          print("platforms:",list(plats))
+          PYEOF
           echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
           printf '%s\n' "$notes" > "$pub_dir/release-notes.txt"
+          ls -lh "$pub_dir"
       - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           pub_dir="$RUNNER_TEMP/publish"
-          files=(
-            "$pub_dir/account-manager-macos-universal.app.tar.gz"
-            "$pub_dir/account-manager-macos-universal.dmg"
-            "$pub_dir/account-manager-windows-x64-setup.exe"
-            "$pub_dir/account-manager-android-universal-release.apk"
-            "$pub_dir/account-manager-ios-unsigned.ipa"
-            "$pub_dir/account-manager-browser-extension.zip"
-            "$pub_dir/latest.json"
-          )
+          files=(); for f in "$pub_dir"/*; do [ "$(basename "$f")" = "release-notes.txt" ] || files+=("$f"); done
+          rm -f "$pub_dir/release-notes.txt.tmp"
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
             gh release edit "$RELEASE_TAG" --title "云澜 Muse $RELEASE_TAG" --notes-file "$pub_dir/release-notes.txt"
