@@ -1,3 +1,8 @@
+W+p$;*k`H=i3*5n(x>neOk9
+zm>|Wi+JihL=yr=fT3@HhPDgGQCv{pgnP@4p+ocGbZC2h2A7{@vL@1$3_Z3EJMJvUF
+zYE~yd(h=zzlB8}>)V56}qcwmBz|x}H``J4#{;$wKt*Z45P$rbw?@<tPg(vO4hH7ko
+zgD}`3jls0Bb)kiIDIN}q<Li$(UR|-A-cjbW)rKtA<yoRP9Ie+ZYK>8y37cnNL0G^u
+z@WksnNU1?fGuLt2OwK1!0NeGK2)p+C8EN<!-gm+~^eQ|ZN}vgDQ{Vd-|5^;9Sr)g@
 zUxY`Vg8t!tLofQib*bD@c*Py_n_p)+pUo{ru`1X>Sjxn_oS3FFAPgy4#h#ogOQuYd
 z^}lnMQz(V9Eav8mfn}Z$wSu7`StXx9Hy-=<_9Zm6)!|ozufaHS@iA00n)Oh;h}G9M
 zdQcBi@k_1LySmppC~T8IIwMe2vm3b7%X?Y*k5nv?Cp%oXODo-FC_$}hX~zKU*#oMU
@@ -32698,9 +32703,27 @@ index 72bc008..17cf663 100644
    pub async fn update_account_settings(
      self: &Arc<Self>,
 diff --git a/src-tauri/src/session_manager/auth_providers.rs b/src-tauri/src/session_manager/auth_providers.rs
-index 9556f89..a65f87d 100644
+index 9556f89..0d4d785 100644
 --- a/src-tauri/src/session_manager/auth_providers.rs
 +++ b/src-tauri/src/session_manager/auth_providers.rs
+@@ -1113,7 +1113,7 @@ impl SessionManager {
+       provider_id: ProviderId::cue(),
+       uuid: uuid.to_string(),
+     };
+-    let (snap_opt, notify_msg, desktop_action_target, acc_tz) = {
++    let (snap_opt, notify_msg, desktop_action_target, acc_tz, alias) = {
+       let mut locked = self.inner.lock().await;
+       let Some(acc) = locked
+         .store
+@@ -1376,7 +1376,7 @@ impl SessionManager {
+         return;
+       }
+       self.mark_store_dirty();
+-      (Some(Self::snapshot_from_locked(&locked)), notify_msg, desktop_action_target, acc_tz)
++      (Some(Self::snapshot_from_locked(&locked)), notify_msg, desktop_action_target, acc_tz, alias)
+     };
+ 
+     if let Some(snap) = snap_opt {
 @@ -1391,6 +1391,8 @@ impl SessionManager {
              Some("cue".to_string()),
              Some(uuid.to_string()),
@@ -33070,14 +33093,30 @@ index 36e3279..a35dcec 100644
          .send_muse_group_protocol_with_tracking(
            &base_key,
 diff --git a/src-tauri/src/session_manager/media_cache.rs b/src-tauri/src/session_manager/media_cache.rs
-index 03b5dba..2b2b14e 100644
+index 03b5dba..15c73e2 100644
 --- a/src-tauri/src/session_manager/media_cache.rs
 +++ b/src-tauri/src/session_manager/media_cache.rs
-@@ -1441,6 +1441,8 @@ impl SessionManager {
+@@ -1284,6 +1284,7 @@ impl SessionManager {
+         let mut emitted_snap: Option<ManagerSnapshot> = None;
+         let mut push_events: Vec<(String, crate::self_hosted_sync::SyncEventPayload)> = Vec::new();
+         let mut notify_info: Option<(String, String)> = None;
++        let mut notify_alias = String::new();
+         let mut updated_action_msgs: Vec<(String, String)> = Vec::new();
+ 
+         let processed = {
+@@ -1316,6 +1317,7 @@ impl SessionManager {
+           let webdav_cfg = locked.store.settings.webdav.clone();
+           let alias = Self::resolve_member_alias_locked(&locked, &key)
+             .unwrap_or_else(|| "Dot".to_string());
++          notify_alias = alias.clone();
+           if let Some(chat) = locked.store.cue_direct_chats.iter_mut().find(|c| {
+             c.provider_id.as_ref().unwrap_or(&ProviderId::cue()) == &key.provider_id
+               && c.account_uuid == key.uuid
+@@ -1441,6 +1443,8 @@ impl SessionManager {
                Some(key.provider_id.as_str().to_string()),
                Some(key.uuid.clone()),
                None,
-+              Some((alias.clone(), key.provider_id.as_str().to_string(), key.uuid.clone())),
++              Some((notify_alias.clone(), key.provider_id.as_str().to_string(), key.uuid.clone())),
 +              None,
              )
              .await;
@@ -33727,7 +33766,7 @@ index 812fd14..d9a934c 100644
          .as_deref(),
        Some("0123456789abcdef0123456789abcdef")
 diff --git a/src-tauri/src/updater.rs b/src-tauri/src/updater.rs
-index 56b614a..1d64e6e 100644
+index 56b614a..4546ba8 100644
 --- a/src-tauri/src/updater.rs
 +++ b/src-tauri/src/updater.rs
 @@ -6,16 +6,12 @@ use tauri::AppHandle;
@@ -33811,7 +33850,12 @@ index 56b614a..1d64e6e 100644
  fn manifest_to_update_result(
    _app: &AppHandle,
    current_version: &str,
-@@ -385,7 +387,10 @@ fn manifest_to_update_result(
+@@ -381,11 +383,14 @@ fn manifest_to_update_result(
+   let has_update = is_newer_version(current_version, &latest_version);
+   Some(UpdateCheckResult {
+     current_version: current_version.to_string(),
+-    latest_version,
++    latest_version: latest_version.clone(),
      has_update,
      release_notes: manifest.notes,
      pub_date: manifest.pub_date,
@@ -34342,17 +34386,101 @@ index 56b614a..1d64e6e 100644
    })
  }
  
-@@ -896,6 +429,9 @@ pub async fn download_and_install_update(
+@@ -896,91 +429,8 @@ pub async fn download_and_install_update(
    app: &AppHandle,
    req: InstallUpdateRequest,
  ) -> Result<InstallUpdateOutcome, String> {
+-  let validated_url = validate_download_url(&req.download_url)?;
+-  let _guard = UpdateLockGuard::try_acquire()?;
+-  let current_version = app.package_info().version.to_string();
+-  let user_agent = format!("multi-agent-account-manager/{current_version}");
+-  let fallback_name = default_filename_for_platform(&req.version, validated_url.as_str());
+-  let filename = sanitize_filename(req.filename.as_deref(), &fallback_name);
+-
+-  #[cfg(target_os = "android")]
+-  {
+-    let sha = extract_sha256_digest(req.sha256.as_deref());
+-    let res = crate::platform::mobile::download_and_install_apk(
+-      app,
+-      validated_url.as_str(),
+-      sha.as_deref(),
+-      &filename,
+-      &user_agent,
+-    )
+-    .await?;
+-    Ok(InstallUpdateOutcome {
+-      status: res.status,
+-      message: res.message,
+-    })
+-  }
+-
+-  #[cfg(target_os = "ios")]
+-  {
+-    let _ = (filename, user_agent);
+-    crate::platform::mobile::open_external_url(app, validated_url.as_str()).await?;
+-    Ok(InstallUpdateOutcome {
+-      status: "installer_launched".to_string(),
+-      message: "已在 Safari 打开新版 IPA 下载地址，下载后请通过自签工具覆盖安装".to_string(),
+-    })
+-  }
+-
+-  #[cfg(desktop)]
+-  {
+-    let (dest_path, downloaded) = match download_to_updates_cache(
+-      app,
+-      validated_url.as_str(),
+-      req.sha256.as_deref(),
+-      &filename,
+-      &user_agent,
+-    )
+-    .await
+-    {
+-      Ok(pair) => pair,
+-      Err(err) => {
+-        emit_progress(app, "error", 0, None, None, &err);
+-        return Err(err);
+-      }
+-    };
+-
+-    #[cfg(target_os = "macos")]
+-    {
+-      match install_macos_update(app, &dest_path, downloaded).await {
+-        Ok(outcome) => Ok(outcome),
+-        Err(err) => {
+-          emit_progress(app, "error", downloaded, Some(downloaded), None, &err);
+-          Err(err)
+-        }
+-      }
+-    }
+-
+-    #[cfg(windows)]
+-    {
+-      match install_windows_update(app, &dest_path, downloaded).await {
+-        Ok(outcome) => Ok(outcome),
+-        Err(err) => {
+-          emit_progress(app, "error", downloaded, Some(downloaded), None, &err);
+-          Err(err)
+-        }
+-      }
+-    }
+-
+-    #[cfg(all(not(target_os = "macos"), not(windows)))]
+-    {
+-      open::that_detached(&dest_path).map_err(|e| format!("打开更新文件失败: {e}"))?;
+-      let msg = "已下载更新包并打开文件";
+-      emit_progress(app, "ready", downloaded, Some(downloaded), Some(100), msg);
+-      Ok(InstallUpdateOutcome {
+-        status: "installer_launched".to_string(),
+-        message: msg.to_string(),
+-      })
+-    }
+-  }
 +  let _ = (&app, &req);
-+  return Err("公开包已关闭自动更新，不连接任何服务器。".to_string());
-+  #[allow(unreachable_code)]
-   let validated_url = validate_download_url(&req.download_url)?;
-   let _guard = UpdateLockGuard::try_acquire()?;
-   let current_version = app.package_info().version.to_string();
-@@ -1000,619 +536,3 @@ pub async fn open_external_url(app: &AppHandle, raw_url: &str) -> Result<(), Str
++  Err("公开包已关闭自动更新，不连接任何服务器。".to_string())
+ }
+ 
+ pub async fn open_external_url(app: &AppHandle, raw_url: &str) -> Result<(), String> {
+@@ -1000,619 +450,3 @@ pub async fn open_external_url(app: &AppHandle, raw_url: &str) -> Result<(), Str
      crate::platform::mobile::open_external_url(app, parsed.as_str()).await
    }
  }
@@ -35406,7 +35534,7 @@ index e99154b..160889f 100644
 +  "已完成 {0} 个账号": "Completed {0} accounts",
  } as const;
 diff --git a/src/main.ts b/src/main.ts
-index 531003f..838733f 100644
+index 531003f..0574eea 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -18,10 +18,8 @@ function localizeAccountAlias(alias: string | null | undefined): string {
@@ -37756,26 +37884,24 @@ index 531003f..838733f 100644
 +        <div class="me-section">
 +          <button id="settings-sponsor-btn" class="me-cell" type="button">
 +            <span class="me-cell-icon">${ICON_DASHBOARD}</span>
++            <span class="me-cell-main">
++              <span class="me-cell-label">${tHtml("Token 支持")}</span>
++              <span class="me-cell-sub">${tHtml("微信 / 支付宝支持乐何与小澜")}</span>
++            </span>
++            <span class="me-cell-arrow">›</span>
++          </button>
++          <button id="settings-community-btn" class="me-cell" type="button">
++            <span class="me-cell-icon">${ICON_DASHBOARD}</span>
              <span class="me-cell-main">
 -              <span class="me-cell-label">${tHtml("AI 交流群")}</span>
 -              <span class="me-cell-sub">${tHtml("QQ 群 1134249277 · 微信群 · Telegram 群")}</span>
-+              <span class="me-cell-label">${tHtml("Token 支持")}</span>
-+              <span class="me-cell-sub">${tHtml("微信 / 支付宝支持乐何与小澜")}</span>
++              <span class="me-cell-label">${tHtml("乐何开源项目社区")}</span>
++              <span class="me-cell-sub">${tHtml("QQ 群 1101166722")}</span>
              </span>
              <span class="me-cell-arrow">›</span>
            </button>
 -          <button id="sponsor-btn" class="me-cell" type="button">
 -            <span class="me-cell-icon">${ICON_SPONSOR}</span>
-+          <button id="settings-community-btn" class="me-cell" type="button">
-+            <span class="me-cell-icon">${ICON_DASHBOARD}</span>
-             <span class="me-cell-main">
--              <span class="me-cell-label">${tHtml("Token 赞助")}</span>
--              <span class="me-cell-sub">${tHtml("微信支付 · 支付宝 · 币安支付")}</span>
-+              <span class="me-cell-label">${tHtml("乐何开源项目社区")}</span>
-+              <span class="me-cell-sub">${tHtml("QQ 群 1101166722")}</span>
-+            </span>
-+            <span class="me-cell-arrow">›</span>
-+          </button>
 +          <button class="me-cell" data-open-external="https://lehe.loc.cc" type="button">
 +            <span class="me-cell-icon">${ICON_DASHBOARD}</span>
 +            <span class="me-cell-main">
@@ -37786,7 +37912,9 @@ index 531003f..838733f 100644
 +          </button>
 +          <button class="me-cell" data-open-external="https://github.com/LeHe45/multi-agent-account-manager/discussions" type="button">
 +            <span class="me-cell-icon">${ICON_SETTINGS}</span>
-+            <span class="me-cell-main">
+             <span class="me-cell-main">
+-              <span class="me-cell-label">${tHtml("Token 赞助")}</span>
+-              <span class="me-cell-sub">${tHtml("微信支付 · 支付宝 · 币安支付")}</span>
 +              <span class="me-cell-label">${tHtml("GitHub 反馈与讨论")}</span>
 +              <span class="me-cell-sub">LeHe45/multi-agent-account-manager</span>
              </span>
@@ -38345,7 +38473,21 @@ index 531003f..838733f 100644
    document.querySelectorAll<HTMLElement>("[data-delete-group-id]").forEach((btn) => {
      btn.addEventListener("click", async (ev) => {
        ev.stopPropagation();
-@@ -18805,11 +19786,11 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -18373,9 +19354,12 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+       if (!gid) return;
+       clearUnreadForTarget(unreadKeyForGroup(gid));
+       touchChatActivity(`group:${gid}`);
++      viewMode = "groups";
+       if (isMobilePlatform(state.platform)) {
+-        viewMode = "groups";
++        mobileTab = "messages";
+         mobileQuickMenuOpen = false;
++      } else if (desktopTab !== "chats") {
++        changeDesktopTab("chats");
+       }
+       mobileGroupListOpen = false;
+       if (gid === state.activeGroupId) {
+@@ -18805,11 +19789,11 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
    });
  
    document.querySelector("#group-pin-round-btn")?.addEventListener("click", async () => {
@@ -38359,7 +38501,7 @@ index 531003f..838733f 100644
      const head = round.userText
        ? t("已有结论（议题：{0}）", round.userText.replace(/\s+/g, " ").slice(0, 80))
        : t("已有结论");
-@@ -18817,10 +19798,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -18817,10 +19801,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        (r, i) => t("- 观点{0}: {1}", i + 1, r.text.replace(/\s+/g, " ").slice(0, 280))
      );
      const snippet = `${head}\n${lines.join("\n")}`.slice(0, 1800);
@@ -38374,7 +38516,7 @@ index 531003f..838733f 100644
    });
  
    document.querySelectorAll<HTMLButtonElement>("[data-workflow-mode]").forEach((btn) => {
-@@ -19045,14 +20026,19 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -19045,14 +20029,19 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
    ) => {
      if (!files || files.length === 0) return;
      const maxSize = 50 * 1024 * 1024;
@@ -38397,7 +38539,7 @@ index 531003f..838733f 100644
            isMobilePlatform(state.platform)
              ? t("文件「{0}」超过 {1} 限制", file.name, "50MB")
              : t("文件「{0}」超过 50MB，请点击「+」选择以本地路径附加", file.name)
-@@ -19088,13 +20074,14 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -19088,13 +20077,14 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
            size: file.size,
            isBinary: true,
            dataBase64: base64,
@@ -38415,7 +38557,7 @@ index 531003f..838733f 100644
      rerenderPreservingScroll();
    };
  
-@@ -19117,9 +20104,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -19117,9 +20107,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        return;
      }
      const current = [...(store[key] ?? [])];
@@ -38427,7 +38569,7 @@ index 531003f..838733f 100644
        rerenderPreservingScroll();
        return;
      }
-@@ -19129,7 +20116,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -19129,7 +20119,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        });
        if (!picked || picked.length === 0) return;
        for (const item of picked) {
@@ -38436,7 +38578,7 @@ index 531003f..838733f 100644
          current.push({
            name: item.name,
            mimeType: item.mimeType,
-@@ -19743,7 +20730,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -19743,7 +20733,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        tab: initialTab,
        minimizeToTray: state.settings.minimizeToTray,
        preventSleep: Boolean(state.settings.preventSleep),
@@ -38445,7 +38587,7 @@ index 531003f..838733f 100644
        diagSummary: "",
        diagPreview: null,
        diagBusy: false,
-@@ -22857,6 +23844,30 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -22857,6 +23847,30 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
    document.querySelector("#dismiss-notice-btn")?.addEventListener("click", () => {
      dismissDesktopNoticeNow();
    });
@@ -38476,7 +38618,7 @@ index 531003f..838733f 100644
  
    const topToastEl = document.querySelector("#wx-top-toast");
    if (topToastEl) {
-@@ -22904,14 +23915,36 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -22904,14 +23918,36 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
    document.querySelector("#check-update-btn")?.addEventListener("click", async () => {
      if (modal.kind !== "none") return;
      await setModal({ kind: "update" });
@@ -38517,7 +38659,7 @@ index 531003f..838733f 100644
    document.querySelector("#update-recheck-btn")?.addEventListener("click", async () => {
      await runCheckForUpdates(false);
    });
-@@ -23749,6 +24782,34 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -23749,6 +24785,34 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      });
    });
  
@@ -38552,7 +38694,7 @@ index 531003f..838733f 100644
    document.querySelector<HTMLInputElement>("#modal-isolate-proxy-checkbox")?.addEventListener("change", (ev) => {
      if (modal.kind === "settings") {
        modal.isolateSameProxyKeepAlive = (ev.currentTarget as HTMLInputElement).checked;
-@@ -24136,7 +25197,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -24136,7 +25200,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
    document.querySelectorAll<HTMLButtonElement>("[data-add-mode]").forEach((btn) => {
      btn.addEventListener("click", () => {
        if (modal.kind !== "add" || modal.saving) return;
@@ -38563,7 +38705,7 @@ index 531003f..838733f 100644
        modal.error = undefined;
        render();
      });
-@@ -24193,6 +25256,23 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -24193,6 +25259,23 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      }
    });
  
@@ -38587,7 +38729,7 @@ index 531003f..838733f 100644
    document.querySelector<HTMLTextAreaElement>("#modal-cookie-import-input")?.addEventListener("input", (ev) => {
      if (modal.kind === "add" || modal.kind === "rename") {
        modal.cookieDraft = (ev.currentTarget as HTMLTextAreaElement).value;
-@@ -24288,6 +25368,51 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -24288,6 +25371,51 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      });
    });
  
@@ -38639,7 +38781,7 @@ index 531003f..838733f 100644
    const commitKnowledgeSkillDraft = (
      kModal: Extract<ModalMode, { kind: "group-knowledge" }>
    ): boolean => {
-@@ -25841,8 +26966,93 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -25841,8 +26969,93 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      await closeCurrentModal();
    };
    document.querySelector("#modal-cancel-btn")?.addEventListener("click", handleCloseModalClick);
@@ -38733,7 +38875,7 @@ index 531003f..838733f 100644
  
    document.querySelector("#modal-confirm-btn")?.addEventListener("click", async () => {
      const currentModal = modal;
-@@ -25857,13 +27067,20 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -25857,13 +27070,20 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
          supportsProxy && !proxyPoolId ? currentModal.proxyDraft.trim() : undefined;
        const timezone = currentModal.timezoneDraft.trim();
  
@@ -38760,7 +38902,7 @@ index 531003f..838733f 100644
            render();
            return;
          }
-@@ -25880,7 +27097,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -25880,7 +27100,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
          let done = false;
          try {
            const res = await invoke<BatchImportAccountsUiResult & { snapshot: ManagerSnapshot }>(
@@ -38769,7 +38911,7 @@ index 531003f..838733f 100644
              {
                providerId: currentModal.providerId,
                items,
-@@ -26066,12 +27283,16 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -26066,12 +27286,16 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
              groupId: currentModal.group.id,
              name: currentModal.nameDraft.trim(),
              members: currentModal.selectedMembers,
@@ -38786,7 +38928,7 @@ index 531003f..838733f 100644
            });
          }
        } finally {
-@@ -26291,9 +27512,24 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -26291,9 +27515,24 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      });
    };
  
@@ -38813,7 +38955,7 @@ index 531003f..838733f 100644
    document.querySelector("#open-custom-provider-btn")?.addEventListener("click", () => {
      void openCustomProviderModal();
    });
-@@ -26804,8 +28040,18 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -26804,8 +28043,18 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      cur.refreshingAll = true;
      render();
      try {
@@ -38833,7 +38975,7 @@ index 531003f..838733f 100644
      } finally {
        dashboardRefreshingAll = false;
        if (modal === cur) {
-@@ -26978,10 +28224,6 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -26978,10 +28227,6 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
          await openSettingsModal("appearance");
        } else if (act === "cycle-theme") {
          cycleThemeMode();
@@ -38844,7 +38986,7 @@ index 531003f..838733f 100644
        } else if (act && snapshot && !isMobilePlatform(snapshot.platform)) {
          const extCtx = buildDesktopExtensionContext(snapshot);
          for (const ext of getDesktopExtensions()) {
-@@ -27234,6 +28476,51 @@ function renderFatalBootstrapError(error: unknown): void {
+@@ -27234,6 +28479,51 @@ function renderFatalBootstrapError(error: unknown): void {
    });
  }
  
@@ -38896,7 +39038,7 @@ index 531003f..838733f 100644
  async function bootstrap(): Promise<void> {
    try {
    document.addEventListener(
-@@ -27278,9 +28565,8 @@ async function bootstrap(): Promise<void> {
+@@ -27278,9 +28568,8 @@ async function bootstrap(): Promise<void> {
        else rerenderPreservingScroll();
        return;
      }
@@ -38908,7 +39050,7 @@ index 531003f..838733f 100644
        }, { target: "manager" }),
        3000,
        "listen:manager-stream-text"
-@@ -27533,6 +28819,9 @@ async function bootstrap(): Promise<void> {
+@@ -27533,6 +28822,9 @@ async function bootstrap(): Promise<void> {
      if (p.kind !== "test" && p.onlyWhenBackground && isFocused && (viewingSameGroup || viewingSameDirect || viewingInFocusedExtPane)) {
        return;
      }
@@ -38918,7 +39060,7 @@ index 531003f..838733f 100644
      if (p.playSound) {
        playReplyNotificationSound(p.kind === "test");
      }
-@@ -27922,17 +29211,11 @@ async function bootstrap(): Promise<void> {
+@@ -27922,17 +29214,11 @@ async function bootstrap(): Promise<void> {
    window.visualViewport?.addEventListener("resize", handleDesktopLayoutChange);
    requestAnimationFrame(handleDesktopLayoutChange);
    void refreshProxyHealth(snapshot.selectedProviderId);
@@ -38937,7 +39079,7 @@ index 531003f..838733f 100644
    });
    window.addEventListener("blur", () => {
      hideQuotaHoverPopover();
-@@ -27947,12 +29230,18 @@ async function bootstrap(): Promise<void> {
+@@ -27947,12 +29233,18 @@ async function bootstrap(): Promise<void> {
        if (!(target instanceof HTMLImageElement)) return;
        if (
          !target.classList.contains("wx-avatar-img") &&
@@ -38958,7 +39100,7 @@ index 531003f..838733f 100644
        const fallbackText = (target.dataset.avatarFallback || "#").trim() || "#";
        const parent = target.parentElement;
        if (!parent) return;
-@@ -27986,6 +29275,31 @@ async function bootstrap(): Promise<void> {
+@@ -27986,6 +29278,31 @@ async function bootstrap(): Promise<void> {
      if (!strip) return;
      showQuotaHoverPopover(strip);
    });
@@ -38990,7 +39132,7 @@ index 531003f..838733f 100644
    document.addEventListener("mouseout", (ev) => {
      if (!activeQuotaHoverKey) return;
      const strip = (ev.target as HTMLElement | null)?.closest<HTMLElement>(
-@@ -28008,6 +29322,23 @@ async function bootstrap(): Promise<void> {
+@@ -28008,6 +29325,23 @@ async function bootstrap(): Promise<void> {
        void maybeAutoCheckForUpdates();
      }
    });
@@ -39014,7 +39156,7 @@ index 531003f..838733f 100644
    } catch (err) {
      renderFatalBootstrapError(err);
    }
-@@ -28170,7 +29501,7 @@ function renderImChannelsSettingsCard(
+@@ -28170,7 +29504,7 @@ function renderImChannelsSettingsCard(
            })
            .join("")}
        </div>`
