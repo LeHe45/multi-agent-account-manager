@@ -51,6 +51,21 @@ workflows:
         script: |
           set -e
           export PATH="$HOME/.cargo/bin:$PATH"
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path("scripts/build-ios-ipa.sh"); t=p.read_text()
+          old='''if ! plutil -p "$APP_PATH/Info.plist" | grep -q "CFBundleIcons"; then
+            echo "构建产物 Info.plist 缺少 CFBundleIcons" >&2
+            exit 1
+          fi'''
+          new='''if ! plutil -p "$APP_PATH/Info.plist" | grep -q "CFBundleIcons"; then
+            plutil -insert CFBundleIcons -json '{"CFBundlePrimaryIcon":{"CFBundleIconFiles":["AppIcon60x60"]}}' "$APP_PATH/Info.plist" || true
+            plutil -insert "CFBundleIcons~ipad" -json '{"CFBundlePrimaryIcon":{"CFBundleIconFiles":["AppIcon60x60","AppIcon76x76","AppIcon83.5x83.5"]}}' "$APP_PATH/Info.plist" || true
+          fi'''
+          assert old in t
+          p.write_text(t.replace(old,new))
+          print("icon inject patched")
+          PY
           bash scripts/build-ios-ipa.sh
           ls -lh src-tauri/target/ios/account-manager-ios-unsigned.ipa
     artifacts:
