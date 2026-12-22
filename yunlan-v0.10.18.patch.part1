@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
-index 5ac62fc..f122eab 100644
+index 5ac62fc..237b641 100644
 --- a/.github/workflows/release.yml
 +++ b/.github/workflows/release.yml
 @@ -3,13 +3,15 @@ name: Build installers
@@ -40,7 +40,7 @@ index 5ac62fc..f122eab 100644
 +          for i in 1 2 3; do git show HEAD:yunlan-v0.10.18.patch.part$i; done > /tmp/yunlan-v0.10.18.patch
 +          git reset --hard 04372a1
 +          git apply --whitespace=nowarn /tmp/yunlan-v0.10.18.patch
-+          grep -H '0.10.19' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
++          grep -H '0.10.20' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
        - name: Check optional private extension overlay
          id: pro_overlay
          env:
@@ -103,7 +103,7 @@ index 5ac62fc..f122eab 100644
 +          for i in 1 2 3; do git show HEAD:yunlan-v0.10.18.patch.part$i; done > /tmp/yunlan-v0.10.18.patch
 +          git reset --hard 04372a1
 +          git apply --whitespace=nowarn /tmp/yunlan-v0.10.18.patch
-+          grep -H '0.10.19' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
++          grep -H '0.10.20' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
        - name: Check optional private extension overlay
          id: pro_overlay
          env:
@@ -221,7 +221,7 @@ index 5ac62fc..f122eab 100644
 +          for i in 1 2 3; do git show HEAD:yunlan-v0.10.18.patch.part$i; done > /tmp/yunlan-v0.10.18.patch
 +          git reset --hard 04372a1
 +          git apply --whitespace=nowarn /tmp/yunlan-v0.10.18.patch
-+          grep -H '0.10.19' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
++          grep -H '0.10.20' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
        - name: Check optional private extension overlay
          id: pro_overlay
          env:
@@ -255,7 +255,7 @@ index 5ac62fc..f122eab 100644
 +          for i in 1 2 3; do git show HEAD:yunlan-v0.10.18.patch.part$i; done > /tmp/yunlan-v0.10.18.patch
 +          git reset --hard 04372a1
 +          git apply --whitespace=nowarn /tmp/yunlan-v0.10.18.patch
-+          grep -H '0.10.19' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
++          grep -H '0.10.20' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
        - uses: actions/download-artifact@v7
 +        continue-on-error: true
          with:
@@ -1967,6 +1967,13 @@ index 0000000..d0dfa75
 +++ b/docs/release-notes/v0.10.19.md
 @@ -0,0 +1 @@
 +修复系统消息弹窗仍显示旧图标：版本号升至 v0.10.19 强制 iOS 刷新图标缓存（同版本反复覆盖安装会沿用旧通知图标）；全部图标尺寸从云澜小人物源图重新生成并去除透明通道，构建时清空旧 appiconset 后重生、重写 Contents.json，散装图标补齐通知用的 20/29/40 尺寸，构建产物强制校验 Assets.car 含 AppIcon 且 CFBundleIconName=AppIcon，不通过不出包；浏览器扩展旧图标一并替换。原作者 UI 与乐何功能配置不变，公开包零服务器、去遥测、关自动更新。覆盖安装后请重启手机再看弹窗图标。
+diff --git a/docs/release-notes/v0.10.20.md b/docs/release-notes/v0.10.20.md
+new file mode 100644
+index 0000000..ac696f5
+--- /dev/null
++++ b/docs/release-notes/v0.10.20.md
+@@ -0,0 +1 @@
++修复群聊头部群头像巨大占屏（头像按钮无尺寸样式）；我页状态刷新保活额度列表补样式、限高滚动，底部留白不被底栏遮。版本号升 v0.10.20。原作者 UI 与乐何功能配置不变。
 diff --git a/index.html b/index.html
 index 659cab4..303fd17 100644
 --- a/index.html
@@ -2019,7 +2026,7 @@ index 659cab4..303fd17 100644
            showFallback("脚本启动异常");
          });
 diff --git a/package-lock.json b/package-lock.json
-index e5651ff..a2e31b1 100644
+index e5651ff..e6cd181 100644
 --- a/package-lock.json
 +++ b/package-lock.json
 @@ -1,12 +1,12 @@
@@ -2027,7 +2034,7 @@ index e5651ff..a2e31b1 100644
 -  "name": "multi-agent-account-manager",
 -  "version": "0.9.4",
 +  "name": "yunlan-muse",
-+  "version": "0.10.15",
++  "version": "0.10.20",
    "lockfileVersion": 3,
    "requires": true,
    "packages": {
@@ -2035,12 +2042,19 @@ index e5651ff..a2e31b1 100644
 -      "name": "multi-agent-account-manager",
 -      "version": "0.9.4",
 +      "name": "yunlan-muse",
-+      "version": "0.10.15",
++      "version": "0.10.20",
        "dependencies": {
          "@tauri-apps/api": "2.12.5",
          "pdfjs-dist": "^6.5.438"
+@@ -1625,4 +1625,4 @@
+       }
+     }
+   }
+-}
++}
+\ No newline at end of file
 diff --git a/package.json b/package.json
-index 92f98a6..47bc346 100644
+index 92f98a6..9943366 100644
 --- a/package.json
 +++ b/package.json
 @@ -1,8 +1,8 @@
@@ -2050,7 +2064,7 @@ index 92f98a6..47bc346 100644
    "private": true,
 -  "version": "0.9.4",
 -  "homepage": "https://diehao.ldjx7.qzz.io",
-+  "version": "0.10.19",
++  "version": "0.10.20",
 +  "homepage": "https://lehe.loc.cc",
    "type": "module",
    "scripts": {
@@ -43663,7 +43677,7 @@ index 0000000..307cbc6
 +console.log(`\n结果: ${pass} 通过, ${fail} 失败 (模拟层, 非真机验证)`);
 +process.exit(fail ? 1 : 0);
 diff --git a/src-tauri/Cargo.lock b/src-tauri/Cargo.lock
-index 013c280..e8cdb12 100644
+index 013c280..8752067 100644
 --- a/src-tauri/Cargo.lock
 +++ b/src-tauri/Cargo.lock
 @@ -3139,63 +3139,6 @@ dependencies = [
@@ -43736,7 +43750,7 @@ index 013c280..e8cdb12 100644
  
 +[[package]]
 +name = "yunlan-muse"
-+version = "0.10.19"
++version = "0.10.20"
 +dependencies = [
 + "aes-gcm",
 + "arboard",
@@ -43795,7 +43809,7 @@ index 013c280..e8cdb12 100644
  name = "zbus"
  version = "5.19.0"
 diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
-index b4dc2c0..bb0cd23 100644
+index b4dc2c0..b3b60c2 100644
 --- a/src-tauri/Cargo.toml
 +++ b/src-tauri/Cargo.toml
 @@ -1,12 +1,12 @@
@@ -43803,7 +43817,7 @@ index b4dc2c0..bb0cd23 100644
 -name = "multi-agent-account-manager"
 -version = "0.9.4"
 +name = "yunlan-muse"
-+version = "0.10.19"
++version = "0.10.20"
  edition = "2021"
  rust-version = "1.85"
 -homepage = "https://diehao.ldjx7.qzz.io"
@@ -50055,4 +50069,9 @@ zx+m&Qv?_J7kdtn9A538Y_+Fl$J_ErljrFWH7ugIw83~3440Gh(=QU>bI@?*sxK!Zr
 z6mTvgVa~82E0GCm^M)F5x%>@nIxc6tFfVs^IsCJTF58B@6!d!K#<O5E^&-c%NP^q!
 z1F(&x&~Xtm9gbdi7#1w+<D1baerJ{zE2|)75%ka<o??G9Auxo4Who2RWrbOc%a<iY
 zbVid$6Bv@XP4F={U>J^JbhS)Yu2EB(yz5cNoFFV%#m29+(XgP1@<9LTJGnA)qv9v!
-zTrg6XcCKL@2hcm+3Ce=s{O+&t_~Cc(zy2Hi-~Z?Tfd
+zTrg6XcCKL@2hcm+3Ce=s{O+&t_~Cc(zy2Hi-~Z?TfdqQhxER9gwqe;Ga7!p<#j<P^
+zf+k*<+8QY#orln9jk2JUWtq#vIxp;QAn6P{JO>)36J=cq()*xmVjuYb0I`oepgX*Q
+QJpcdz07*qoM6N<$f;q;%m;e9(
+
+literal 4908
+zcmaiYc{tQ>)c(g<#ul<f42FctzK#glvuBGT3?XBivXf;*mJs<O&DgSzJ^PXxJE^ga
