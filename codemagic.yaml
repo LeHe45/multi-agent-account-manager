@@ -1,6 +1,6 @@
 workflows:
   ios-unsigned:
-    name: Yunlan Muse v0.10.24 iOS Unsigned IPA
+    name: Yunlan Muse v0.10.25 iOS Unsigned IPA
     instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
@@ -19,12 +19,12 @@ workflows:
       - name: Apply Yunlan Muse v0.10.18 patch on baseline
         script: |
           set -e
-          for i in 1 2 3; do git show HEAD:yunlan-v0.10.18.patch.part$i; done > /tmp/yunlan-v0.10.18.patch
+          for i in 1 2 3; do git show HEAD:yunlan-v0.10.25.patch.part$i; done > /tmp/yunlan-v0.10.25.patch
           git fetch --unshallow || true
-          git fetch origin 04372a1 || true
-          git reset --hard 04372a1
-          git apply --whitespace=nowarn /tmp/yunlan-v0.10.18.patch
-          grep -H '0.10.24' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
+          git fetch origin 7916c57 || true
+          git reset --hard 7916c57
+          git apply --whitespace=nowarn /tmp/yunlan-v0.10.25.patch
+          grep -H '0.10.25' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
       - name: Install Rust and iOS target
         script: |
           set -e
