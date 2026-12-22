@@ -1,20 +1,4 @@
-NJ?n6L_1sJ`GmuWak@boCaCck8XZOsmkcl(l3-;;zIh47z|wXlKX5$UqO1!5
-z#0b8aY!=LHNeO)(kx4@Gf-H`*flD9w+6V0WRIx|?UHEZra{<-`9vZOi{%`R2`|DH+
-z1=bVFI)jlfCso2@Zay4!o{^`Ces5Wzswj~b4sAq>#o#Re3N(p(61oU89B*C$-bkd-
-z3>Ba(tgQ9ZM%H=8G))}FWK2QxbVMl&SxHSe+C>2`GeNtQf|Q{c4-<KM{Q!xi7>_rc
-zyd??wc*7dK_PN7~lt$Fb_AqFIScA6}kc{SQoJ|1sKk8K=*S-u2$7&7gHod*<fHj3-
-z(1vq+3g2wp$M<#MsX~N&JsubwnZZu@uw6g<e)n&|pgdKIy>5(ZNS80M%*!_GrbN?6
-zP6@4)ZD+N@#lRRD0>H^3WyLrh0acW;FbXz<C>uys2Y3>c<$_^2Am<T#I(eUGaJYQ|
-z1g73<oC73L5lj-Z2{S8k#&R^wkfsU4IAKT`r4+QbVmjP%kVR6A!+^Sw@0jxeJZzH3
-z(Fq!KIH1-A2}eLO70fGC6H1wp@<hv`iMXIqiAX=Y*8jVpS}kM<r6~qbHQc2YZ`T3)
-zqh>z1IlBy>1cyCSvTGXHPm{O;Av@YpPZ_?+&*1tT7ey&64`UR*nMR>}y<DzcDUG{G
-zqD36;sI8*8L4`iFl!9iCQf92>f>J8x`OLl@2a--`aIEW$+6=WhYYxV+3Ci;UE~iJ-
-zS^*{Dg6tYc8V;enf^ocsYT_VD5wu#cmX!dEQ}I$Bp!tAm6`pu1SSbZ?K`k>R4c9Cx
-z(o`7zJz|8tAci+aI=cx2B%#(;qlcfTwzxBvv9`e5$~CqaVzD#HS1a(I?4LZx(d%5k
-zefN$7Q0uN1;JsA$m%I^wRvhgC_5O3HCNwKx0nX?WdQ;-S(>qF8gCidkx1d|*V69=D
-zPpInxZ;oNQg}FlmF*`rL<$;euB<bLcyFhgSAXt|R1iE1m>pU}1Gotc2A5dyVsSUL?
-zKtN)OGwQc^E!6=cL@%2+l1&ZJG@>>3J~$H4j6XYq3$c>>=M5HqeVlHfnm7cr)eW8O
-zLHIZl_wVNzCyn$o4REXI=O*3wV{fDQ<+9mt-mumTUc(K9>sNbj0nE`ST|IfB4`|nR
+o4REXI=O*3wV{fDQ<+9mt-mumTUc(K9>sNbj0nE`ST|IfB4`|nR
 zJQ)NByKoHL<uS1Iin6ZkK%FL{X7RWEDEV%-H7O5>P{n*X0WJ}s4QwT2$c|;10pYQ4
 z>oP;fLmatIN_VZ%dnXx?0p>s+kC3QH0!&Gl<-{`yodGIij0tsJDbPsiR5N#RP}n$T
 zo=Tj8$B?2+NUR@F$>5eGG4lIeSohyfH|^Hd9Xa#0*ZD%Xq&(;f-ZNZ&_8^>L!h%U_
@@ -32995,7 +32979,7 @@ index 56b614a..4546ba8 100644
 -  }
 -}
 diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
-index feaa48d..9396ac7 100644
+index feaa48d..bdcd632 100644
 --- a/src-tauri/tauri.conf.json
 +++ b/src-tauri/tauri.conf.json
 @@ -1,7 +1,7 @@
@@ -33004,7 +32988,7 @@ index feaa48d..9396ac7 100644
 -  "productName": "叠号",
 -  "version": "0.9.4",
 +  "productName": "云澜 Muse",
-+  "version": "0.10.20",
++  "version": "0.10.21",
    "identifier": "com.ldjx.accountmanager",
    "build": {
      "beforeDevCommand": "npm run dev",
@@ -37221,7 +37205,7 @@ index 531003f..72fdd14 100644
    const ed = m.imEditing;
    const editorHtml = ed
 diff --git a/src/styles.css b/src/styles.css
-index 1e0fa6a..cfa4787 100644
+index 1e0fa6a..bec18c5 100644
 --- a/src/styles.css
 +++ b/src/styles.css
 @@ -1472,8 +1472,8 @@ body,
@@ -37270,7 +37254,7 @@ index 1e0fa6a..cfa4787 100644
    backdrop-filter: none !important;
    -webkit-backdrop-filter: none !important;
    box-shadow: none !important;
-@@ -15414,3 +15419,48 @@ body.wx-split-dragging {
+@@ -15414,3 +15419,68 @@ body.wx-split-dragging {
    gap: 8px;
    font-size: 12px;
  }
@@ -37319,6 +37303,26 @@ index 1e0fa6a..cfa4787 100644
 +.keepalive-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 +.keepalive-row-meta{font-size:11.5px;color:var(--text-sub,#6b7280);line-height:1.45;word-break:break-word}
 +.wx-mobile .me-scroll-content{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
++
++/* ===== v0.10.21 群聊滑动乱飘 + 输入法打不开修复 ===== */
++/* 根因: 消息/输入区横向溢出, 整页可左右漂移; 输入行按钮挤压使输入框不可点 */
++html,body,#app{overflow-x:hidden!important;max-width:100vw}
++.wx-mobile{overflow-x:hidden!important;overscroll-behavior:none}
++.wx-mobile .group-chat-stage,.wx-mobile .wx-mob-group-stage{min-width:0;max-width:100%;overflow:hidden}
++.wx-mobile .group-messages{overflow-x:hidden!important;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;min-width:0;max-width:100%;box-sizing:border-box}
++.wx-mobile .group-msg{min-width:0;max-width:100%}
++.wx-mobile .group-bubble{max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box}
++.wx-mobile .group-bubble pre,.wx-mobile .group-bubble table{max-width:100%;overflow-x:auto;display:block}
++.wx-mobile .group-bubble img{max-width:100%;height:auto}
++.wx-mobile .group-composer{max-width:calc(100vw - 20px);box-sizing:border-box;min-width:0}
++.wx-mobile .group-input-wrap,.wx-mobile .group-input-row{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
++.wx-mobile .group-input-row{gap:6px}
++.wx-mobile .group-input-row .direct-attach-btn,.wx-mobile .group-input-row .composer-attach-wrap{flex:0 0 auto}
++.wx-mobile .group-input-row .direct-attach-btn{width:36px;height:36px;min-width:36px;padding:0}
++.wx-mobile .composer-input-box{flex:1 1 auto;min-width:72px}
++.wx-mobile .group-chat-input{width:100%;min-width:0;min-height:40px;font-size:16px;pointer-events:auto;-webkit-user-select:text;user-select:text;touch-action:manipulation}
++.wx-mobile .group-send-btn{flex:0 0 auto;padding:0 14px;height:40px;white-space:nowrap}
++.wx-mobile .group-mention-row,.wx-mobile [class*="mention"]{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
 diff --git a/src/types.ts b/src/types.ts
 index dd7388d..9f4c621 100644
 --- a/src/types.ts

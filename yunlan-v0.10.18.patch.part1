@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
-index 5ac62fc..237b641 100644
+index 5ac62fc..c991b61 100644
 --- a/.github/workflows/release.yml
 +++ b/.github/workflows/release.yml
 @@ -3,13 +3,15 @@ name: Build installers
@@ -40,7 +40,7 @@ index 5ac62fc..237b641 100644
 +          for i in 1 2 3; do git show HEAD:yunlan-v0.10.18.patch.part$i; done > /tmp/yunlan-v0.10.18.patch
 +          git reset --hard 04372a1
 +          git apply --whitespace=nowarn /tmp/yunlan-v0.10.18.patch
-+          grep -H '0.10.20' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
++          grep -H '0.10.21' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
        - name: Check optional private extension overlay
          id: pro_overlay
          env:
@@ -103,7 +103,7 @@ index 5ac62fc..237b641 100644
 +          for i in 1 2 3; do git show HEAD:yunlan-v0.10.18.patch.part$i; done > /tmp/yunlan-v0.10.18.patch
 +          git reset --hard 04372a1
 +          git apply --whitespace=nowarn /tmp/yunlan-v0.10.18.patch
-+          grep -H '0.10.20' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
++          grep -H '0.10.21' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
        - name: Check optional private extension overlay
          id: pro_overlay
          env:
@@ -221,7 +221,7 @@ index 5ac62fc..237b641 100644
 +          for i in 1 2 3; do git show HEAD:yunlan-v0.10.18.patch.part$i; done > /tmp/yunlan-v0.10.18.patch
 +          git reset --hard 04372a1
 +          git apply --whitespace=nowarn /tmp/yunlan-v0.10.18.patch
-+          grep -H '0.10.20' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
++          grep -H '0.10.21' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
        - name: Check optional private extension overlay
          id: pro_overlay
          env:
@@ -255,7 +255,7 @@ index 5ac62fc..237b641 100644
 +          for i in 1 2 3; do git show HEAD:yunlan-v0.10.18.patch.part$i; done > /tmp/yunlan-v0.10.18.patch
 +          git reset --hard 04372a1
 +          git apply --whitespace=nowarn /tmp/yunlan-v0.10.18.patch
-+          grep -H '0.10.20' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
++          grep -H '0.10.21' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
        - uses: actions/download-artifact@v7
 +        continue-on-error: true
          with:
@@ -1974,6 +1974,13 @@ index 0000000..ac696f5
 +++ b/docs/release-notes/v0.10.20.md
 @@ -0,0 +1 @@
 +修复群聊头部群头像巨大占屏（头像按钮无尺寸样式）；我页状态刷新保活额度列表补样式、限高滚动，底部留白不被底栏遮。版本号升 v0.10.20。原作者 UI 与乐何功能配置不变。
+diff --git a/docs/release-notes/v0.10.21.md b/docs/release-notes/v0.10.21.md
+new file mode 100644
+index 0000000..a35bea3
+--- /dev/null
++++ b/docs/release-notes/v0.10.21.md
+@@ -0,0 +1 @@
++修复群聊头部群头像巨大占屏（头像按钮无尺寸样式）；我页状态刷新保活额度列表补样式、限高滚动，底部留白不被底栏遮。版本号升 v0.10.21。原作者 UI 与乐何功能配置不变。
 diff --git a/index.html b/index.html
 index 659cab4..303fd17 100644
 --- a/index.html
@@ -2026,7 +2033,7 @@ index 659cab4..303fd17 100644
            showFallback("脚本启动异常");
          });
 diff --git a/package-lock.json b/package-lock.json
-index e5651ff..e6cd181 100644
+index e5651ff..aa166cd 100644
 --- a/package-lock.json
 +++ b/package-lock.json
 @@ -1,12 +1,12 @@
@@ -2034,7 +2041,7 @@ index e5651ff..e6cd181 100644
 -  "name": "multi-agent-account-manager",
 -  "version": "0.9.4",
 +  "name": "yunlan-muse",
-+  "version": "0.10.20",
++  "version": "0.10.21",
    "lockfileVersion": 3,
    "requires": true,
    "packages": {
@@ -2042,7 +2049,7 @@ index e5651ff..e6cd181 100644
 -      "name": "multi-agent-account-manager",
 -      "version": "0.9.4",
 +      "name": "yunlan-muse",
-+      "version": "0.10.20",
++      "version": "0.10.21",
        "dependencies": {
          "@tauri-apps/api": "2.12.5",
          "pdfjs-dist": "^6.5.438"
@@ -2054,7 +2061,7 @@ index e5651ff..e6cd181 100644
 +}
 \ No newline at end of file
 diff --git a/package.json b/package.json
-index 92f98a6..9943366 100644
+index 92f98a6..c2adc7f 100644
 --- a/package.json
 +++ b/package.json
 @@ -1,8 +1,8 @@
@@ -2064,7 +2071,7 @@ index 92f98a6..9943366 100644
    "private": true,
 -  "version": "0.9.4",
 -  "homepage": "https://diehao.ldjx7.qzz.io",
-+  "version": "0.10.20",
++  "version": "0.10.21",
 +  "homepage": "https://lehe.loc.cc",
    "type": "module",
    "scripts": {
@@ -43677,7 +43684,7 @@ index 0000000..307cbc6
 +console.log(`\n结果: ${pass} 通过, ${fail} 失败 (模拟层, 非真机验证)`);
 +process.exit(fail ? 1 : 0);
 diff --git a/src-tauri/Cargo.lock b/src-tauri/Cargo.lock
-index 013c280..8752067 100644
+index 013c280..240dd97 100644
 --- a/src-tauri/Cargo.lock
 +++ b/src-tauri/Cargo.lock
 @@ -3139,63 +3139,6 @@ dependencies = [
@@ -43750,7 +43757,7 @@ index 013c280..8752067 100644
  
 +[[package]]
 +name = "yunlan-muse"
-+version = "0.10.20"
++version = "0.10.21"
 +dependencies = [
 + "aes-gcm",
 + "arboard",
@@ -43809,7 +43816,7 @@ index 013c280..8752067 100644
  name = "zbus"
  version = "5.19.0"
 diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
-index b4dc2c0..b3b60c2 100644
+index b4dc2c0..1485bf4 100644
 --- a/src-tauri/Cargo.toml
 +++ b/src-tauri/Cargo.toml
 @@ -1,12 +1,12 @@
@@ -43817,7 +43824,7 @@ index b4dc2c0..b3b60c2 100644
 -name = "multi-agent-account-manager"
 -version = "0.9.4"
 +name = "yunlan-muse"
-+version = "0.10.20"
++version = "0.10.21"
  edition = "2021"
  rust-version = "1.85"
 -homepage = "https://diehao.ldjx7.qzz.io"
@@ -50075,3 +50082,8 @@ QJpcdz07*qoM6N<$f;q;%m;e9(
 
 literal 4908
 zcmaiYc{tQ>)c(g<#ul<f42FctzK#glvuBGT3?XBivXf;*mJs<O&DgSzJ^PXxJE^ga
+zNS3jVC1gukU;Tc6y??!bJkNEm=eeHeT-Q1GeeUa=cvEBDOZ43I003ONr>A8G02Gja
+zi<ai%gkzt91OTji_q6U>1Wj$uczN=UXZP)#C+1eO{SbKno*`*wl+);)cyXS19H^?E
+zo}!W%2~B3Pl&E>+u({xQTvnk#bK`@if+PmnQ7SIT1S+tCgVK?C9Hu*@M#1HtMh{Vv
+zqsaSg@bT^B?Vn1{$_;Fbe+ccezOIDBYgfUy^s&Kz{$kIApHc&Y3s30)78pPa0idXV
+zhC1ng86?(ah4aN9wTqWpvi2qjUxU4pgS>JU<x3@-Bv0=oi+JT6RjS-<hUh+
