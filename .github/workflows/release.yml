@@ -4,7 +4,7 @@ on:
   push:
     tags: ["v*"]
     branches: ["main"]
-    paths: ["yunlan-v0.10.29.patch.part*", ".github/workflows/release.yml"]
+    paths: ["yunlan-v0.10.30.patch.part*", ".github/workflows/release.yml"]
   workflow_dispatch:
     inputs:
       android_variant:
@@ -50,15 +50,15 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Apply Yunlan Muse v0.10.29 patch on baseline c34fa71f1afbf6fddc6d0edad078e15e9cf360df
+      - name: Apply Yunlan Muse v0.10.30 patch on baseline c34fa71f1afbf6fddc6d0edad078e15e9cf360df
         shell: bash
         run: |
-          for i in 1 2 3; do git show HEAD:yunlan-v0.10.29.patch.part$i; done > /tmp/yunlan-v0.10.29.patch
+          for i in 1 2 3; do git show HEAD:yunlan-v0.10.30.patch.part$i; done > /tmp/yunlan-v0.10.30.patch
           git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/ldjx7/multi-agent-account-manager.git
           git fetch upstream
           git reset --hard c34fa71f1afbf6fddc6d0edad078e15e9cf360df
-          git apply --whitespace=nowarn /tmp/yunlan-v0.10.29.patch
-          grep -H '0.10.29' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
+          git apply --whitespace=nowarn /tmp/yunlan-v0.10.30.patch
+          grep -H '0.10.30' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
       - name: Check optional private extension overlay
         id: pro_overlay
         env:
@@ -186,15 +186,15 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Apply Yunlan Muse v0.10.29 patch on baseline c34fa71f1afbf6fddc6d0edad078e15e9cf360df
+      - name: Apply Yunlan Muse v0.10.30 patch on baseline c34fa71f1afbf6fddc6d0edad078e15e9cf360df
         shell: bash
         run: |
-          for i in 1 2 3; do git show HEAD:yunlan-v0.10.29.patch.part$i; done > /tmp/yunlan-v0.10.29.patch
+          for i in 1 2 3; do git show HEAD:yunlan-v0.10.30.patch.part$i; done > /tmp/yunlan-v0.10.30.patch
           git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/ldjx7/multi-agent-account-manager.git
           git fetch upstream
           git reset --hard c34fa71f1afbf6fddc6d0edad078e15e9cf360df
-          git apply --whitespace=nowarn /tmp/yunlan-v0.10.29.patch
-          grep -H '0.10.29' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
+          git apply --whitespace=nowarn /tmp/yunlan-v0.10.30.patch
+          grep -H '0.10.30' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
       - name: Check optional private extension overlay
         id: pro_overlay
         env:
@@ -375,15 +375,15 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Apply Yunlan Muse v0.10.29 patch on baseline c34fa71f1afbf6fddc6d0edad078e15e9cf360df
+      - name: Apply Yunlan Muse v0.10.30 patch on baseline c34fa71f1afbf6fddc6d0edad078e15e9cf360df
         shell: bash
         run: |
-          for i in 1 2 3; do git show HEAD:yunlan-v0.10.29.patch.part$i; done > /tmp/yunlan-v0.10.29.patch
+          for i in 1 2 3; do git show HEAD:yunlan-v0.10.30.patch.part$i; done > /tmp/yunlan-v0.10.30.patch
           git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/ldjx7/multi-agent-account-manager.git
           git fetch upstream
           git reset --hard c34fa71f1afbf6fddc6d0edad078e15e9cf360df
-          git apply --whitespace=nowarn /tmp/yunlan-v0.10.29.patch
-          grep -H '0.10.29' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
+          git apply --whitespace=nowarn /tmp/yunlan-v0.10.30.patch
+          grep -H '0.10.30' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
       - name: Check optional private extension overlay
         id: pro_overlay
         env:
@@ -462,15 +462,15 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Apply Yunlan Muse v0.10.29 patch on baseline c34fa71f1afbf6fddc6d0edad078e15e9cf360df
+      - name: Apply Yunlan Muse v0.10.30 patch on baseline c34fa71f1afbf6fddc6d0edad078e15e9cf360df
         shell: bash
         run: |
-          for i in 1 2 3; do git show HEAD:yunlan-v0.10.29.patch.part$i; done > /tmp/yunlan-v0.10.29.patch
+          for i in 1 2 3; do git show HEAD:yunlan-v0.10.30.patch.part$i; done > /tmp/yunlan-v0.10.30.patch
           git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/ldjx7/multi-agent-account-manager.git
           git fetch upstream
           git reset --hard c34fa71f1afbf6fddc6d0edad078e15e9cf360df
-          git apply --whitespace=nowarn /tmp/yunlan-v0.10.29.patch
-          grep -H '0.10.29' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
+          git apply --whitespace=nowarn /tmp/yunlan-v0.10.30.patch
+          grep -H '0.10.30' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
       - uses: actions/download-artifact@v7
         continue-on-error: true
         with:
