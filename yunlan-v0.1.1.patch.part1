@@ -1767,10 +1767,10 @@ index 0000000..d453fa8
 +- 安装提醒：装之前先在旧版做一次本地备份导出。正式版版本号低于旧的 0.10.x，覆盖安装若被系统拒绝，请先备份再卸载重装、导入恢复。
 diff --git a/docs/release-notes/v0.1.1.md b/docs/release-notes/v0.1.1.md
 new file mode 100644
-index 0000000..664793c
+index 0000000..68d75e6
 --- /dev/null
 +++ b/docs/release-notes/v0.1.1.md
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,10 @@
 +# 云澜 Muse v0.1.1
 +
 +统一修补：图标弹窗、文件同步发送群聊/私信、反馈异常、检查更新。
@@ -1780,6 +1780,7 @@ index 0000000..664793c
 +- 反馈：发送失败提示不再被键盘延迟吞掉，空发送/忙碌点击有提示，成员失败无原因也显示重试，复制失败不再假报成功。
 +- 更新：检查更新打开，自动检查与手动检查只连云澜自有源（download.lehe.loc.cc 与 GitHub LeHe45 Release），不连原作者源。
 +- 群聊：会话标题统一为「云澜·群名」（如云澜·视频项目组），旧叠号前缀自动去掉，不重复叠加。
++- 导入：修复 Windows 导入 .maam 后后台探活误删待落盘 Cookie、未打开过网页的账号报「未读取到登录 Cookie」的问题。
 diff --git a/docs/release-notes/v0.10.28.md b/docs/release-notes/v0.10.28.md
 new file mode 100644
 index 0000000..b2eebea
@@ -54889,4 +54890,17 @@ zbon(j<46dWxTV|PkMN@&{>Y6i*{Y`6chU8#-LaJ}Kly2jXdz>|ja8X@DL?I^*UA}r
 zmd%fmeh9QV*IjVYAmL&T&ylIxj4us?>e0O%bI4|B)Px#IGn`4JBsSyNob9Ch?BD8G
 zFV2hD3toO2^|E<BoLGZw!bpzj0b@4p#x(KLSJ#I&qQVQ5ls<?jIQ_gE-<rPp@DLX(
 z7pzyIhmkv7a#6Lu(TFuVz$ZM%q%JFLjWOd$3vtwZ8bU6<<TI_*Q10a!n4M8aI$z$u
-zj@H~MSya}eED2jqbN>4}G6aIk|
+zj@H~MSya}eED2jqbN>4}G6aIk|8c&d-MR$@Bh>7L6(rLO+X&S>VwWMLyU~syNT<o%
+z(}d+M91Tgt#;k)?b*?aw`%)b_NgB0H4=}l4wO5#IC5G8cz?NHFJTd)ADsFGuOVdLW
+zl8<L|&KwOyq)*X~O)#;fh7U9e6XvTU$cPb)U?m~NBJL7%)~XHlGN1P-^PQkrDv#qz
+zGC7VW@3<U8zl>I37V1gN#)U)tczy1(MNv1cR+R;IUr#Edhi7*1m~}3H)>(AvLrjN@
+zms8AIGCk=9!~Pe++iy<PS4Z|%{LiSPXF~;7^($9e@n5j}Z$UuF60#&OAb+TkG(8_r
+zmHM`LTU~oKqwmWOI^|d(u;`!8pTEBP-Hci@R7Q8TG^JVP-?0YWvhy;nDR!rX)rz*Z
+z_n#H<{MXyvX3{|EAct!pQ1=WF){}Ktl8L+T<7D#qn!$(ytsOwU?93AA7r^*7NeEii
+zno1<H)Dk!+CF|!9C^ikgEb#$cE?q;&_VZ_Bt>I_EJbq(YED>fCus~6l;9&3lNf1X&
+zmqUNf)Nq4->`4&W6adi(6j?zS+GfKP4-kEYp%&V<^L38~=V)a;aZ~0LF#P$u;`&h{
+z8$!M6<LoEg?|~g7Y%PG67Jv8)Hr2M{giUL{>3H`ex9ajK&Exnl>_<gmP{|{9I(R6Q
+z!HgmN0%ZP8aJkbWS)K+O81N%yJuNEHcBg46<jt9%p9+C}+8FgyzLRc9)#0Euvq9yo
+z%JRzSx4W~7b*tw1_ThT0SyPZhUWx-V$v{Bia$p?CFIZ3$>pA%v2gL=%g|IYDnkBKi
+zhn;c0U%nT=#3p3s_!Rb5Rl`N`LExpW_%~ttyqFD;%l$)4r+bxlA~=)v!@%Id-TJ1?
+zKYT`vU?78S^#6+#?nno)1Ct*|MvQI`6Y~T5)mn(
