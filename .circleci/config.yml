@@ -12,7 +12,10 @@ parameters:
   run_ios_build:
     type: boolean
     default: false
-
+  run_macos_build:
+    type: boolean
+    default: false
+    
 jobs:
   ios-unsigned:
     macos:
@@ -82,9 +85,97 @@ jobs:
       - store_artifacts:
           path: src-tauri/target/ios
           destination: ios-ipa
+  macos-dmg:
+    macos:
+      xcode: 16.4.0
+    resource_class: m4pro.medium
+    environment:
+      YUNLAN_VERSION: "0.1.1"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
+    steps:
+      - checkout
+      - run:
+          name: Apply Yunlan Muse patch on baseline
+          command: |
+            set -e
+            for i in 1 2 3; do git show "HEAD:yunlan-v${YUNLAN_VERSION}.patch.part$i"; done > "/tmp/yunlan-v${YUNLAN_VERSION}.patch"
+            git fetch --unshallow || true
+            git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/ldjx7/multi-agent-account-manager.git
+            git fetch upstream
+            git reset --hard c34fa71f1afbf6fddc6d0edad078e15e9cf360df
+            git apply --whitespace=nowarn "/tmp/yunlan-v${YUNLAN_VERSION}.patch"
+            grep -H "${YUNLAN_VERSION}" package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
+      - run:
+          name: Install Node 22
+          command: |
+            set -e
+            if ! command -v node >/dev/null 2>&1 || [ "$(node -v | cut -d. -f1)" != "v22" ]; then
+              brew install node@22
+              echo 'export PATH="/opt/homebrew/opt/node@22/bin:$PATH"' >> "$BASH_ENV"
+              export PATH="/opt/homebrew/opt/node@22/bin:$PATH"
+            fi
+            node -v && npm -v
+      - run:
+          name: Install Rust and macOS universal targets
+          command: |
+            set -e
+            if ! command -v rustup >/dev/null 2>&1; then curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable; fi
+            echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> "$BASH_ENV"
+            export PATH="$HOME/.cargo/bin:$PATH"
+            rustup target add aarch64-apple-darwin x86_64-apple-darwin
+            rustc --version && cargo --version
+      - run:
+          name: Install Node dependencies
+          command: |
+            set -e
+            npm ci
+      - run:
+          name: Build macOS universal app
+          no_output_timeout: 60m
+          command: |
+            set -e
+            npm run tauri -- build --target universal-apple-darwin --bundles app --config src-tauri/tauri.desktop.conf.json --ci
+            ls -lh src-tauri/target/universal-apple-darwin/release/bundle/macos/
+      - run:
+          name: Pack and verify DMG
+          command: |
+            set -e
+            macos_dir="src-tauri/target/universal-apple-darwin/release/bundle/macos"
+            dmg_dir="src-tauri/target/universal-apple-darwin/release/bundle/dmg"
+            app_path=$(find "$macos_dir" -maxdepth 1 -name '*.app' -type d | head -n 1)
+            test -n "$app_path" || { echo "macOS .app bundle not found" >&2; exit 1; }
+            app_name=$(basename "$app_path")
+            app_kb=$(du -sk "$app_path" | awk '{print $1}')
+            echo "app: $app_name ${app_kb}KB"; test "$app_kb" -ge 1024
+            bin=$(find "$app_path/Contents/MacOS" -type f -perm +111 | head -n 1)
+            lipo -info "$bin"
+            lipo -info "$bin" | grep -q arm64 && lipo -info "$bin" | grep -q x86_64
+            COPYFILE_DISABLE=1 tar -czf "$macos_dir/account-manager-macos-universal.app.tar.gz" -C "$macos_dir" "$app_name"
+            dmg_stage="/tmp/dmg-stage"; rm -rf "$dmg_stage" "$dmg_dir"; mkdir -p "$dmg_stage" "$dmg_dir"
+            ditto "$app_path" "$dmg_stage/$app_name"
+            ln -s /Applications "$dmg_stage/Applications"
+            dmg_out="$dmg_dir/Yunlan-Muse-v${YUNLAN_VERSION}-macos-universal.dmg"
+            hdiutil create -volname "云澜 Muse" -srcfolder "$dmg_stage" -ov -format UDZO "$dmg_out"
+            ls -lh "$dmg_out"
+            dmg_kb=$(du -k "$dmg_out" | awk '{print $1}'); test "$dmg_kb" -ge 1024
+            hdiutil verify "$dmg_out"
+            mount_point=$(hdiutil attach -nobrowse -readonly "$dmg_out" | tail -n 1 | awk '{print $NF}')
+            ls -la "$mount_point"; test -d "$mount_point/$app_name"; hdiutil detach "$mount_point"
+            shasum -a 256 "$dmg_out"
+      - store_artifacts:
+          path: src-tauri/target/universal-apple-darwin/release/bundle/dmg
+          destination: macos-dmg
+      - store_artifacts:
+          path: src-tauri/target/universal-apple-darwin/release/bundle/macos/account-manager-macos-universal.app.tar.gz
+          destination: macos-app-tar
 
 workflows:
   ios-unsigned-manual:
     when: << pipeline.parameters.run_ios_build >>
     jobs:
       - ios-unsigned
+  macos-dmg-manual:
+    when: << pipeline.parameters.run_macos_build >>
+    jobs:
+      - macos-dmg
