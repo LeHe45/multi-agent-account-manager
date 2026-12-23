@@ -1,0 +1,90 @@
+# 云澜 Muse CircleCI 配置（第二台真实 Mac 构建机，与 Codemagic 等价）
+# 投放位置：仓库 .circleci/config.yml（本文件只是待投放副本，勿直接改仓库外副本后忘记同步）
+# 账号：CircleCI Free，组织 LeHe45，30,000 credits/月；m4pro.medium = 200 credits/min，约 150 分钟/月
+# 触发：默认不跑。push 只建 pipeline、不起 Mac job、不烧额度；
+#       手动触发时在 CircleCI 网页 Trigger Pipeline 里加参数 run_ios_build=true（boolean），
+#       或 API 触发时在 parameters 里传 {"run_ios_build": true}。
+# 升版时只改一处：下面 environment 里的 YUNLAN_VERSION（patch 分片名与版本校验都由它派生）；
+#       同时确认仓库根目录已有对应 yunlan-v<版本>.patch.part1/2/3 三分片。
+version: 2.1
+
+parameters:
+  run_ios_build:
+    type: boolean
+    default: false
+
+jobs:
+  ios-unsigned:
+    macos:
+      # 与 Codemagic 现用 Xcode 16.4 对齐；CircleCI 写法带补丁号 16.4.0，m4pro 资源类支持该版本。
+      # 若将来 CircleCI 下线 16.4.0，改这里并先在 Codemagic 同步验证新 Xcode 再切换。
+      xcode: 16.4.0
+    resource_class: m4pro.medium
+    environment:
+      YUNLAN_VERSION: "0.1.1"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    steps:
+      - checkout
+      - run:
+          name: Apply Yunlan Muse patch on baseline
+          command: |
+            set -e
+            for i in 1 2 3; do git show "HEAD:yunlan-v${YUNLAN_VERSION}.patch.part$i"; done > "/tmp/yunlan-v${YUNLAN_VERSION}.patch"
+            git fetch --unshallow || true
+            git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/ldjx7/multi-agent-account-manager.git
+            git fetch upstream
+            git reset --hard c34fa71f1afbf6fddc6d0edad078e15e9cf360df
+            git apply --whitespace=nowarn "/tmp/yunlan-v${YUNLAN_VERSION}.patch"
+            grep -H "${YUNLAN_VERSION}" package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
+      - run:
+          name: Install Node 22
+          command: |
+            set -e
+            if ! command -v node >/dev/null 2>&1 || [ "$(node -v | cut -d. -f1)" != "v22" ]; then
+              brew install node@22
+              echo 'export PATH="/opt/homebrew/opt/node@22/bin:$PATH"' >> "$BASH_ENV"
+              export PATH="/opt/homebrew/opt/node@22/bin:$PATH"
+            fi
+            node -v && npm -v
+      - run:
+          name: Install Rust and iOS target
+          command: |
+            set -e
+            if ! command -v rustup >/dev/null 2>&1; then
+              curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable
+            fi
+            echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> "$BASH_ENV"
+            export PATH="$HOME/.cargo/bin:$PATH"
+            rustup target add aarch64-apple-ios
+            rustc --version && cargo --version
+      - run:
+          name: Install Go and iOS CLI dependencies
+          command: |
+            set -e
+            command -v go >/dev/null 2>&1 || brew install go
+            for pkg in xcodegen libimobiledevice cocoapods; do
+              brew list "$pkg" >/dev/null 2>&1 || brew install "$pkg"
+            done
+            go version
+      - run:
+          name: Install Node dependencies
+          command: |
+            set -e
+            npm ci
+      - run:
+          name: Build unsigned iOS IPA
+          no_output_timeout: 60m
+          command: |
+            set -e
+            bash scripts/build-ios-ipa.sh
+            ls -lh src-tauri/target/ios/account-manager-ios-unsigned.ipa
+      - store_artifacts:
+          path: src-tauri/target/ios
+          destination: ios-ipa
+
+workflows:
+  ios-unsigned-manual:
+    when: << pipeline.parameters.run_ios_build >>
+    jobs:
+      - ios-unsigned
