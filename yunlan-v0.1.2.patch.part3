@@ -1,18 +1,4 @@
-Mm?22L*xI(;W_8P
-zR#{ZIP*^U<lgT|QfDiJ8lnsF151@tQv{0rS9&*TvFe_TMGqR??L-e_R_-pRNIf)X&
-zLlSb-S2PYZP@|9mfD?PE_`m+4Vc3R$`F`RrpM53PyyY^z&bUwj0RR9=L_t(J%@#oJ
-zN>`shdcgr6<TcNv;D!!3wGgj2xn&X_H|`=J;Cc@7U~X@kZ_G!z0sQV+@&Ej%9lz6G
-z&^yU`W1g^7b&H$VZm$#JOmUHlT6a7i-{K}Wl&WX}^@##*g6HF>=*e*O#GIC|NosTV
-z2pD%(FMrPwsS+@HP64PE>^oZlz4vPhAv5CGaL;~*)bCt325+Ry3VBXuNZ*#cq1~57
-z?tMl!VfG{$WhTBVZWvq@ZQEmPEM!0D4e=1dTyPI_BE#%`ji;tFmI&J+b58UaX;Wa$
-zLg%7R#(ENZlHHpsj0_g@Qqa3q>i{63=vTJ3Y--QrKtE5s-yA(`!JPLwF~$jV!+Ef(
-zc|0FzkDUZYF!6#2WX_9PBOK?E3`RB4n-KZ|7Gx_T6k75yo&wif?=z|*EZ+s91`Wsi
-z&HipA51NF^F(7b`3qfEbM63`k5)F+4NUV8olO@>1qLdY`ZClqd>M}eZ-{K~YO4k`t
-zG#wFrUcuZ`*^vpD8-h&bIFA=R-Q(`<fw-;RJhPENlE{{}c`{goY<8;C(bHjuq>?y*
-zgei$>BO|p(Ac7lN@EXo~g5a)j1GM;VxrUF|ccervKtdcs5spPhw1k|ZU`=XF50F8h
-zur%-G3*lPl5+smjtK>&C?9PiJ-=RQImeS)L{Th8h5c=^E<ns9%f2JOSiLi>rrQXMT
-zKU#gUI2M8=Nh%Jq?2Pp(VBjPAz4Sb&tzeO82@!=1_9~DR#fcw*Kn*do9}0=0i(H!M
-zYp$1tDz+9$Ss;YDc5Xjhs+<@>6qW9Qij<00cZfDzf;`zK3KC)O80SfpCMJuBU=H--
+s+<@>6qW9Qij<00cZfDzf;`zK3KC)O80SfpCMJuBU=H--
 zpn*>zil{+SEsc9;8YLAt;2m=uOuU?lKyBPN*>ae`>^NTE=_L?nhU4x$+1bur6~ABK
 zceOb3e~AvpIarfh`OZ$Rhvq#Zh5vD<f`mkH6~jONr1;}cjb!FkvEPD!T$n59U-9^!
 zM6Q6p9=~LQ9ZoNRE3ji_h?xYe<iPyPo8e0`kU2=)_(r$C|M0ttzk3XLKQPYYg7eIQ
@@ -33727,7 +33713,7 @@ index 9055abd..1cbd345 100644
          }
          return;
 diff --git a/src-tauri/src/lib.rs b/src-tauri/src/lib.rs
-index eafc65b..ea6ea41 100644
+index eafc65b..d850f31 100644
 --- a/src-tauri/src/lib.rs
 +++ b/src-tauri/src/lib.rs
 @@ -5,7 +5,6 @@ mod doc_extract;
@@ -33973,7 +33959,7 @@ index eafc65b..ea6ea41 100644
    #[cfg(desktop)]
    let builder = builder.register_uri_scheme_protocol("musespace", |_ctx, req| {
      let raw_path = req.uri().path();
-@@ -4100,6 +3962,78 @@ pub fn run() {
+@@ -4100,6 +3962,102 @@ pub fn run() {
        let session_mgr = Arc::new(SessionManager::new(app_data_dir));
        app.manage(Arc::clone(&session_mgr));
  
@@ -33982,20 +33968,19 @@ index eafc65b..ea6ea41 100644
 +      // Assets.car（缺 INCLUDE_ALL_APPICON_ASSETS，构建脚本已修并校验）；
 +      // 2) setAlternateIconName 在 setup 期调用，App 尚未 active 必失败，
 +      // 且旧代码无条件写标记、永不重试。本版：延迟到 App 活跃后切换
-+      // 全新备用图标 YunlanAlt1039，completion 成功才写标记，失败下次
++      // 全新备用图标 YunlanAlt1040，completion 成功才写标记，失败下次
 +      // 启动重试。系统会弹一次「图标已更改」提示。
 +      #[cfg(target_os = "ios")]
 +      {
 +        let marker = app
 +          .path()
 +          .app_data_dir()
-+          .map(|d| d.join("alternate_icon_1039.done"));
++          .map(|d| d.join("alternate_icon_1040.done"));
 +        if let Ok(marker) = marker {
-+          if !marker.exists() {
++          {
 +            let app_handle = app.handle().clone();
 +            std::thread::spawn(move || {
 +             for attempt in 0..12 {
-+              if marker.exists() { break; }
 +              std::thread::sleep(std::time::Duration::from_secs(if attempt == 0 { 4 } else { 8 }));
 +              let marker_cb = marker.clone();
 +              let _ = app_handle.run_on_main_thread(move || unsafe {
@@ -34023,17 +34008,42 @@ index eafc65b..ea6ea41 100644
 +                  let cur_name = if cur_cstr.is_null() { String::new() } else {
 +                    std::ffi::CStr::from_ptr(cur_cstr).to_string_lossy().into_owned()
 +                  };
-+                  if cur_name == "YunlanAlt1039" {
++                  if cur_name == "YunlanAlt1040" {
 +                    let _ = std::fs::write(&marker_cb, b"1");
 +                    return;
 +                  }
 +                }
 +                let name_cls = objc2::class!(NSString);
 +                let name: *mut AnyObject =
-+                  msg_send![name_cls, stringWithUTF8String: c"YunlanAlt1039".as_ptr()];
++                  msg_send![name_cls, stringWithUTF8String: c"YunlanAlt1040".as_ptr()];
 +                let completion = block2::RcBlock::new(move |err: *mut AnyObject| {
-+                  if err.is_null() {
++                  // 不信回调无错误就等于切换成功：复核系统当前图标名，
++                  // 确认真是 YunlanAlt1040 才写标记；结果写诊断日志，
++                  // 真机仍旧图标时可从日志定位（旧代码无日志无法诊断）。
++                  let cls2 = objc2::class!(UIApplication);
++                  let app2: *mut AnyObject = msg_send![cls2, sharedApplication];
++                  let cur2: *mut AnyObject = if app2.is_null() {
++                    std::ptr::null_mut()
++                  } else {
++                    msg_send![app2, alternateIconName]
++                  };
++                  let cur2_name = if cur2.is_null() {
++                    String::from("(primary)")
++                  } else {
++                    let c: *const std::ffi::c_char = msg_send![cur2, UTF8String];
++                    if c.is_null() { String::new() } else {
++                      std::ffi::CStr::from_ptr(c).to_string_lossy().into_owned()
++                    }
++                  };
++                  let log_path = marker_cb.with_file_name("icon_switch.log");
++                  let _ = std::fs::write(
++                    &log_path,
++                    format!("err_null={} current={}\n", err.is_null(), cur2_name),
++                  );
++                  if err.is_null() && cur2_name == "YunlanAlt1040" {
 +                    let _ = std::fs::write(&marker_cb, b"1");
++                  } else {
++                    let _ = std::fs::remove_file(&marker_cb);
 +                  }
 +                });
 +                let _: () = msg_send![
@@ -34052,7 +34062,7 @@ index eafc65b..ea6ea41 100644
        #[cfg(desktop)]
        {
          use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
-@@ -4107,7 +4041,7 @@ pub fn run() {
+@@ -4107,7 +4065,7 @@ pub fn run() {
  
          let toggle_item = MenuItem::with_id(app, "tray_toggle", "显示 / 隐藏窗口", true, None::<&str>)?;
          let sep_item = PredefinedMenuItem::separator(app)?;
@@ -34061,7 +34071,7 @@ index eafc65b..ea6ea41 100644
          let tray_menu = Menu::with_items(app, &[&toggle_item, &sep_item, &quit_item])?;
          let tray_icon = match app.default_window_icon().cloned() {
            Some(icon) => icon,
-@@ -4117,7 +4051,7 @@ pub fn run() {
+@@ -4117,7 +4075,7 @@ pub fn run() {
          let _tray = TrayIconBuilder::with_id("main-tray")
            .icon(tray_icon)
            .menu(&tray_menu)
@@ -34070,7 +34080,7 @@ index eafc65b..ea6ea41 100644
            .show_menu_on_left_click(false)
            .on_menu_event(move |app_handle, event| match event.id().as_ref() {
              "tray_toggle" => SessionManager::toggle_main_window(app_handle),
-@@ -4691,19 +4625,6 @@ pub fn run() {
+@@ -4691,19 +4649,6 @@ pub fn run() {
        reset_site_adapter_overrides,
        check_for_updates,
        download_and_install_update,
@@ -34090,7 +34100,7 @@ index eafc65b..ea6ea41 100644
        window_control,
        open_external_url,
        export_sync_bundle,
-@@ -4745,7 +4666,6 @@ pub fn run() {
+@@ -4745,7 +4690,6 @@ pub fn run() {
        record_client_diagnostic_log,
        build_diagnostic_preview,
        export_diagnostic_bundle,
