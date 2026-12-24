@@ -1,0 +1,29 @@
+name: fix-circleci
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -eux
+          python3 - <<'PY'
+          import pathlib, re
+          p = pathlib.Path('.circleci/config.yml')
+          lines = p.read_text().splitlines(True)
+          for i, line in enumerate(lines):
+              if 'name: Build macOS universal app' in line:
+                  print(i, repr(lines[i-1]))
+                  lines[i-1] = '      - run:\n'
+          p.write_text(''.join(lines))
+          PY
+          ruby -ryaml -e "YAML.load_file('.circleci/config.yml'); puts 'yaml ok'"
+          git diff
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .circleci/config.yml
+          git commit -m "ci(circleci): align build step indentation" || echo "no change"
+          git push
