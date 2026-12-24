@@ -1,0 +1,41 @@
+name: sync-v013
+on:
+  workflow_dispatch:
+    inputs:
+      mac_url:
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51687098338
+          github-token: ${{ github.token }}
+          name: windows-x64-nsis
+          path: win
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51687098338
+          github-token: ${{ github.token }}
+          name: android-universal-debug
+          path: android
+      - env:
+          MAC_URL: ${{ inputs.mac_url }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eux
+          find win android -type f -exec ls -l {} +
+          mkdir -p out
+          cp "$(find win -name '*-setup.exe' | head -1)" "out/云澜 Muse_0.1.3_x64-setup.exe"
+          cp "$(find android -name '*.apk' | head -1)" out/Yunlan-Muse-v0.1.3-android-universal.apk
+          curl -fL "$MAC_URL" -o out/Yunlan-Muse-v0.1.3-macos-universal.dmg
+          ls -l out
+          sha256sum out/*
+          for f in out/*; do test "$(stat -c%s "$f")" -gt 10000000; done
+          gh release upload v0.1.3 out/* --clobber --repo "$GITHUB_REPOSITORY"
+          gh release view v0.1.3 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | [.name,.size,.digest] | @tsv'
