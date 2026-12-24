@@ -136,7 +136,7 @@ jobs:
       - run:
           name: Fetch sing-box sidecar binaries         
           command: node scripts/fetch-sing-box.mjs --targets aarch64-apple-darwin,x86_64-apple-darwin    
-          - run:         
+      -  run:         
            name: Build macOS universal app
           no_output_timeout: 60m
           command: |
