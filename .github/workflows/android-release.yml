@@ -237,7 +237,7 @@ jobs:
       - name: Upload APK to v0.1.1 release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload v0.1.1 "$RUNNER_TEMP/Yunlan-Muse-v0.1.1-android-arm64.apk" --clobber
+        run: gh release upload v0.1.1 "$RUNNER_TEMP/Yunlan-Muse-v0.1.1-android-arm64.apk" --clobber --repo LeHe45/multi-agent-account-manager
 
 
 
