@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -233,3 +233,13 @@ jobs:
           name: android-release-arm64-debug-signed
           path: ${{ runner.temp }}/Yunlan-Muse-v0.1.4-android-arm64.apk
           if-no-files-found: error
+
+      - name: Replace v0.1.4 Release Android APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "$RUNNER_TEMP/Yunlan-Muse-v0.1.4-android-arm64.apk" "$RUNNER_TEMP/Yunlan-Muse-v0.1.4-android.apk"
+          sha256sum "$RUNNER_TEMP/Yunlan-Muse-v0.1.4-android.apk"
+          stat -c 'size=%s' "$RUNNER_TEMP/Yunlan-Muse-v0.1.4-android.apk"
+          gh release upload v0.1.4 "$RUNNER_TEMP/Yunlan-Muse-v0.1.4-android.apk" --clobber --repo "$GITHUB_REPOSITORY"
+          gh release view v0.1.4 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.name == "Yunlan-Muse-v0.1.4-android.apk")'
