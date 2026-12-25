@@ -1,0 +1,19 @@
+name: Supplement v0.1.4 macOS DMG
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  supplement:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - run: |
+          set -eux
+          mkdir -p dist
+          curl -fL -o dist/Yunlan-Muse-v0.1.4-macos-universal.dmg https://output.circle-artifacts.com/output/job/34d15ff8-bd51-4b82-87c8-449ce7fe6d1d/artifacts/0/macos-dmg/Yunlan-Muse-v0.1.4-macos-universal.dmg
+          ls -lh dist
+          python3 -c "import json; b='https://github.com/LeHe45/multi-agent-account-manager/releases/download/v0.1.4/'; json.dump({'version':'0.1.4','windows':b+'Yunlan-Muse-v0.1.4-windows-setup.exe','macos':b+'Yunlan-Muse-v0.1.4-macos-universal.dmg','android':b+'Yunlan-Muse-v0.1.4-android.apk','ios':b+'Yunlan-Muse-v0.1.4.ipa'},open('dist/latest.json','w'),indent=2)"
+          cat dist/latest.json
+          gh release upload v0.1.4 -R LeHe45/multi-agent-account-manager dist/* --clobber
