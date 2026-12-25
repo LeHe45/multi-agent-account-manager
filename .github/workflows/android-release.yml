@@ -14,7 +14,7 @@ permissions:
 jobs:
   android:
     name: Android release (debug-signed, formal size)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 70
     env:
       NDK_VERSION: 28.2.13676358
