@@ -138,7 +138,7 @@ jobs:
           no_output_timeout: 60m
           command: |
             set -e
-            npm run tauri -- build --target universal-apple-darwin --bundles app --config src-tauri/tauri.desktop.conf.json --ci
+            node scripts/fetch-sing-box.mjs --targets aarch64-apple-darwin,x86_64-apple-darwin && npm run tauri -- build --target universal-apple-darwin --bundles app --config src-tauri/tauri.desktop.conf.json --ci
             ls -lh src-tauri/target/universal-apple-darwin/release/bundle/macos/
       - run:
           name: Pack and verify DMG
