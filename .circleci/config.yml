@@ -133,9 +133,9 @@ jobs:
           command: |
             set -e
             npm ci
-     -  run:         
-            name: Build macOS universal app
-           no_output_timeout: 60m
+      -  run:         
+          name: Build macOS universal app
+          no_output_timeout: 60m
           command: |
            set -e
             node scripts/fetch-sing-box.mjs --targets aarch64-apple-darwin,x86_64-apple-darwin && npm run tauri -- build --target universal-apple-darwin --bundles app --config src-tauri/tauri.desktop.conf.json --ci
