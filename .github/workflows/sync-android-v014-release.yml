@@ -16,7 +16,8 @@ jobs:
           sudo apt-get install -y -qq apksigner aapt zipalign > /dev/null
           F=Yunlan-Muse-v0.1.4-android.apk
           mkdir -p /tmp/rel && cd /tmp/rel
-          gh release download v0.1.4 --repo "$GITHUB_REPOSITORY" --pattern "$F" --pattern SHA256SUMS.txt --pattern latest.json --clobber
+          gh release download v0.1.4 --repo "$GITHUB_REPOSITORY" --clobber
+          ls -lh
           SIZE=$(stat -c%s "$F"); echo "SIZE_BYTES=$SIZE"; ls -lh "$F"
           test "$SIZE" -lt 100000000
           unzip -t "$F" > /tmp/unzip-test.txt; tail -3 /tmp/unzip-test.txt
@@ -31,27 +32,12 @@ jobs:
           aapt dump badging "$F" | grep -E "^package:|^sdkVersion:|^targetSdkVersion:|^native-code:" || true
           SHA=$(sha256sum "$F" | cut -d' ' -f1); echo "SHA256=$SHA"
           cp "$F" account-manager-debug.apk
-          cat SHA256SUMS.txt; cat latest.json
-          python3 - "$SHA" <<'PY'
-          import sys, pathlib
-          sha=sys.argv[1]
-          names=['Yunlan-Muse-v0.1.4-android.apk','account-manager-debug.apk']
-          p=pathlib.Path('SHA256SUMS.txt')
-          lines=p.read_text().splitlines()
-          out=[]; seen=set()
-          for line in lines:
-              parts=line.split()
-              if len(parts)>=2 and parts[-1].lstrip('*') in names:
-                  out.append(f"{sha}  {parts[-1].lstrip('*')}"); seen.add(parts[-1].lstrip('*'))
-              else:
-                  out.append(line)
-          for n in names:
-              if n not in seen: out.append(f"{sha}  {n}")
-          p.write_text('\n'.join(out)+'\n')
-          PY
-          cat SHA256SUMS.txt
+          cat latest.json
           jq '.platforms.android="https://github.com/LeHe45/multi-agent-account-manager/releases/download/v0.1.4/Yunlan-Muse-v0.1.4-android.apk"' latest.json > latest2.json && mv latest2.json latest.json
           cat latest.json
+          rm -f SHA256SUMS.txt
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
           gh release upload v0.1.4 account-manager-debug.apk SHA256SUMS.txt latest.json --repo "$GITHUB_REPOSITORY" --clobber
           echo "### Android v0.1.4 release APK" >> "$GITHUB_STEP_SUMMARY"
           echo "- size_bytes: $SIZE" >> "$GITHUB_STEP_SUMMARY"
