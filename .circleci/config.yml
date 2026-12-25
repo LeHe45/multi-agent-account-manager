@@ -134,7 +134,7 @@ jobs:
             set -e
             npm ci
      -  run:         
-           name: Build macOS universal app
+            name: Build macOS universal app
            no_output_timeout: 60m
           command: |
            set -e
