@@ -12,12 +12,15 @@ jobs:
     steps:
       - run: |
           set -eux
-          mkdir -p dist
-          gh run download 51758879774 -R LeHe45/multi-agent-account-manager -n windows-x64-nsis -D dist
-          gh run download 51758879774 -R LeHe45/multi-agent-account-manager -n android-universal-debug -D dist
-          ls -lh dist
+          mkdir -p dist raw
+          gh run download 51758879774 -R LeHe45/multi-agent-account-manager -n windows-x64-nsis -D raw
+          gh run download 51758879774 -R LeHe45/multi-agent-account-manager -n android-universal-debug -D raw
+          cp raw/*.exe dist/Yunlan-Muse-v0.1.4-windows-setup.exe
+          cp raw/*.exe "dist/Muse_0.1.4_x64-setup.exe"
+          cp raw/*.apk dist/Yunlan-Muse-v0.1.4-android.apk
+          ls -lh dist raw
       - run: |
-          python3 -c "import json,os; b='https://github.com/LeHe45/multi-agent-account-manager/releases/download/v0.1.4/'; f=os.listdir('dist'); p=lambda s: b+[x for x in f if s in x][0]; json.dump({'version':'0.1.4','windows':p('.exe'),'macos':b+'account-manager-macos-universal.dmg','android':p('.apk'),'ios':b+'account-manager-ios-unsigned.ipa'},open('dist/latest.json','w'),indent=2)"
+          python3 -c "import json; b='https://github.com/LeHe45/multi-agent-account-manager/releases/download/v0.1.4/'; json.dump({'version':'0.1.4','windows':b+'Yunlan-Muse-v0.1.4-windows-setup.exe','macos':b+'Yunlan-Muse-v0.1.4-macos-universal.dmg','android':b+'Yunlan-Muse-v0.1.4-android.apk','ios':b+'Yunlan-Muse-v0.1.4-ios-unsigned.ipa'},open('dist/latest.json','w'),indent=2)"
           cat dist/latest.json
       - run: |
           gh release view v0.1.4 -R LeHe45/multi-agent-account-manager >/dev/null 2>&1 || gh release create v0.1.4 -R LeHe45/multi-agent-account-manager --title 'Yunlan Muse v0.1.4' --notes 'Yunlan Muse v0.1.4 sync upstream v0.9.15 glass. Windows macOS Android iOS unsigned.'
