@@ -1,0 +1,59 @@
+name: Sync Android v0.1.4 release metadata
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify APK and update release assets
+        run: |
+          set -eux
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq apksigner aapt zipalign > /dev/null
+          F=Yunlan-Muse-v0.1.4-android.apk
+          mkdir -p /tmp/rel && cd /tmp/rel
+          gh release download v0.1.4 --repo "$GITHUB_REPOSITORY" --pattern "$F" --pattern SHA256SUMS.txt --pattern latest.json --clobber
+          SIZE=$(stat -c%s "$F"); echo "SIZE_BYTES=$SIZE"; ls -lh "$F"
+          test "$SIZE" -lt 100000000
+          unzip -t "$F" > /tmp/unzip-test.txt; tail -3 /tmp/unzip-test.txt
+          unzip -Z1 "$F" > /tmp/list.txt
+          grep -qx AndroidManifest.xml /tmp/list.txt
+          grep -q '^classes.*\.dex$' /tmp/list.txt
+          grep -q '^lib/arm64-v8a/' /tmp/list.txt
+          if grep -qE '^lib/(armeabi|x86)' /tmp/list.txt; then echo 'unexpected ABI'; exit 1; fi
+          echo 'ABIS:'; grep '^lib/' /tmp/list.txt | cut -d/ -f2 | sort -u
+          apksigner verify --verbose --print-certs "$F"
+          zipalign -c -P 16 -v 4 "$F" | tail -3
+          aapt dump badging "$F" | grep -E "^package:|^sdkVersion:|^targetSdkVersion:|^native-code:" || true
+          SHA=$(sha256sum "$F" | cut -d' ' -f1); echo "SHA256=$SHA"
+          cp "$F" account-manager-debug.apk
+          cat SHA256SUMS.txt; cat latest.json
+          python3 - "$SHA" <<'PY'
+          import sys, pathlib
+          sha=sys.argv[1]
+          names=['Yunlan-Muse-v0.1.4-android.apk','account-manager-debug.apk']
+          p=pathlib.Path('SHA256SUMS.txt')
+          lines=p.read_text().splitlines()
+          out=[]; seen=set()
+          for line in lines:
+              parts=line.split()
+              if len(parts)>=2 and parts[-1].lstrip('*') in names:
+                  out.append(f"{sha}  {parts[-1].lstrip('*')}"); seen.add(parts[-1].lstrip('*'))
+              else:
+                  out.append(line)
+          for n in names:
+              if n not in seen: out.append(f"{sha}  {n}")
+          p.write_text('\n'.join(out)+'\n')
+          PY
+          cat SHA256SUMS.txt
+          jq '.platforms.android="https://github.com/LeHe45/multi-agent-account-manager/releases/download/v0.1.4/Yunlan-Muse-v0.1.4-android.apk"' latest.json > latest2.json && mv latest2.json latest.json
+          cat latest.json
+          gh release upload v0.1.4 account-manager-debug.apk SHA256SUMS.txt latest.json --repo "$GITHUB_REPOSITORY" --clobber
+          echo "### Android v0.1.4 release APK" >> "$GITHUB_STEP_SUMMARY"
+          echo "- size_bytes: $SIZE" >> "$GITHUB_STEP_SUMMARY"
+          echo "- sha256: $SHA" >> "$GITHUB_STEP_SUMMARY"
+          gh release view v0.1.4 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | "\(.name) \(.size) \(.digest)"'
