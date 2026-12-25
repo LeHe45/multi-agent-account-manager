@@ -169,7 +169,7 @@ jobs:
             test "$dmg_kb" -ge 1024 || { echo "DMG too small: ${dmg_kb}KB" >&2; exit 1; }
             hdiutil verify "$dmg_out"
             # 挂载列表核验：.app 与 Applications 链接都在
-            mount_point=$(hdiutil attach -nobrowse -readonly "$dmg_out" | tail -n 1 | awk '{print $NF}')
+            mount_point=$(hdiutil attach -nobrowse -readonly "$dmg_out" | tail -n 1 | cut -f 3)
             ls -la "$mount_point"
             test -d "$mount_point/$app_name"
             hdiutil detach "$mount_point"
