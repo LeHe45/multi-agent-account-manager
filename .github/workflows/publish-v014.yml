@@ -15,8 +15,6 @@ jobs:
           mkdir -p dist
           gh run download 51758879774 -R LeHe45/multi-agent-account-manager -n windows-x64-nsis -D dist
           gh run download 51758879774 -R LeHe45/multi-agent-account-manager -n android-universal-debug -D dist
-          curl -fL -o dist/account-manager-macos-universal.dmg https://output.circle-artifacts.com/output/job/9de9a97a-0a4f-46d0-a5e5-04a51a1befc9/artifacts/0/artifacts/Yunlan-Muse-v0.1.4-macos-universal.dmg
-          curl -fL -o dist/account-manager-macos-app.tar.gz https://output.circle-artifacts.com/output/job/9de9a97a-0a4f-46d0-a5e5-04a51a1befc9/artifacts/0/artifacts/Yunlan-Muse-v0.1.4-macos-app.tar.gz
           ls -lh dist
       - run: |
           python3 -c "import json,os; b='https://github.com/LeHe45/multi-agent-account-manager/releases/download/v0.1.4/'; f=os.listdir('dist'); p=lambda s: b+[x for x in f if s in x][0]; json.dump({'version':'0.1.4','windows':p('.exe'),'macos':b+'account-manager-macos-universal.dmg','android':p('.apk'),'ios':b+'account-manager-ios-unsigned.ipa'},open('dist/latest.json','w'),indent=2)"
