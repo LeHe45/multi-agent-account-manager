@@ -14,7 +14,7 @@ permissions:
 jobs:
   android:
     name: Android release (debug-signed, formal size)
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 70
     env:
       NDK_VERSION: 28.2.13676358
@@ -31,15 +31,15 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Apply Yunlan Muse v0.1.3 patch on baseline 19abed8bf2fc4870aca5974bc90af70c60a813a3
+      - name: Apply Yunlan Muse v0.1.4 patch on baseline eee11f108c15cf2b5d03f6d11f108f72fc2d85d3
         shell: bash
         run: |
-          for i in 1 2 3; do git show HEAD:yunlan-v0.1.3.patch.part$i; done > /tmp/yunlan-v0.1.3.patch
+          for i in 1 2 3; do git show HEAD:yunlan-v0.1.4.patch.part$i; done > /tmp/yunlan-v0.1.4.patch
           git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/ldjx7/multi-agent-account-manager.git
           git fetch upstream
-          git reset --hard 19abed8bf2fc4870aca5974bc90af70c60a813a3
-          git apply --whitespace=nowarn /tmp/yunlan-v0.1.3.patch
-          grep -H '0.1.3' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
+          git reset --hard eee11f108c15cf2b5d03f6d11f108f72fc2d85d3
+          git apply --whitespace=nowarn /tmp/yunlan-v0.1.4.patch
+          grep -H '0.1.4' package.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
       - name: Check optional private extension overlay
         id: pro_overlay
         env:
@@ -191,13 +191,13 @@ jobs:
             --ks-pass pass:android --key-pass pass:android \
             --ks-key-alias androiddebugkey \
             --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
-            --out "$RUNNER_TEMP/Yunlan-Muse-v0.1.3-android-arm64.apk" \
+            --out "$RUNNER_TEMP/Yunlan-Muse-v0.1.4-android-arm64.apk" \
             "$RUNNER_TEMP/app-release-aligned.apk"
-          ls -lh "$RUNNER_TEMP/Yunlan-Muse-v0.1.3-android-arm64.apk"
-          du -h "$RUNNER_TEMP/Yunlan-Muse-v0.1.3-android-arm64.apk"
+          ls -lh "$RUNNER_TEMP/Yunlan-Muse-v0.1.4-android-arm64.apk"
+          du -h "$RUNNER_TEMP/Yunlan-Muse-v0.1.4-android-arm64.apk"
       - name: Verify APK signature
         run: |
-          apk="$RUNNER_TEMP/Yunlan-Muse-v0.1.3-android-arm64.apk"
+          apk="$RUNNER_TEMP/Yunlan-Muse-v0.1.4-android-arm64.apk"
           : "${apk:?Missing built APK}"
           if [ "$APK_VARIANT" = "release" ]; then
             verify_out=$("$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --min-sdk-version 23 --verbose "$apk")
@@ -231,5 +231,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: android-release-arm64-debug-signed
-          path: ${{ runner.temp }}/Yunlan-Muse-v0.1.3-android-arm64.apk
+          path: ${{ runner.temp }}/Yunlan-Muse-v0.1.4-android-arm64.apk
           if-no-files-found: error
