@@ -1,5 +1,4 @@
-JfqL0tuxEo*y50fB%X4&<q^qV6S*|T-Vbp
-z#Wnjp%vsFH*d%f8Ko{yU#RMWG{vjufOBefH5>hQMS#)d+e`3xu22y%(3@n)GtJ_aX
+*d%f8Ko{yU#RMWG{vjufOBefH5>hQMS#)d+e`3xu22y%(3@n)GtJ_aX
 z4x3Ca=KJG8Jv&?u<kh>R<yI$>aJ$`6Yj&n{^Tegh>IDv?63`)>ce~xDHa9X>!uG|p
 zU|PSHnmtKVbQrVloT$6^YWZp%IWdWYMW4%NAlaurA_=4{6d{O&s>+}gy-;_@8iN+0
 zy*D6x1uh(Ud)z8QURE4s(J@Gj3}0@zTc4WSM|0-Hal1if**6zBIxs6xCSl@)GBco5
@@ -44278,7 +44277,7 @@ index 53159dd..3bcd463 100644
    const ed = m.imEditing;
    const editorHtml = ed
 diff --git a/src/styles.css b/src/styles.css
-index 1194b6f..bb239cf 100644
+index 1194b6f..1891781 100644
 --- a/src/styles.css
 +++ b/src/styles.css
 @@ -12155,6 +12155,29 @@ body.wx-col-resizing * {
@@ -44706,11 +44705,8 @@ index 1194b6f..bb239cf 100644
 -  background: var(--list-bg);
 -  border: 1px solid var(--border);
 -  color: var(--text-sub);
-+.sp-zone-card.is-poster {
-+  padding: 0;
-+  gap: 0;
- }
- 
+-}
+-
 -.welfare-sponsor-tagline {
 -  font-size: 12px;
 -  color: var(--text-sub);
@@ -44749,13 +44745,7 @@ index 1194b6f..bb239cf 100644
 -  gap: 6px;
 -  padding: 3px 8px;
 -  border-radius: 8px;
-+.sp-zone-poster-wrap {
-+  position: relative;
-+  width: 100%;
-+  flex: 1;
-+  min-height: 0;
-+  overflow: hidden;
-   background: var(--list-bg);
+-  background: var(--list-bg);
 -  border: 1px dashed var(--border-strong);
 -  font-size: 11.5px;
 -}
@@ -44789,9 +44779,9 @@ index 1194b6f..bb239cf 100644
 -}
 -
 -.welfare-lottery-head {
-   display: flex;
+-  display: flex;
 -  flex-wrap: wrap;
-   align-items: center;
+-  align-items: center;
 -  justify-content: space-between;
 -  gap: 8px;
 -}
@@ -44844,35 +44834,24 @@ index 1194b6f..bb239cf 100644
 -  border: 1px solid var(--border);
 -  border-radius: 9px;
 -  padding: 8px 10px;
-+  justify-content: center;
- }
- 
+-}
+-
 -.welfare-prize-name {
 -  font-size: 12.5px;
 -  font-weight: 600;
 -  color: var(--text-main);
-+.sp-zone-card.is-compact .sp-zone-poster-wrap {
-+  flex: 1;
-+  min-height: 0;
- }
- 
+-}
+-
 -.welfare-prize-sub {
 -  font-size: 11px;
 -  color: var(--text-muted);
 -  margin-top: 2px;
-+.sp-zone-poster-img {
-+  width: 100%;
-+  height: 100%;
-+  object-fit: cover;
-+  display: block;
- }
- 
+-}
+-
 -.welfare-cta-row {
 -  display: flex;
 -  flex-wrap: wrap;
-+.sp-zone-poster-meta {
-+  display: inline-flex;
-   align-items: center;
+-  align-items: center;
 -  justify-content: space-between;
 -  gap: 8px;
 -  padding-top: 8px;
@@ -44927,43 +44906,27 @@ index 1194b6f..bb239cf 100644
 -  display: flex;
 -  flex-direction: column;
 -  gap: 7px;
-+  gap: 5px;
-+  min-width: 0;
-+  flex: 1;
- }
- 
+-}
+-
 -.welfare-win-head {
-+.sp-zone-poster-foot {
-+  height: 34px;
-+  flex-shrink: 0;
-+  padding: 0 9px;
-   display: flex;
+-  display: flex;
 -  flex-wrap: wrap;
-   align-items: center;
-   justify-content: space-between;
-   gap: 6px;
-+  background: var(--stage-bg);
-+  border-top: 1px solid var(--border);
- }
- 
+-  align-items: center;
+-  justify-content: space-between;
+-  gap: 6px;
+-}
+-
 -.welfare-win-title {
 -  font-size: 13px;
 -  font-weight: 700;
 -  color: #059669;
-+.sp-zone-poster-foot.has-coupon {
-+  height: auto;
-+  padding: 5px 9px 6px;
-+  flex-direction: column;
-+  align-items: stretch;
-+  gap: 5px;
- }
- 
+-}
+-
 -.welfare-win-foot {
-+.sp-zone-poster-foot-main {
-   display: flex;
+-  display: flex;
 -  flex-wrap: wrap;
-   align-items: center;
-   justify-content: space-between;
+-  align-items: center;
+-  justify-content: space-between;
 -  gap: 8px;
 -}
 -
@@ -44987,17 +44950,14 @@ index 1194b6f..bb239cf 100644
 -.welfare-winners-grid {
 -  display: grid;
 -  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-   gap: 6px;
-+  width: 100%;
-+  min-width: 0;
- }
- 
+-  gap: 6px;
+-}
+-
 -.welfare-winner-row {
-+.sp-zone-poster-coupon-row {
-   display: flex;
-   align-items: center;
+-  display: flex;
+-  align-items: center;
 -  justify-content: space-between;
-   gap: 6px;
+-  gap: 6px;
 -  padding: 5px 8px;
 -  border-radius: 7px;
 -  background: var(--list-bg);
@@ -45008,18 +44968,13 @@ index 1194b6f..bb239cf 100644
 -.welfare-winner-user {
 -  color: var(--text-main);
 -  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-+  min-width: 0;
- }
- 
+-}
+-
 -.welfare-winner-prize {
 -  color: var(--primary);
 -  font-weight: 600;
-+.sp-zone-poster-coupon-note {
-+  font-size: 10.5px;
-+  color: var(--text-muted);
-+  white-space: nowrap;
-   overflow: hidden;
-   text-overflow: ellipsis;
+-  overflow: hidden;
+-  text-overflow: ellipsis;
 -  white-space: nowrap;
 -}
 -
@@ -45044,10 +44999,8 @@ index 1194b6f..bb239cf 100644
 -.welfare-sponsor-badge.tone-hot {
 -  background: rgba(239, 68, 68, 0.14);
 -  color: #ef4444;
-+  min-width: 0;
-+  flex: 1;
- }
- 
+-}
+-
 -.welfare-sponsor-badge.tone-new {
 -  background: rgba(16, 185, 129, 0.14);
 -  color: #059669;
@@ -45955,12 +45908,15 @@ index 1194b6f..bb239cf 100644
 -.sp-zone-card.is-poster {
 -  padding: 0;
 -  gap: 0;
--}
--
--.sp-zone-poster-wrap {
--  position: relative;
--  width: 100%;
--  flex: 1;
++.sp-zone-card.is-poster {
++  padding: 0;
++  gap: 0;
+ }
+ 
+ .sp-zone-poster-wrap {
+   position: relative;
+   width: 100%;
+   flex: 1;
 -  min-height: 0;
 -  overflow: hidden;
 -  background: var(--list-bg);
@@ -46142,7 +46098,9 @@ index 1194b6f..bb239cf 100644
 -  padding: 0 7px;
 -  border-radius: 6px;
 -  border: 1px dashed var(--border-strong);
--  background: var(--list-bg);
++  min-height: 0;
++  overflow: hidden;
+   background: var(--list-bg);
 -  color: var(--text-sub);
 -  font-size: 10.5px;
 -  cursor: pointer;
@@ -46205,8 +46163,8 @@ index 1194b6f..bb239cf 100644
 -}
 -
 -.m-mine-sponsor-head {
--  display: flex;
--  align-items: center;
+   display: flex;
+   align-items: center;
 -  justify-content: space-between;
 -  padding: 0 4px;
 -}
@@ -46262,18 +46220,26 @@ index 1194b6f..bb239cf 100644
 -  flex-direction: column;
 -  align-items: stretch;
 -  gap: 6px;
--}
--
++  justify-content: center;
+ }
+ 
 -.wx-mobile .broadcast-channel-row .setting-select {
 -  width: 100%;
 -  max-width: 100%;
 -  min-width: 0;
--}
--
++.sp-zone-card.is-compact .sp-zone-poster-wrap {
++  flex: 1;
++  min-height: 0;
+ }
+ 
 -.wx-mobile .broadcast-send-actions #modal-broadcast-send-btn {
--  width: 100%;
--}
--
++.sp-zone-poster-img {
+   width: 100%;
++  height: 100%;
++  object-fit: cover;
++  display: block;
+ }
+ 
 -.inline-proxy-sponsor-tabs {
 -  display: flex;
 -  align-items: center;
@@ -46298,9 +46264,10 @@ index 1194b6f..bb239cf 100644
 -  color: var(--text-sub, #475569);
 -  font-size: 11.5px;
 -  font-weight: 600;
--  display: inline-flex;
--  align-items: center;
--  gap: 5px;
++.sp-zone-poster-meta {
+   display: inline-flex;
+   align-items: center;
+   gap: 5px;
 -  flex-shrink: 0;
 -  max-width: 132px;
 -  cursor: pointer;
@@ -46324,13 +46291,17 @@ index 1194b6f..bb239cf 100644
 -  flex-shrink: 0;
 -  object-fit: contain;
 -  display: block;
--}
--
++  min-width: 0;
++  flex: 1;
+ }
+ 
 -.inline-proxy-sponsor-pill-initial {
 -  width: 14px;
 -  height: 14px;
 -  border-radius: 4px;
--  flex-shrink: 0;
++.sp-zone-poster-foot {
++  height: 34px;
+   flex-shrink: 0;
 -  display: inline-flex;
 -  align-items: center;
 -  justify-content: center;
@@ -46348,9 +46319,10 @@ index 1194b6f..bb239cf 100644
 -}
 -
 -.account-proxy-label-row {
--  display: flex;
--  align-items: center;
--  justify-content: space-between;
++  padding: 0 9px;
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
 -  gap: 8px;
 -  flex-wrap: wrap;
 -}
@@ -46435,15 +46407,57 @@ index 1194b6f..bb239cf 100644
 -  opacity: 0.78;
 -  background: rgba(15, 23, 42, 0.56);
 -  color: #f8fafc;
--}
--
++  gap: 6px;
++  background: var(--stage-bg);
++  border-top: 1px solid var(--border);
++}
++
++.sp-zone-poster-foot.has-coupon {
++  height: auto;
++  padding: 5px 9px 6px;
++  flex-direction: column;
++  align-items: stretch;
++  gap: 5px;
+ }
+ 
 -.inline-proxy-sponsor-row {
--  display: flex;
--  align-items: center;
--  justify-content: space-between;
++.sp-zone-poster-foot-main {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
 -  gap: 8px;
+-  min-width: 0;
++  gap: 6px;
+   width: 100%;
++  min-width: 0;
+ }
+ 
+-.inline-proxy-sponsor-main {
++.sp-zone-poster-coupon-row {
+   display: flex;
+   align-items: center;
+-  gap: 8px;
++  gap: 6px;
++  min-width: 0;
++}
++
++.sp-zone-poster-coupon-note {
++  font-size: 10.5px;
++  color: var(--text-muted);
++  white-space: nowrap;
++  overflow: hidden;
++  text-overflow: ellipsis;
+   min-width: 0;
+   flex: 1;
+-  cursor: pointer;
+ }
+ 
+-.inline-proxy-sponsor-logo {
+-  width: 30px;
 +.sp-zone-card.is-compact .sp-zone-poster-foot {
-+  height: 30px;
+   height: 30px;
+-  border-radius: 7px;
+-  flex-shrink: 0;
 +  padding: 0 8px;
 +}
 +
@@ -46454,27 +46468,16 @@ index 1194b6f..bb239cf 100644
 +  white-space: nowrap;
 +  overflow: hidden;
 +  text-overflow: ellipsis;
-   min-width: 0;
--  width: 100%;
- }
- 
--.inline-proxy-sponsor-main {
++  min-width: 0;
++}
++
 +.sp-zone-top {
    display: flex;
--  align-items: center;
 +  align-items: flex-start;
-   gap: 8px;
-   min-width: 0;
--  flex: 1;
--  cursor: pointer;
- }
- 
--.inline-proxy-sponsor-logo {
--  width: 30px;
--  height: 30px;
--  border-radius: 7px;
--  flex-shrink: 0;
--  display: flex;
++  gap: 8px;
++  min-width: 0;
++}
++
 +.sp-zone-logo {
 +  width: 28px;
 +  height: 28px;
@@ -46847,82 +46850,48 @@ index 1194b6f..bb239cf 100644
  .ip-risk-badge {
    display: inline-flex;
    align-items: center;
-@@ -19079,3 +17474,76 @@ html[data-theme="dark"] .pool-warn-hint {
+@@ -19079,3 +17474,42 @@ html[data-theme="dark"] .pool-warn-hint {
    border-color: rgba(248, 113, 113, 0.32);
    background: rgba(239, 68, 68, 0.1);
  }
 +
-+/* ===== v0.1.4 弹窗不透明（LeHe 2026-12-25：弹窗看不到后面文字，不允许重影） =====
-+   浮层一律实色背景 + 无毛玻璃，后面文字不透出；遮罩加深压住背景。 */
-+.inline-modal {
-+  background: rgba(15, 23, 42, 0.45);
++/* ===== v0.1.4 弹窗半透明玻璃无重影（LeHe 2026-12-25：统一半透明玻璃、没有重影、图标保留） =====
++   玻璃质感保留：高不透明度底 + 强模糊(40px) + 饱和，遮罩压暗+模糊，后面文字不可读。 */
++.inline-modal { background: rgba(15,23,42,0.42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
++:root[data-theme="dark"] .inline-modal { background: rgba(0,0,0,0.58); }
++.wx-desktop > .inline-modal, .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) {
++  background: rgba(15,23,42,0.42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 +}
-+:root[data-theme="dark"] .inline-modal {
-+  background: rgba(0, 0, 0, 0.6);
++:root[data-theme="dark"] .wx-desktop > .inline-modal, :root[data-theme="dark"] .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) { background: rgba(0,0,0,0.58); }
++.modal-card, .wx-desktop > .inline-modal .modal-card, .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card,
++.wx-plus-menu, .wx-desktop .wx-plus-menu, .mobile-quick-menu, .wx-mobile .mobile-quick-menu,
++.group-mention-menu, .direct-topics-popover, .wx-target-popover, .wx-quota-popover, .slash-menu, .wx-top-toast,
++.desktop-shell.wx-desktop > .wx-top-toast, .wx-mobile > .wx-top-toast {
++  background: rgba(255,255,255,0.86);
++  backdrop-filter: blur(40px) saturate(180%); -webkit-backdrop-filter: blur(40px) saturate(180%);
++  border: 1px solid rgba(255,255,255,0.65);
++  box-shadow: 0 18px 50px rgba(15,23,42,0.22), inset 0 1px 0 rgba(255,255,255,0.7);
 +}
-+.wx-desktop > .inline-modal,
-+.wx-mobile .inline-modal:not(.direct-fullscreen-overlay) {
-+  background: rgba(15, 23, 42, 0.45);
-+  backdrop-filter: none;
-+  -webkit-backdrop-filter: none;
-+}
-+:root[data-theme="dark"] .wx-desktop > .inline-modal,
-+:root[data-theme="dark"] .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) {
-+  background: rgba(0, 0, 0, 0.6);
-+}
-+.modal-card,
-+.wx-desktop > .inline-modal .modal-card,
-+.wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card,
-+.wx-plus-menu,
-+.wx-desktop .wx-plus-menu,
-+.mobile-quick-menu,
-+.wx-mobile .mobile-quick-menu,
-+.group-mention-menu,
-+.direct-topics-popover,
-+.wx-target-popover,
-+.wx-quota-popover,
-+.slash-menu {
-+  background: #ffffff;
-+  backdrop-filter: none;
-+  -webkit-backdrop-filter: none;
-+}
-+:root[data-theme="dark"] .modal-card,
-+:root[data-theme="dark"] .wx-desktop > .inline-modal .modal-card,
++:root[data-theme="dark"] .modal-card, :root[data-theme="dark"] .wx-desktop > .inline-modal .modal-card,
 +:root[data-theme="dark"] .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card,
-+:root[data-theme="dark"] .wx-plus-menu,
-+:root[data-theme="dark"] .wx-desktop .wx-plus-menu,
-+:root[data-theme="dark"] .mobile-quick-menu,
-+:root[data-theme="dark"] .wx-mobile .mobile-quick-menu,
-+:root[data-theme="dark"] .group-mention-menu,
-+:root[data-theme="dark"] .direct-topics-popover,
-+:root[data-theme="dark"] .wx-target-popover,
-+:root[data-theme="dark"] .wx-quota-popover,
-+:root[data-theme="dark"] .slash-menu {
-+  background: #182030;
-+  backdrop-filter: none;
-+  -webkit-backdrop-filter: none;
-+}
-+.wx-top-toast,
-+.desktop-shell.wx-desktop > .wx-top-toast,
-+.wx-mobile > .wx-top-toast {
-+  background: #ffffff;
-+  backdrop-filter: none;
-+  -webkit-backdrop-filter: none;
-+}
-+:root[data-theme="dark"] .wx-top-toast,
-+:root[data-theme="dark"] .desktop-shell.wx-desktop > .wx-top-toast,
-+:root[data-theme="dark"] .wx-mobile > .wx-top-toast {
-+  background: #262626;
++:root[data-theme="dark"] .wx-plus-menu, :root[data-theme="dark"] .wx-desktop .wx-plus-menu,
++:root[data-theme="dark"] .mobile-quick-menu, :root[data-theme="dark"] .wx-mobile .mobile-quick-menu,
++:root[data-theme="dark"] .group-mention-menu, :root[data-theme="dark"] .direct-topics-popover,
++:root[data-theme="dark"] .wx-target-popover, :root[data-theme="dark"] .wx-quota-popover,
++:root[data-theme="dark"] .slash-menu, :root[data-theme="dark"] .wx-top-toast {
++  background: rgba(24,32,48,0.88);
++  border-color: rgba(255,255,255,0.14);
++  box-shadow: 0 18px 50px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
 +}
 +:root[data-perf-mode="true"] .wx-mobile .mobile-quick-menu,
 +:root[data-perf-mode="true"] .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card,
 +:root[data-platform="android"] .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card {
-+  background: #ffffff;
++  background: rgba(255,255,255,0.94);
 +}
 +:root[data-perf-mode="true"][data-theme="dark"] .wx-mobile .mobile-quick-menu,
 +:root[data-perf-mode="true"][data-theme="dark"] .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card,
 +:root[data-platform="android"][data-theme="dark"] .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card {
-+  background: #182030;
++  background: rgba(24,32,48,0.94);
 +}
 diff --git a/src/types.ts b/src/types.ts
 index 3aa59f2..7a4b939 100644
