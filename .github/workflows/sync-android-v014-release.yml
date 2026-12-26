@@ -5,7 +5,7 @@ permissions:
   contents: write
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -18,8 +18,7 @@ jobs:
           mkdir -p /tmp/rel && cd /tmp/rel
           gh release download v0.1.4 --repo "$GITHUB_REPOSITORY" --clobber
           ls -lh
-          SIZE=$(stat -c%s "$F"); echo "SIZE_BYTES=$SIZE"; ls -lh "$F"
-          test "$SIZE" -lt 100000000
+          SIZE=$(stat -c%s "$F"); echo "SIZE_BYTES=$SIZE"; test "$SIZE" -lt 100000000
           unzip -t "$F" > /tmp/unzip-test.txt; tail -3 /tmp/unzip-test.txt
           unzip -Z1 "$F" > /tmp/list.txt
           grep -qx AndroidManifest.xml /tmp/list.txt
@@ -33,11 +32,9 @@ jobs:
           SHA=$(sha256sum "$F" | cut -d' ' -f1); echo "SHA256=$SHA"
           cp "$F" account-manager-debug.apk
           cat latest.json
-          jq '.platforms.android="https://github.com/LeHe45/multi-agent-account-manager/releases/download/v0.1.4/Yunlan-Muse-v0.1.4-android.apk"' latest.json > latest2.json && mv latest2.json latest.json
+          jq --arg sha "$SHA" --argjson size "$SIZE" 'del(.platforms) | if (.android|type)=="object" then .android.sha256=$sha | .android.size=$size else . end' latest.json > latest2.json && mv latest2.json latest.json
           cat latest.json
-          rm -f SHA256SUMS.txt
-          sha256sum -- * > SHA256SUMS.txt
-          cat SHA256SUMS.txt
+          rm -f SHA256SUMS.txt; sha256sum -- * > SHA256SUMS.txt; cat SHA256SUMS.txt
           gh release upload v0.1.4 account-manager-debug.apk SHA256SUMS.txt latest.json --repo "$GITHUB_REPOSITORY" --clobber
           echo "### Android v0.1.4 release APK" >> "$GITHUB_STEP_SUMMARY"
           echo "- size_bytes: $SIZE" >> "$GITHUB_STEP_SUMMARY"
